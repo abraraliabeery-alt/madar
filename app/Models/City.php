@@ -95,7 +95,8 @@ class City extends Model
      */
     public function getImageUrlAttribute()
     {
-        if ($this->image) {
+        // pollinations.ai now refuses hot-linked images (402), so seeded city images never load
+        if ($this->image && !str_contains($this->image, 'image.pollinations.ai')) {
             if (strpos($this->image, '://') !== false) {
                 return $this->image;
             }
