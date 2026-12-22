@@ -80,7 +80,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="flex items-center">
                                             @if($contract->product?->main_image)
-                                                <img src="{{ asset('storage/' . $contract->product->main_image) }}" 
+                                                <img src="{{ asset($contract->product->main_image) }}" 
                                                      class="h-10 w-10 rounded-lg object-cover ml-3" alt="صورة المنتج">
                                             @endif
                                             <div>

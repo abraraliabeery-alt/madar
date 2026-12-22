@@ -195,7 +195,7 @@
                                 />
                                 @if($product->main_image)
                                     <div class="mt-2">
-                                        <img src="{{ asset('storage/' . $product->main_image) }}" alt="Current image" class="w-32 h-32 object-cover rounded">
+                                        <img src="{{ asset($product->main_image) }}" alt="Current image" class="w-32 h-32 object-cover rounded">
                                     </div>
                                 @endif
                             </div>

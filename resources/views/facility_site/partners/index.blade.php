@@ -29,7 +29,7 @@
         @forelse($partners as $partner)
             <a class="card" href="{{ route('facility.site.partners.show', [$facility->slug ?? $facility->id, $partner->slug]) }}">
                 @if($partner->logo_path)
-                    <img src="{{ asset('storage/'.$partner->logo_path) }}" alt="{{ $partner->name }}">
+                    <img src="{{ asset($partner->logo_path) }}" alt="{{ $partner->name }}">
                 @endif
                 <div>{{ $partner->name }}</div>
             </a>

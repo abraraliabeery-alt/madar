@@ -86,7 +86,7 @@
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="d-flex align-items-center gap-2">
                                         @if($user->profile_picture)
-                                            <img class="h-10 w-10 rounded-full" src="{{ Storage::url($user->profile_picture) }}" alt="{{ $user->name }}">
+                                            <img class="h-10 w-10 rounded-full" src="{{ asset($user->profile_picture) }}" alt="{{ $user->name }}">
                                         @else
                                             <div class="h-10 w-10 rounded-full bg-primary-600 text-white d-flex align-items-center justify-center fw-bold flex-shrink-0">
                                                 {{ mb_substr(trim($user->name ?: __('؟')), 0, 1) }}

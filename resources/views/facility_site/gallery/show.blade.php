@@ -31,7 +31,7 @@
         @if($item->title)
             <h1 style="margin-top:0">{{ $item->title }}</h1>
         @endif
-        <img class="img" src="{{ asset('storage/'.$item->image_path) }}" alt="{{ $item->title }}">
+        <img class="img" src="{{ asset($item->image_path) }}" alt="{{ $item->title }}">
     </div>
 </main>
 </body>

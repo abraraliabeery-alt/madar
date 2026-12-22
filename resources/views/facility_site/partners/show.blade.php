@@ -29,7 +29,7 @@
 <main class="container">
     <div class="content">
         @if($partner->logo_path)
-            <img src="{{ asset('storage/'.$partner->logo_path) }}" alt="{{ $partner->name }}">
+            <img src="{{ asset($partner->logo_path) }}" alt="{{ $partner->name }}">
         @endif
         <h1 style="margin-top:0">{{ $partner->name }}</h1>
         @if($partner->website)

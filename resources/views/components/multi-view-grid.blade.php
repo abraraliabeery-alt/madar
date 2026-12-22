@@ -72,7 +72,7 @@
                 <div class="bg-white dark:bg-secondary-900 border border-gray-200 dark:border-secondary-800 rounded-lg overflow-hidden hover:shadow-md transition-shadow {{ ($loadMore && $loop->index >= $maxItems) ? 'extra-' . $gridId . ' hidden' : '' }}">
                     <div class="relative h-32 bg-gray-100 dark:bg-secondary-800">
                         @if($item->image)
-                            <img src="{{ asset('storage/' . $item->image) }}"
+                            <img src="{{ asset($item->image) }}"
                                  alt="{{ $item->title }}"
                                  loading="lazy"
                                  class="w-full h-full object-cover"

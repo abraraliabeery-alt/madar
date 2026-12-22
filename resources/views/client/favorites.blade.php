@@ -44,7 +44,7 @@
                             <!-- Product Image -->
                             <div class="aspect-w-16 aspect-h-9 bg-gray-200">
                                 @if($product->image)
-                                    <img src="{{ asset('storage/' . $product->image) }}" 
+                                    <img src="{{ asset($product->image) }}" 
                                          alt="{{ $product->name }}" 
                                          class="w-full h-48 object-cover">
                                 @else
@@ -136,7 +136,7 @@
                             <!-- Facility Image -->
                             <div class="aspect-w-16 aspect-h-9 bg-gray-200">
                                 @if($facility->logo)
-                                    <img src="{{ asset('storage/' . $facility->logo) }}" 
+                                    <img src="{{ asset($facility->logo) }}" 
                                          alt="{{ $facility->name }}" 
                                          class="w-full h-48 object-cover">
                                 @else

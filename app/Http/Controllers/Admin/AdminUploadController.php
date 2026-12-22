@@ -19,6 +19,6 @@ class AdminUploadController extends Controller
 
         $path = $request->file('image')->store('editor', 'public');
 
-        return Storage::url($path);
+        return asset($path);
     }
 }

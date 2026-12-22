@@ -100,7 +100,7 @@ class City extends Model
             if (strpos($this->image, '://') !== false) {
                 return $this->image;
             }
-            return asset('storage/' . $this->image);
+            return asset($this->image);
         }
 
         return 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80';

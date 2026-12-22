@@ -76,6 +76,6 @@ class FileUploadService
      */
     public function getUrl(string $path): string
     {
-        return Storage::disk('public')->url($path);
+        return asset($path);
     }
 }

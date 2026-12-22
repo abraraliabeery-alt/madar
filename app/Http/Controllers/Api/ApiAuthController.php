@@ -427,7 +427,7 @@ class ApiAuthController extends Controller
             'success' => true,
             'message' => __('تم تحديث الصورة الشخصية بنجاح'),
             'data' => [
-                'avatar_url' => \Storage::disk('public')->url($avatarPath)
+                'avatar_url' => asset($avatarPath)
             ]
         ]);
     }

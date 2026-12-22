@@ -219,7 +219,7 @@
                             @foreach($offers as $offer)
                                 <div class="border rounded-lg p-4 hover:shadow-md transition-shadow">
                                     @if($offer->product->image)
-                                        <img src="{{ asset('storage/' . $offer->product->image) }}" 
+                                        <img src="{{ asset($offer->product->image) }}" 
                                              alt="{{ $offer->product->getTranslatedTitle() }}" 
                                              class="w-full h-48 object-cover rounded-lg mb-4">
                                     @endif

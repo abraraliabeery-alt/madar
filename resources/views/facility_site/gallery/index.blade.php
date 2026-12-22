@@ -35,7 +35,7 @@
     <div class="grid">
         @forelse($items as $item)
             <a class="card" href="{{ route('facility.site.gallery.show', [$facility->slug ?? $facility->id, $item->slug ?: $item->id]) }}">
-                <img src="{{ asset('storage/'.$item->image_path) }}" alt="{{ $item->title }}">
+                <img src="{{ asset($item->image_path) }}" alt="{{ $item->title }}">
                 @if($item->title)
                     <div class="title">{{ $item->title }}</div>
                 @endif

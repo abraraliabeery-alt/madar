@@ -107,7 +107,7 @@
                         @foreach($recentUsers as $user)
                             <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                                 <div class="flex items-center">
-                                    <img src="{{ $user->profile_picture ? Storage::url($user->profile_picture) : asset('assets/images/default-avatar.svg') }}" 
+                                    <img src="{{ $user->profile_picture ? asset($user->profile_picture) : asset('assets/images/default-avatar.svg') }}" 
                                          alt="{{ $user->name }}" 
                                          class="w-10 h-10 rounded-full mr-3">
                                     <div>

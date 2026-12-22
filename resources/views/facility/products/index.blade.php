@@ -400,7 +400,7 @@
                                 <td class="px-6 py-4">
                                     <div class="flex items-center">
                                         @if($product->main_image)
-                                            <img src="{{ asset('storage/'.$product->main_image) }}" alt="{{ $product->title }}"
+                                            <img src="{{ asset($product->main_image) }}" alt="{{ $product->title }}"
                                                  class="h-12 w-12 rounded-lg object-cover ml-4">
                                         @else
                                             <div class="h-12 w-12 rounded-lg bg-gray-200 flex items-center justify-center ml-4">
@@ -512,7 +512,7 @@
                             <div class="border border-gray-200 rounded-lg p-4 hover:shadow-sm transition bg-white">
                                 <div class="flex items-start space-x-4 space-x-reverse">
                                     @if($product->main_image)
-                                        <img src="{{ asset('storage/'.$product->main_image) }}" alt="{{ $product->title }}"
+                                        <img src="{{ asset($product->main_image) }}" alt="{{ $product->title }}"
                                              class="h-20 w-20 rounded-lg object-cover flex-shrink-0">
                                     @else
                                         <div class="h-20 w-20 rounded-lg bg-gray-200 flex items-center justify-center flex-shrink-0">
@@ -610,7 +610,7 @@
                         <div class="p-4">
                             <div class="flex items-start space-x-4 space-x-reverse">
                                 @if($product->main_image)
-                                    <img src="{{ asset('storage/'.$product->main_image) }}" alt="{{ $product->title }}"
+                                    <img src="{{ asset($product->main_image) }}" alt="{{ $product->title }}"
                                          class="h-16 w-16 rounded-lg object-cover flex-shrink-0">
                                 @else
                                     <div class="h-16 w-16 rounded-lg bg-gray-200 flex items-center justify-center flex-shrink-0">

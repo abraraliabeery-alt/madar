@@ -96,7 +96,7 @@
                     <!-- Facility Logo/Image -->
                     <div class="relative h-48 bg-gray-200">
                         @if($facility->logo)
-                            <img src="{{ asset('storage/' . $facility->logo) }}" 
+                            <img src="{{ asset($facility->logo) }}" 
                                  alt="{{ $facility->name }}" 
                                  class="w-full h-full object-cover">
                         @else

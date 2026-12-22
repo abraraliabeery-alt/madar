@@ -250,7 +250,7 @@
                                                     <i class="{{ $feature->icon }} text-primary me-2"></i>
                                                 @else
                                                     <!-- Image Icon -->
-                                                    <img src="{{ Storage::url($feature->icon) }}" alt="icon" width="20" class="me-2">
+                                                    <img src="{{ asset($feature->icon) }}" alt="icon" width="20" class="me-2">
                                                 @endif
                                             @endif
                                             {{ $feature->getTranslatedName('ar') }}

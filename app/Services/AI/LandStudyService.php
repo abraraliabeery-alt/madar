@@ -160,7 +160,7 @@ class LandStudyService
                     if (!$url && ($b64 = $resp->json('data.0.b64_json'))) {
                         $path = 'land-studies/'.date('Y/m').'/'.\Illuminate\Support\Str::uuid().'.png';
                         \Illuminate\Support\Facades\Storage::disk('public')->put($path, base64_decode($b64));
-                        $url = \Illuminate\Support\Facades\Storage::disk('public')->url($path);
+                        $url = asset($path);
                     }
                     $result[] = [
                         'scenario' => $sc['title'] ?? ('سيناريو '.($i+1)),

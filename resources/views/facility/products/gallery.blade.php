@@ -10,7 +10,7 @@
 <input id="gallery" type="file" name="image_gallery[]" accept="image/png,image/jpeg,image/webp,image/gif" multiple required><button class="btn btn-primary">{{ __('رفع الصور') }}</button></form>
 <div class="row g-3">
 @forelse($product->image_gallery ?? [] as $path)
-<div class="col-auto"><img src="{{ Storage::disk('public')->url($path) }}" width="160" alt="{{ $product->getTranslatedTitle() }}">
+<div class="col-auto"><img src="{{ asset($path) }}" width="160" alt="{{ $product->getTranslatedTitle() }}">
 <form method="POST" action="{{ route('facility.products.gallery.delete',[$product,hash('sha256',$path)]) }}">@csrf @method('DELETE')<button class="btn btn-outline-danger">{{ __('حذف الصورة') }}</button></form></div>
 @empty <p>{{ __('لا توجد صور') }}</p> @endforelse
 </div></div>

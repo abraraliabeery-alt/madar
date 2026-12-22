@@ -26,7 +26,7 @@
                 </div>
                 <div class="relative">
                     @if($city->image)
-                        <img src="{{ asset('storage/' . $city->image) }}" 
+                        <img src="{{ asset($city->image) }}" 
                              alt="{{ $city->name }}" class="rounded-lg shadow-xl w-full">
                     @else
                         <div class="bg-gradient-to-br from-blue-400 to-purple-600 rounded-lg shadow-xl w-full h-64 flex items-center justify-center">

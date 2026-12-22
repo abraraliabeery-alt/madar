@@ -29,7 +29,7 @@
     <div class="content">
         <h1 style="margin-top:0">{{ $service->title }}</h1>
         @if($service->image_path)
-            <img src="{{ asset('storage/'.$service->image_path) }}" style="max-width:100%; border-radius:8px; margin:0 0 12px" alt="{{ $service->title }}">
+            <img src="{{ asset($service->image_path) }}" style="max-width:100%; border-radius:8px; margin:0 0 12px" alt="{{ $service->title }}">
         @endif
         @if($service->excerpt)
             <p style="color:#666">{{ $service->excerpt }}</p>

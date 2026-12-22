@@ -72,7 +72,7 @@
               <label class="form-label">{{ __('أيقونة الموقع') }}</label>
               <input type="file" name="favicon" class="form-control">
               @if(!empty($setting->favicon_path))
-                <div class="mt-2"><img src="{{ asset('storage/'.$setting->favicon_path) }}" height="24" alt="favicon"></div>
+                <div class="mt-2"><img src="{{ asset($setting->favicon_path) }}" height="24" alt="favicon"></div>
               @endif
             </div>
           </div>
@@ -123,7 +123,7 @@
               <input type="file" name="hero_image" class="form-control">
               @php($hero = data_get($setting->options,'hero_image'))
               @if($hero)
-                <div class="mt-2"><img src="{{ asset('storage/'.$hero) }}" style="max-height:120px" alt="hero"></div>
+                <div class="mt-2"><img src="{{ asset($hero) }}" style="max-height:120px" alt="hero"></div>
               @endif
             </div>
             <div class="col-md-6">

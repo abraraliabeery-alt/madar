@@ -412,7 +412,7 @@ class Facility extends Model
     public function getLogoUrlAttribute()
     {
         $logoPath = $this->getRawOriginal('logo_path');
-        return $logoPath ? asset('storage/' . $logoPath) : asset('images/madar-negotiation-logo.svg');
+        return $logoPath ? asset($logoPath) : asset('images/madar-negotiation-logo.svg');
     }
 
     public function getLogoPathAttribute()
@@ -422,7 +422,7 @@ class Facility extends Model
 
     public function getHeaderUrlAttribute()
     {
-        return $this->header ? asset('storage/' . $this->header) : asset('images/default-header.jpg');
+        return $this->header ? asset($this->header) : asset('images/default-header.jpg');
     }
 
     // Customization Helper Methods
@@ -488,7 +488,7 @@ class Facility extends Model
         if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
             return $value;
         }
-        return asset('storage/' . $value);
+        return asset($value);
     }
 
     public function getHeroBackgroundStyleAttribute()

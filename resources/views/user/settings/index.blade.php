@@ -27,7 +27,7 @@
                 </div>
                 <div class="card-body">
                     <div class="text-center mb-3">
-                        <img src="{{ $user->profile_picture ? Storage::url($user->profile_picture) : asset('assets/images/default-avatar.svg') }}" 
+                        <img src="{{ $user->profile_picture ? asset($user->profile_picture) : asset('assets/images/default-avatar.svg') }}" 
                              alt="صورة الملف الشخصي" 
                              class="rounded-circle" 
                              width="100" 

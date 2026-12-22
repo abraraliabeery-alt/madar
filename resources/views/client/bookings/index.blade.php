@@ -152,11 +152,11 @@
                                         <!-- Product Image -->
                                         <div class="flex-shrink-0">
                                             @if($booking->product && $booking->product->gallery->count() > 0)
-                                                <img src="{{ asset('storage/' . $booking->product->gallery->first()) }}" 
+                                                <img src="{{ asset($booking->product->gallery->first()) }}" 
                                                      alt="{{ $booking->product->name }}" 
                                                      class="w-16 h-16 rounded-lg object-cover">
                                             @elseif($booking->product && $booking->product->main_image)
-                                                <img src="{{ asset('storage/' . $booking->product->main_image) }}" 
+                                                <img src="{{ asset($booking->product->main_image) }}" 
                                                      alt="{{ $booking->product->name }}" 
                                                      class="w-16 h-16 rounded-lg object-cover">
                                             @else

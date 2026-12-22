@@ -23,7 +23,7 @@
                                     <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                                         <div class="flex flex-col items-center">
                                             @if($offer->product->image)
-                                                <img src="{{ asset('storage/' . $offer->product->image) }}" 
+                                                <img src="{{ asset($offer->product->image) }}" 
                                                      alt="{{ $offer->product->getTranslatedTitle() }}" 
                                                      class="w-16 h-16 object-cover rounded-lg mb-2">
                                             @else

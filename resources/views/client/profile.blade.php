@@ -135,7 +135,7 @@
                     <h3 class="text-lg font-semibold text-gray-900 mb-4">الصورة الشخصية</h3>
                     <div class="text-center">
                         @if($user->avatar)
-                            <img src="{{ asset('storage/' . $user->avatar) }}" alt="Profile Picture" 
+                            <img src="{{ asset($user->avatar) }}" alt="Profile Picture" 
                                  class="w-24 h-24 rounded-full mx-auto mb-4 object-cover">
                         @else
                             <div class="w-24 h-24 bg-primary-100 rounded-full mx-auto mb-4 flex items-center justify-center">

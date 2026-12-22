@@ -407,7 +407,7 @@
           <div class="hero-media">
             <?php $opts = optional($facility->setting)->options ?? []; ?>
             <?php $heroOpt = data_get($opts,'hero_image'); ?>
-            <?php $hero = $heroOpt ? asset('storage/'.$heroOpt) : asset('assets/hero-smart-home.jpg'); ?>
+            <?php $hero = $heroOpt ? asset($heroOpt) : asset('assets/hero-smart-home.jpg'); ?>
             <img src="{{ $hero }}" alt="صورة هيرو" class="tpl-hero-img" onerror="this.onerror=null; this.src='{{ asset('assets/hero-smart-home.jpg') }}'" />
           </div>
         </div>
@@ -457,7 +457,7 @@
           <div class="hero-media">
             <?php $opts = optional($facility->setting)->options ?? []; ?>
             <?php $heroOpt = data_get($opts,'hero_image'); ?>
-            <?php $hero = $heroOpt ? asset('storage/'.$heroOpt) : asset('assets/hero-smart-home.jpg'); ?>
+            <?php $hero = $heroOpt ? asset($heroOpt) : asset('assets/hero-smart-home.jpg'); ?>
             <img src="{{ $hero }}" alt="صورة هيرو" class="tpl-hero-img" style="filter:saturate(1.05) contrast(1.02)" onerror="this.onerror=null; this.src='{{ asset('assets/hero-smart-home.jpg') }}'" />
           </div>
         </div>
@@ -477,7 +477,7 @@
             @foreach($products as $product)
               @php($t = $product->translations->first())
               @php($title = $t->title ?? ('عقار #' . $product->id))
-              @php($img = $product->main_image ? asset('storage/'.$product->main_image) : asset('assets/products/placeholder.svg'))
+              @php($img = $product->main_image ? asset($product->main_image) : asset('assets/products/placeholder.svg'))
               <article class="product-card">
                 <div class="imgwrap">
                   <img src="{{ $img }}" alt="{{ $title }}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='{{ asset('assets/products/placeholder.svg') }}'" />
@@ -509,7 +509,7 @@
             @foreach($products as $product)
               @php($t = $product->translations->first())
               @php($title = $t->title ?? ('عقار #' . $product->id))
-              @php($img = $product->main_image ? asset('storage/'.$product->main_image) : asset('assets/products/placeholder.svg'))
+              @php($img = $product->main_image ? asset($product->main_image) : asset('assets/products/placeholder.svg'))
               <article class="product-card hover">
                 <div class="imgwrap">
                   <img src="{{ $img }}" alt="{{ $title }}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='{{ asset('assets/products/placeholder.svg') }}'" />
@@ -536,7 +536,7 @@
             @foreach($products as $product)
               @php($t = $product->translations->first())
               @php($title = $t->title ?? ('عقار #' . $product->id))
-              @php($img = $product->main_image ? asset('storage/'.$product->main_image) : asset('assets/products/placeholder.svg'))
+              @php($img = $product->main_image ? asset($product->main_image) : asset('assets/products/placeholder.svg'))
               <article class="card hover glow tilt">
                 <div class="body" style="display:flex; gap:1rem; align-items:center; justify-content:space-between; flex-wrap:wrap">
                   <div style="display:flex; gap:12px; align-items:center">
@@ -565,7 +565,7 @@
             @foreach($products as $product)
               @php($t = $product->translations->first())
               @php($title = $t->title ?? ('عقار #' . $product->id))
-              @php($img = $product->main_image ? asset('storage/'.$product->main_image) : asset('assets/products/placeholder.svg'))
+              @php($img = $product->main_image ? asset($product->main_image) : asset('assets/products/placeholder.svg'))
               <article class="product-card" style="border-top:4px solid var(--primary)">
                 <div class="imgwrap">
                   <img src="{{ $img }}" alt="{{ $title }}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='{{ asset('assets/products/placeholder.svg') }}'" />
@@ -1027,7 +1027,7 @@
             @foreach($products as $product)
               @php($t = $product->translations->first())
               @php($title = $t->title ?? ('عقار #' . $product->id))
-              @php($img = $product->main_image ? asset('storage/'.$product->main_image) : asset('assets/products/placeholder.svg'))
+              @php($img = $product->main_image ? asset($product->main_image) : asset('assets/products/placeholder.svg'))
               <article class="card hover glow tilt pc-card" style="min-width:280px; scroll-snap-align:start">
                 <div class="body">
                   <div class="thumb">

@@ -20,7 +20,7 @@
                 @foreach($products as $product)
                     <a href="{{ route('public.products.show', $product) }}" class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition">
                         @if($product->image)
-                            <img src="{{ asset('storage/' . $product->image) }}" class="w-full h-48 object-cover" alt="">
+                            <img src="{{ asset($product->image) }}" class="w-full h-48 object-cover" alt="">
                         @else
                             <div class="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-400"><i class="fas fa-image text-3xl"></i></div>
                         @endif
@@ -42,7 +42,7 @@
                 @foreach($facilities as $facility)
                     <div class="bg-white rounded-lg shadow-sm overflow-hidden">
                         @if($facility->logo)
-                            <img src="{{ asset('storage/' . $facility->logo) }}" class="w-full h-40 object-cover" alt="">
+                            <img src="{{ asset($facility->logo) }}" class="w-full h-40 object-cover" alt="">
                         @else
                             <div class="w-full h-40 bg-gray-200 flex items-center justify-center text-gray-400"><i class="fas fa-building text-3xl"></i></div>
                         @endif

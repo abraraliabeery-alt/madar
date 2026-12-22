@@ -67,7 +67,7 @@
                 <!-- Product Image -->
                 <div class="relative h-48 bg-gray-100">
                     @if($product->image)
-                        <img src="{{ asset('storage/' . $product->image) }}" 
+                        <img src="{{ asset($product->image) }}" 
                              alt="{{ $product->title }}" 
                              class="w-full h-full object-cover">
                     @else

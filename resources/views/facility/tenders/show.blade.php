@@ -13,7 +13,7 @@
                 @endif
                 @if($tender->data['file_path'] ?? false)
                     <p class="text-sm mt-1">
-                        <a href="{{ asset('storage/' . $tender->data['file_path']) }}" target="_blank" class="text-teal-600 hover:text-teal-800 underline">{{ __('تحميل الملف المرفق') }}</a>
+                        <a href="{{ asset($tender->data['file_path']) }}" target="_blank" class="text-teal-600 hover:text-teal-800 underline">{{ __('تحميل الملف المرفق') }}</a>
                     </p>
                 @endif
             </div>

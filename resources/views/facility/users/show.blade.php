@@ -141,7 +141,7 @@
                             {{ __('الصورة الشخصية') }}
                         </h5>
                         <div class="text-center">
-                            <img src="{{ $user->profile_picture ? Storage::url($user->profile_picture) : asset('assets/images/default-avatar.svg') }}" 
+                            <img src="{{ $user->profile_picture ? asset($user->profile_picture) : asset('assets/images/default-avatar.svg') }}" 
                                  alt="{{ $user->name }}" 
                                  class="w-32 h-32 rounded-full mx-auto mb-4 object-cover">
                             <p class="text-sm text-gray-600">{{ $user->name }}</p>

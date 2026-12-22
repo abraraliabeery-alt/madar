@@ -804,7 +804,7 @@
                     @php
                         $pt = $p->translations->firstWhere('locale', app()->getLocale()) ?? $p->translations->first();
                         $stage = $p->lifecycleStage?->translations->firstWhere('locale', app()->getLocale())?->name ?? $p->lifecycleStage?->translations->first()?->name;
-                        $img = $p->main_image ? (str_starts_with($p->main_image, 'http') ? $p->main_image : asset('storage/' . $p->main_image)) : null;
+                        $img = $p->main_image ? (str_starts_with($p->main_image, 'http') ? $p->main_image : asset($p->main_image)) : null;
                     @endphp
                     <article class="reveal project-card group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 section-bg-white">
                         <div class="project-cover h-48 relative" @if($img) style="background-image:url('{{ $img }}')" @endif>

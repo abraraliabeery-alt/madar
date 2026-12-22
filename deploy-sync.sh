@@ -2,7 +2,19 @@
 set -e
 cd "$(dirname "$0")"
 echo "==> [deploy-sync] Syncing public/ assets to public_html ..."
-rsync -a --exclude=index.php --exclude=.htaccess public/ ../
+rsync -a --exclude=index.php --exclude=.htaccess --exclude=/uploads --exclude=/storage public/ ../
+
+# Uploads are saved in madar/public/uploads, but the site is served from public_html.
+# public_html/uploads must be a link to that folder, not a copy, or new images never show.
+if [ ! -L ../uploads ]; then
+  echo "==> [deploy-sync] Linking public_html/uploads to public/uploads ..."
+  mkdir -p public/uploads
+  if [ -d ../uploads ]; then
+    rsync -a ../uploads/ public/uploads/
+    rm -rf ../uploads
+  fi
+  ln -s "$(pwd)/public/uploads" ../uploads
+fi
 echo "==> [deploy-sync] Rebuilding Tailwind CSS ..."
 if [ -f "tailwind.config.js" ] && [ -x "$HOME/tw-tools/tailwindcss" ]; then
   mkdir -p "$HOME/tw-tools/tmp"

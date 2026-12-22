@@ -41,7 +41,7 @@
             <div class="bg-white rounded-lg shadow-md p-6">
                 <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('facility.products.product_image') }}</h3>
                 @if($product->main_image)
-                    <img src="{{ asset('storage/' . $product->main_image) }}" 
+                    <img src="{{ asset($product->main_image) }}" 
                          alt="{{ $product->getTranslatedTitle() ?: $product->address }}" 
                          class="w-full h-64 object-cover rounded-lg">
                 @else
@@ -345,7 +345,7 @@
                                     @if(Str::startsWith($feature->icon, 'fas ') || Str::startsWith($feature->icon, 'fa ') || Str::startsWith($feature->icon, 'fab '))
                                         <i class="{{ $feature->icon }} text-blue-600 ml-2"></i>
                                     @else
-                                        <img src="{{ Storage::url($feature->icon) }}" alt="icon" width="20" class="ml-2">
+                                        <img src="{{ asset($feature->icon) }}" alt="icon" width="20" class="ml-2">
                                     @endif
                                 @endif
                                 <span class="text-gray-900">{{ $feature->getTranslatedName() }}</span>

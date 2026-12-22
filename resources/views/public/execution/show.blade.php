@@ -440,7 +440,7 @@
                                                 <div class="text-[11px] font-semibold text-slate-800 mb-1">مستندات منشأتك المتاحة</div>
                                                 <div class="space-y-1">
                                                     @foreach($facilityProfileDocs as $doc)
-                                                        <a class="block text-[11px] text-slate-800 hover:underline" href="{{ Storage::disk('public')->url($doc['path']) }}" target="_blank">
+                                                        <a class="block text-[11px] text-slate-800 hover:underline" href="{{ asset($doc['path']) }}" target="_blank">
                                                             {{ $doc['label'] }}
                                                         </a>
                                                     @endforeach
@@ -650,7 +650,7 @@
                                                         <div class="space-y-2">
                                                             @foreach($rows as $a)
                                                                 <label class="flex items-center justify-between gap-2 text-[11px] bg-white border border-slate-200 rounded-lg px-2 py-1">
-                                                                    <a class="text-slate-800 hover:underline" href="{{ Storage::disk('public')->url($a['path']) }}" target="_blank">
+                                                                    <a class="text-slate-800 hover:underline" href="{{ asset($a['path']) }}" target="_blank">
                                                                         {{ $a['original_name'] ?? $a['path'] }}
                                                                     </a>
                                                                     <span class="inline-flex items-center gap-2">

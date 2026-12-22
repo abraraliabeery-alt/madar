@@ -132,7 +132,7 @@
                                     <label for="logo" class="block text-sm font-medium text-gray-700 mb-2">{{ __('facility.form.logo') }}</label>
                                     @if($facility->logo)
                                         <div class="mb-3">
-                                            <img src="{{ asset('storage/' . $facility->logo) }}" 
+                                            <img src="{{ asset($facility->logo) }}" 
                                                  alt="{{ __('facility.form.current_logo') }}" class="max-h-24 w-auto rounded-lg border border-gray-200">
                                         </div>
                                     @endif
@@ -150,7 +150,7 @@
                                     <label for="cover_image" class="block text-sm font-medium text-gray-700 mb-2">{{ __('facility.form.cover_image') }}</label>
                                     @if($facility->cover_image)
                                         <div class="mb-3">
-                                            <img src="{{ asset('storage/' . $facility->cover_image) }}" 
+                                            <img src="{{ asset($facility->cover_image) }}" 
                                                  alt="{{ __('facility.form.current_cover') }}" class="max-h-24 w-auto rounded-lg border border-gray-200">
                                         </div>
                                     @endif
@@ -210,7 +210,7 @@
                             <div class="mb-4">
                                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('السجل التجاري / وثيقة التأهيل') }}</label>
                                 @if($crPath)
-                                    <a class="inline-block text-sm text-blue-700 hover:underline mb-2" href="{{ asset('storage/' . $crPath) }}" target="_blank">{{ __('عرض الملف الحالي') }}</a>
+                                    <a class="inline-block text-sm text-blue-700 hover:underline mb-2" href="{{ asset($crPath) }}" target="_blank">{{ __('عرض الملف الحالي') }}</a>
                                 @else
                                     <div class="text-xs text-gray-500 mb-2">{{ __('لم يتم رفع الملف بعد.') }}</div>
                                 @endif
