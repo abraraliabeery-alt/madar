@@ -21,7 +21,7 @@ class HomeController extends Controller
      */
     public function index(Request $request)
     {
-        $featuredProducts = Product::with(['facility', 'category'])
+        $featuredProducts = Product::with(['facility', 'category'])->withoutMaterials()
             ->where('is_featured', true)
             ->where('is_active', true)
             ->latest()
@@ -36,6 +36,7 @@ class HomeController extends Controller
             ->get();
 
         $categories = Category::where('is_active', true)
+            ->whereNotIn('id', \App\Services\MaterialCatalog::categoryIds())
             ->whereNotNull('parent_id')
             ->withCount(['products' => function ($query) {
                 $query->where('is_active', true);
@@ -44,6 +45,7 @@ class HomeController extends Controller
             ->get();
 
         $searchCategories = Category::where('is_active', true)
+            ->whereNotIn('id', \App\Services\MaterialCatalog::categoryIds())
             ->with('translations')
             ->get();
         $searchFeatures = Feature::where('is_active', true)
@@ -51,7 +53,7 @@ class HomeController extends Controller
             ->get();
 
         $selectedCategoryId = $request->input('category_id');
-        $latestProductsQuery = Product::with(['facility', 'category'])
+        $latestProductsQuery = Product::with(['facility', 'category'])->withoutMaterials()
             ->where('is_active', true)
             ->latest();
 
@@ -76,7 +78,7 @@ class HomeController extends Controller
             ->get();
 
         // Coming soon products: available in the future
-        $comingSoonProducts = Product::with(['facility', 'category'])
+        $comingSoonProducts = Product::with(['facility', 'category'])->withoutMaterials()
             ->where('is_active', true)
             ->where('available_from', '>', now())
             ->orderBy('available_from')
@@ -371,6 +373,7 @@ class HomeController extends Controller
     public function investmentProperties(Request $request)
     {
         $searchCategories = Category::where('is_active', true)
+            ->whereNotIn('id', \App\Services\MaterialCatalog::categoryIds())
             ->with('translations')
             ->get();
         $searchFeatures = Feature::where('is_active', true)

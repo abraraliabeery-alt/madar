@@ -28,6 +28,16 @@ class PlatformModeMiddleware
             ? in_array($facilityMode, [$capability, PlatformModeHelper::MODE_LIFECYCLE], true)
             : ($capability === 'real_estate' ? PlatformModeHelper::allowsRealEstate() : PlatformModeHelper::allowsContracting());
 
+        // A contracting company (factory, supplier) lists its building materials in the products pages: the list,
+        // the add form and any product of a material category; its other products are its projects (below)
+        if (!$allowed && $capability === 'real_estate' && $facilityMode === 'contracting' && $request->routeIs('facility.products.*')) {
+            $product = $request->route('product');
+            $productId = is_object($product) ? $product->getKey() : $product;
+            $allowed = $productId
+                ? \App\Models\Product::whereKey($productId)->materials()->exists()
+                : $request->routeIs('facility.products.index', 'facility.products.create', 'facility.products.store');
+        }
+
         if (!$allowed) {
             // A contracting facility's "products" are its projects: send product
             // detail links (shared views link to facility.products.*) to the project page.

@@ -90,7 +90,7 @@ class CityController extends Controller
             abort(404);
         }
 
-        $query = Product::with(['facility', 'category'])
+        $query = Product::with(['facility', 'category'])->withoutMaterials()
             ->where('city_id', $city->id)
             ->where('is_active', true)
             ->where('is_verified', true);

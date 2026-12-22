@@ -88,8 +88,10 @@ class MenuService
                         return false;
                     }
                 }
+                // a contracting company opens the products pages for its building materials (PlatformModeMiddleware)
                 if ($mode && $mode !== PlatformModeHelper::MODE_LIFECYCLE
-                    && is_string($mw) && str_starts_with($mw, 'platform.mode:') && trim(substr($mw, 14)) !== $mode) {
+                    && is_string($mw) && str_starts_with($mw, 'platform.mode:') && trim(substr($mw, 14)) !== $mode
+                    && !($routeName === 'facility.products.index' && $mode === 'contracting')) {
                     return false;
                 }
             }

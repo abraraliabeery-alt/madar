@@ -132,8 +132,10 @@
                             </div>
                         </div>
 
+                        @include('products.partials._material_fields', ['product' => $product])
+
                         <!-- Location Information -->
-                        <div class="mb-8">
+                        <div id="location-info" class="mb-8">
                             <h5 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200">
                                 {{ __('facility.products.edit.location_info') }}
                             </h5>

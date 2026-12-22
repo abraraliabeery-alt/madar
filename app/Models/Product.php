@@ -51,6 +51,12 @@ class Product extends Model
         'contact_phone',
         'contact_email',
         'additional_info',
+        // Factory / supplier products (categories under MaterialCatalog::ROOT)
+        'price_unit',
+        'min_order_qty',
+        'lead_time_days',
+        'availability',
+        'price_on_request',
     ];
 
     protected $casts = [
@@ -59,6 +65,9 @@ class Product extends Model
         'latitude' => 'float',
         'longitude' => 'float',
         'image_gallery' => 'array',
+        'price_on_request' => 'boolean',
+        'min_order_qty' => 'float',
+        'lead_time_days' => 'integer',
         'additional_info' => 'array',
         'rating' => 'float',
         'available_from' => 'date',
@@ -134,6 +143,25 @@ class Product extends Model
     public function scopeProjects($query)
     {
         return static::constrainToProjects($query, $this->getTable());
+    }
+
+    /** A factory or supplier product (its category is under "مواد البناء"), not a property. */
+    public function isMaterial(): bool
+    {
+        return \App\Services\MaterialCatalog::isMaterialCategory($this->category_id);
+    }
+
+    public function scopeMaterials($query)
+    {
+        return $query->whereIn($this->getTable() . '.category_id', \App\Services\MaterialCatalog::categoryIds() ?: [0]);
+    }
+
+    /** Properties only: leaves factory and supplier products out of property lists, the home page and the map. */
+    public function scopeWithoutMaterials($query)
+    {
+        $ids = \App\Services\MaterialCatalog::categoryIds();
+
+        return $ids ? $query->where(fn ($q) => $q->whereNull($this->getTable() . '.category_id')->orWhereNotIn($this->getTable() . '.category_id', $ids)) : $query;
     }
 
     public function isProject(): bool
@@ -653,6 +681,15 @@ class Product extends Model
         $attributes = $this->relationLoaded('attributes') ? $this->getRelation('attributes') : $this->attributes()->get();
         $attribute = $attributes->firstWhere('key', $key);
         return $attribute ? $attribute->pivot->value : null;
+    }
+
+    /** A material's price with its unit: "180 ر.س / م²", or "السعر عند الطلب". */
+    public function getMaterialPriceLabelAttribute(): string
+    {
+        $offers = $this->relationLoaded('offers') ? $this->getRelation('offers') : $this->offers()->get();
+        $price = $offers->where('offer_type', 'sale')->where('is_active', true)->sortByDesc('id')->first()?->price;
+
+        return \App\Services\MaterialCatalog::priceLabel($this, $price !== null ? (float) $price : null);
     }
 
     public function getPriceAttribute()

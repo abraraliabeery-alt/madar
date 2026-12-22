@@ -94,7 +94,8 @@ class FacilityAttributesTest extends TestCase
     public function test_invalid_type_is_rejected(): void
     {
         $owner = $this->makeFacilityUser();
+        $before = Attribute::count();
         $this->actingAs($owner)->post(route('facility.attributes.store'), $this->payload(['type' => 'colour']))->assertSessionHasErrors('type');
-        $this->assertSame(0, Attribute::count());
+        $this->assertSame($before, Attribute::count());
     }
 }

@@ -59,6 +59,10 @@ class FacilityProductController extends Controller
         $query = $facility->products()
             ->with(['category', 'statuses', 'features', 'attributes', 'seller', 'owner'])
             ->withCount(['bookings', 'saleOffers']);
+        // A contracting company's other products are its projects: here it sees its building materials only
+        if ($this->materialsOnly($facility)) {
+            $query->materials();
+        }
 
         // (تمت إزالة فلترة السعر لأن حقل price لم يعد موجودا على المنتجات)
 
@@ -180,6 +184,11 @@ class FacilityProductController extends Controller
 
         $mainCategories = Category::with('translations')->whereNull('parent_id')->get();
         $subCategories = Category::with('translations')->whereNotNull('parent_id')->get();
+        if ($this->materialsOnly($facility)) {
+            $materialIds = \App\Services\MaterialCatalog::categoryIds();
+            $mainCategories = $mainCategories->whereIn('id', $materialIds)->values();
+            $subCategories = $subCategories->whereIn('id', $materialIds)->values();
+        }
 
         $buildingMainCategoryIds = [];
         if (Schema::hasColumn('categories', 'requires_building')) {
@@ -240,8 +249,10 @@ class FacilityProductController extends Controller
             return redirect()->route('facility.create');
         }
 
+        $isMaterial = $this->prepareMaterial($request, $facility);
+
         $request->validate([
-            'address' => 'required|string',
+            'address' => $isMaterial ? 'nullable|string' : 'required|string',
             'category_id' => 'required|exists:categories,id',
             'city_id' => 'required|exists:cities,id',
             'neighborhood_id' => 'nullable|exists:neighborhoods,id',
@@ -268,7 +279,8 @@ class FacilityProductController extends Controller
             'available_for_sale' => 'boolean',
             'available_for_rent' => 'boolean',
             // Sale offer validation (conditional)
-            'sale_offer.price' => 'exclude_unless:available_for_sale,1|required|numeric|min:0',
+            'sale_offer.price' => $isMaterial ? 'nullable|required_unless:price_on_request,1|numeric|min:0' : 'exclude_unless:available_for_sale,1|required|numeric|min:0',
+            ...$this->materialRules($isMaterial),
             // Rent offer validation (conditional)
             'rent_offer.price' => 'exclude_unless:available_for_rent,1|required|numeric|min:0',
             'rent_offer.period' => 'exclude_unless:available_for_rent,1|required|in:rent_daily,rent_monthly,rent_yearly',
@@ -304,6 +316,7 @@ class FacilityProductController extends Controller
 
         $productData = $request->except(['main_image', 'image_gallery', 'video', 'video_url', 'features', 'attributes', 'translations', 'parent_id', 'level_id']);
         $productData = array_merge($productData, $this->placement($request, $facility));
+        $productData = array_merge($productData, $this->materialData($request, $isMaterial));
         $productData['facility_id'] = $facility->id;
 
         // معالجة الصورة الرئيسية
@@ -390,6 +403,62 @@ class FacilityProductController extends Controller
 
         return redirect()->route('facility.products.index')
             ->with('success', __('تم إنشاء المنتج بنجاح'));
+    }
+
+    /**
+     * A factory or supplier product (category under "مواد البناء") has no address or rent offer: it is always for sale,
+     * and its city defaults to the facility's.
+     */
+    private function prepareMaterial(Request $request, Facility $facility): bool
+    {
+        if (!\App\Services\MaterialCatalog::isMaterialCategory($request->input('category_id'))) {
+            if ($this->materialsOnly($facility)) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['category_id' => __('اختر تصنيفا من مواد البناء')]);
+            }
+
+            return false;
+        }
+        $request->merge(array_filter([
+            'available_for_sale' => 1,
+            'available_for_rent' => 0,
+            'rent_offer' => null,
+            'city_id' => $request->filled('city_id') ? null : ($facility->city_id ?: \App\Models\City::orderBy('id')->value('id')),
+            'address' => $request->filled('address') ? null : ($facility->address ?: ''),
+        ], fn ($v) => $v !== null) + ['rent_offer' => null]);
+
+        return true;
+    }
+
+    /** A contracting company (no real-estate side) adds building materials only. */
+    private function materialsOnly(Facility $facility): bool
+    {
+        return ($facility->facilityCategory?->platform_mode instanceof \BackedEnum ? $facility->facilityCategory->platform_mode->value : $facility->facilityCategory?->platform_mode) === 'contracting';
+    }
+
+    private function materialRules(bool $isMaterial): array
+    {
+        return [
+            'price_unit' => $isMaterial ? ['required', \Illuminate\Validation\Rule::in(\App\Services\MaterialCatalog::UNITS)] : 'nullable',
+            'min_order_qty' => 'nullable|numeric|min:0',
+            'lead_time_days' => 'nullable|integer|min:0|max:3650',
+            'availability' => ['nullable', \Illuminate\Validation\Rule::in(\App\Services\MaterialCatalog::AVAILABILITY)],
+            'price_on_request' => 'nullable|boolean',
+        ];
+    }
+
+    private function materialData(Request $request, bool $isMaterial): array
+    {
+        if (!$isMaterial) {
+            return ['price_unit' => null, 'min_order_qty' => null, 'lead_time_days' => null, 'availability' => null, 'price_on_request' => false];
+        }
+
+        return [
+            'price_unit' => $request->input('price_unit'),
+            'min_order_qty' => $request->filled('min_order_qty') ? $request->input('min_order_qty') : null,
+            'lead_time_days' => $request->filled('lead_time_days') ? $request->integer('lead_time_days') : null,
+            'availability' => $request->input('availability') ?: 'in_stock',
+            'price_on_request' => $request->boolean('price_on_request'),
+        ];
     }
 
     /**
@@ -523,8 +592,10 @@ class FacilityProductController extends Controller
                 ->with('error', __('غير مصرح لك بتعديل هذا المنتج'));
         }
 
+        $isMaterial = $this->prepareMaterial($request, $facility);
+
         $request->validate([
-            'address' => 'required|string',
+            'address' => $isMaterial ? 'nullable|string' : 'required|string',
             'category_id' => 'required|exists:categories,id',
             'city_id' => 'required|exists:cities,id',
             'neighborhood_id' => 'nullable|exists:neighborhoods,id',
@@ -551,7 +622,8 @@ class FacilityProductController extends Controller
             'available_for_sale' => 'boolean',
             'available_for_rent' => 'boolean',
             // Sale offer validation (conditional)
-            'sale_offer.price' => 'exclude_unless:available_for_sale,1|required|numeric|min:0',
+            'sale_offer.price' => $isMaterial ? 'nullable|required_unless:price_on_request,1|numeric|min:0' : 'exclude_unless:available_for_sale,1|required|numeric|min:0',
+            ...$this->materialRules($isMaterial),
             // Rent offer validation (conditional)
             'rent_offer.price' => 'exclude_unless:available_for_rent,1|required|numeric|min:0',
             'rent_offer.period' => 'exclude_unless:available_for_rent,1|required|in:rent_daily,rent_monthly,rent_yearly',
@@ -591,6 +663,8 @@ class FacilityProductController extends Controller
         if ($request->hasAny(['parent_id', 'level_id'])) {
             $productData = array_merge($productData, $this->placement($request, $facility, $product));
         }
+        $productData = array_merge($productData, $this->materialData($request, $isMaterial));
+        unset($productData['sale_offer'], $productData['rent_offer'], $productData['available_for_sale'], $productData['available_for_rent']);
 
         // معالجة الصورة الرئيسية
         if ($request->hasFile('main_image')) {
@@ -630,6 +704,17 @@ class FacilityProductController extends Controller
         }
 
         $this->syncLegacyAttributes($request, $product);
+
+        // A material's price is its sale offer
+        if ($isMaterial) {
+            $price = $request->boolean('price_on_request') ? null : $request->input('sale_offer.price');
+            $product->offers()->updateOrCreate(['offer_type' => 'sale'], [
+                'facility_id' => $facility->id,
+                'created_by' => Auth::id(),
+                'price' => $price !== null && $price !== '' ? (float) $price : null,
+                'is_active' => true,
+            ]);
+        }
 
         // Upsert rent offer if available_for_rent is enabled
         if ($request->filled('rent_offer')) {

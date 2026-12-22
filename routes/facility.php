@@ -110,6 +110,8 @@ Route::group([], function () {
     Route::get('products/occupancy-map', [FacilityProductController::class, 'occupancyMap'])->middleware('platform.mode:real_estate')->name('products.occupancy-map');
     Route::get('products/timeline', [FacilityProductController::class, 'timeline'])->middleware('platform.mode:real_estate')->name('products.timeline');
     Route::resource('products', FacilityProductController::class)->middleware('platform.mode:real_estate');
+    Route::get('material-quotes', [\App\Http\Controllers\Facility\FacilityMaterialQuoteController::class, 'index'])->name('material-quotes.index');
+    Route::post('material-quotes/{materialQuote}/status', [\App\Http\Controllers\Facility\FacilityMaterialQuoteController::class, 'status'])->name('material-quotes.status');
 
     Route::get('categories/{category}/products', [FacilityProductController::class, 'categoryProducts'])->middleware('platform.mode:real_estate')->name('categories.products');
     Route::get('products/{product}/manage', [FacilityProductController::class, 'manage'])->middleware('platform.mode:real_estate')->name('products.manage');

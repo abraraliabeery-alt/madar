@@ -1305,7 +1305,7 @@ class SearchController extends Controller
             });
             $categories = FacilityCategory::where('is_active', true)->whereNull('parent_id')->get();
         } elseif ($isRealEstate) {
-            $query = Product::with(['category', 'facility', 'city'])
+            $query = Product::with(['category', 'facility', 'city'])->withoutMaterials()
                 ->where('is_active', true)
                 ->whereNotNull('latitude')
                 ->whereNotNull('longitude');
@@ -1522,7 +1522,7 @@ class SearchController extends Controller
 
     public function search(Request $request)
     {
-        $query = Product::with(['facility', 'category', 'features'])
+        $query = Product::with(['facility', 'category', 'features'])->withoutMaterials()
             ->where('is_active', true)
             ->where('is_verified', true);
 

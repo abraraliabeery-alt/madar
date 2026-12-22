@@ -31,6 +31,11 @@ class Category extends Model
         'platform_mode' => PlatformMode::class,
     ];
 
+    public function isMaterial(): bool
+    {
+        return \App\Services\MaterialCatalog::isMaterialCategory($this->id);
+    }
+
     // العلاقات
     public function products()
     {
@@ -118,6 +123,10 @@ class Category extends Model
      */
     protected static function booted(): void
     {
+        // The list of material categories is cached
+        static::saved(fn () => \App\Services\MaterialCatalog::forget());
+        static::deleted(fn () => \App\Services\MaterialCatalog::forget());
+
         static::updated(function (Category $category) {
             if ($category->wasChanged('is_active') && ! $category->is_active) {
                 static::where('parent_id', $category->id)

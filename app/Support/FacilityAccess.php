@@ -276,6 +276,8 @@ class FacilityAccess
         'settings' => ['settings.view', 'settings.edit'],
         'smart-broker.' => ['products.view', 'products.view'],
         'products.' => ['products.view', 'products.edit'],
+        // quote requests customers send on the facility's building-material products
+        'material-quotes.' => [['products.view', 'leads.view'], ['products.edit', 'leads.edit']],
         'categories.' => ['products.view', 'products.edit'],
         'attributes.by-category' => ['products.view', 'products.view'],
         'attributes.' => ['settings.view', 'settings.edit'],

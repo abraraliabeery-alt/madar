@@ -218,6 +218,10 @@ Route::group([], function () {
     Route::get('/how-it-works', [StaticController::class, 'howItWorks'])->name('how-it-works');
     Route::get('/suppliers', [StaticController::class, 'suppliers'])->name('suppliers');
     Route::get('/factories', [StaticController::class, 'factories'])->name('factories');
+    // Building materials: factory and supplier products, and quote requests on them
+    Route::get('/materials', [\App\Http\Controllers\Public\MaterialController::class, 'index'])->name('materials.index');
+    Route::post('/materials/{product}/quote', [\App\Http\Controllers\Public\MaterialController::class, 'requestQuote'])
+        ->middleware('throttle:5,1')->name('materials.quote');
     Route::get('/pricing', [StaticController::class, 'pricing'])->name('pricing');
     Route::view('/platform', 'public.platform')->name('platform');
 

@@ -278,6 +278,22 @@
                     </a>
                     @endif
 
+                    {{-- Building materials: factories and suppliers list their products; customers ask for quotes --}}
+                    @if(!($facility?->facilityCategory?->isRealEstate() ?? true) && \App\Support\FacilityAccess::canOpen('facility.products.index'))
+                    <a href="{{ route('facility.products.index') }}" class="nav-link {{ request()->routeIs('facility.products.*') ? 'active' : '' }}">
+                        <i class="fas fa-cubes"></i>
+                        <span>{{ __('منتجاتي (مواد البناء)') }}</span>
+                    </a>
+                    @endif
+                    @if(\App\Support\FacilityAccess::canOpen('facility.material-quotes.index'))
+                    @php($newMaterialQuotes = $facility && \Illuminate\Support\Facades\Schema::hasTable('material_quote_requests') ? \App\Models\MaterialQuoteRequest::where('facility_id', $facility->id)->where('status', 'new')->count() : 0)
+                    <a href="{{ route('facility.material-quotes.index') }}" class="nav-link {{ request()->routeIs('facility.material-quotes.*') ? 'active' : '' }}">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>{{ __('طلبات أسعار منتجاتي') }}</span>
+                        @if($newMaterialQuotes > 0)<span class="badge rounded-pill bg-danger ms-auto">{{ $newMaterialQuotes }}</span>@endif
+                    </a>
+                    @endif
+
                     @if(\App\Support\FacilityAccess::canOpen('facility.tenders.index'))
                     <a href="{{ route('facility.tenders.index') }}" class="nav-link {{ request()->routeIs('facility.tenders.*') ? 'active' : '' }}">
                         <i class="fas fa-magnifying-glass-chart"></i>

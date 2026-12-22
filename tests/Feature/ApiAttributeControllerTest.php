@@ -75,6 +75,9 @@ class ApiAttributeControllerTest extends TestCase
 
     public function test_get_all_attributes_uses_session_locale()
     {
+        // Only this attribute in the list (migrations add global ones, e.g. building materials)
+        Attribute::query()->delete();
+
         // Create an attribute
         $attribute = Attribute::factory()->create();
 

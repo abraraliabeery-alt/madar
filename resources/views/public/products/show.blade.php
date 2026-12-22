@@ -3,6 +3,7 @@
 @section('title', $product->title)
 
 @section('content')
+@php $isMaterial = $product->isMaterial(); @endphp
 <div class="min-h-screen bg-gray-50">
     <!-- Hero Section -->
     <div class="bg-gradient-to-r from-primary-600 to-primary-800 text-white">
@@ -11,7 +12,11 @@
                 <div>
                     <h1 class="text-4xl md:text-5xl font-bold mb-6">{{ $product->title }}</h1>
                     <p class="text-xl text-primary-100 mb-6">
-                        {{ $product->address ?? __('products.property_card.location_unknown') }}
+                        @if($isMaterial)
+                            {{ $product->category?->getTranslatedName() }} — {{ $product->facility?->name }}
+                        @else
+                            {{ $product->address ?? __('products.property_card.location_unknown') }}
+                        @endif
                     </p>
                     <div class="flex items-center space-x-6 space-x-reverse">
                         @if($product->is_featured)
@@ -138,6 +143,9 @@
 
             <!-- Sidebar -->
             <div class="space-y-6 order-1 lg:order-2">
+                @if($isMaterial)
+                    @include('public.materials._quote_card')
+                @else
                 <!-- Price Card (Amazon Style) -->
                 <div class="bg-white rounded-lg shadow-lg border border-gray-200 p-6">
                     @php
@@ -363,6 +371,8 @@
                     </div>
                 </div>
 
+                @endif
+
                 <!-- Facility Info -->
                 @if($product->facility)
                     <div class="bg-white rounded-lg shadow-md p-6">
@@ -385,7 +395,7 @@
                     </div>
                 @endif
 
-                @if($product->latitude && $product->longitude)
+                @if(!$isMaterial && $product->latitude && $product->longitude)
                     <div class="bg-white rounded-lg shadow-md p-6">
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('products.show.map_location') }}</h3>
                         <div class="w-full h-64 rounded" id="map" style="background:#eef2ff"></div>

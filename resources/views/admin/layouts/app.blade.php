@@ -177,6 +177,16 @@
                                 @endif
                             </a>
                         @endif
+                        @if(\Illuminate\Support\Facades\Route::has('admin.material-quotes.index'))
+                            @php($newMaterialQuotes = \Illuminate\Support\Facades\Schema::hasTable('material_quote_requests') ? \App\Models\MaterialQuoteRequest::where('status', 'new')->count() : 0)
+                            <a href="{{ route('admin.material-quotes.index') }}" class="nav-link {{ request()->routeIs('admin.material-quotes.*') ? 'active' : '' }}">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                                <span>{{ __('طلبات أسعار المواد') }}</span>
+                                @if($newMaterialQuotes > 0)
+                                    <span class="badge rounded-pill bg-danger ms-auto">{{ $newMaterialQuotes }}</span>
+                                @endif
+                            </a>
+                        @endif
                         <a href="{{ route('admin.notifications') }}" class="nav-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}">
                             <i class="fas fa-bell"></i>
                             <span>{{ __('layout.notifications.title') }}</span>

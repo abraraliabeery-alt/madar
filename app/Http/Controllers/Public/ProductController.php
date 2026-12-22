@@ -22,6 +22,7 @@ class ProductController extends Controller
         $query = Product::with(['facility', 'category', 'offers'])
             ->where('is_active', true)
             ->where('is_verified', true)
+            ->withoutMaterials()
             ->withActiveOffers();
 
         // Filter by category
@@ -428,7 +429,7 @@ class ProductController extends Controller
      */
     public function featured()
     {
-        $products = Product::with(['facility', 'category'])
+        $products = Product::with(['facility', 'category'])->withoutMaterials()
             ->where('is_active', true)
             ->where('is_verified', true)
             ->where('is_featured', true)
@@ -443,7 +444,7 @@ class ProductController extends Controller
      */
     public function latest()
     {
-        $products = Product::with(['facility', 'category'])
+        $products = Product::with(['facility', 'category'])->withoutMaterials()
             ->where('is_active', true)
             ->where('is_verified', true)
             ->latest()
@@ -461,7 +462,7 @@ class ProductController extends Controller
             'q' => 'required|string|min:2',
         ]);
 
-        $query = Product::with(['facility', 'category'])
+        $query = Product::with(['facility', 'category'])->withoutMaterials()
             ->where('is_active', true)
             ->where('is_verified', true)
             ->where(function ($q) use ($request) {

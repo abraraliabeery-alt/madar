@@ -166,6 +166,9 @@
                         </a>
                     @endif
 
+                    <a href="{{ route('public.materials.index') }}" class="main-nav-link whitespace-nowrap px-2 2xl:px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        {{ __('مواد البناء') }}
+                    </a>
                     <a href="{{ route('public.suppliers') }}" class="main-nav-link whitespace-nowrap px-2 2xl:px-3 py-2 rounded-md text-sm font-medium transition-colors">
                         {{ __('layout.navigation.suppliers') }}
                     </a>
@@ -457,6 +460,9 @@
                         </a>
                     @endif
 
+                    <a href="{{ route('public.materials.index') }}" class="main-nav-link block px-3 py-2 rounded-md text-base font-medium">
+                        {{ __('مواد البناء') }}
+                    </a>
                     <a href="{{ route('public.suppliers') }}" class="main-nav-link block px-3 py-2 rounded-md text-base font-medium">
                         {{ __('layout.navigation.suppliers') }}
                     </a>
@@ -716,6 +722,7 @@
         <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2 pb-6 text-sm text-gray-300" aria-label="{{ __('روابط الموقع') }}">
             @foreach([
                 ['public.platform', __('مدار للشركات')],
+                ['public.materials.index', __('مواد البناء')],
                 ['public.pricing', __('الباقات')],
                 ['public.about', __('من نحن')],
                 ['public.faq', __('الأسئلة الشائعة')],

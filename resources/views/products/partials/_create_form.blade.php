@@ -155,7 +155,7 @@
                                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                                 @enderror
                             </div>
-                            <div class="md:col-span-1 flex flex-col gap-3 pt-1">
+                            <div id="offer-type-flags" class="md:col-span-1 flex flex-col gap-3 pt-1">
                                 <span class="text-sm font-medium text-gray-700">{{ __('facility.products.create.offer_type') }}</span>
                                 <div class="flex items-center gap-4">
                                     <div class="flex items-center gap-2">
@@ -269,6 +269,8 @@
                                 </div>
                             </div>
                         </div>
+
+                        @include('products.partials._material_fields', ['product' => null])
 
                         <div id="sale-offer-fields" class="mb-8 bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-sm hidden">
                             <h5 class="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 pb-2 border-b border-gray-200">{{ __('facility.products.create.sale_details') }}</h5>
@@ -741,7 +743,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const featuresContainer = document.getElementById('features-container');
     const cfg = window.ProductCreateConfig || {};
     const allSubCategories = cfg.subCategories || [];
-    const oldCategoryId = @json(old('category_id'));
+    const oldCategoryId = @json(old('category_id', request('category_id')));
     const oldAttributes = @json(old('attributes'));
     const oldFeatures = @json(old('features', []));
 
@@ -1659,6 +1661,11 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     const setActiveStep = (index) => {
+        // a step marked data-skip (the address step of a building material) is passed over
+        const dir = index >= activeStep ? 1 : -1;
+        while (index > 0 && index < sectionIds.length - 1 && document.getElementById(sectionIds[index])?.dataset.skip === '1') {
+            index += dir;
+        }
         activeStep = index;
         let activePanel = null;
         sectionIds.forEach((id, i) => {
