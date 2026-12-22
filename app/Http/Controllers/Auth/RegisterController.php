@@ -108,7 +108,7 @@ class RegisterController extends Controller
                 ]);
             }
 
-            $referralCode = request('ref') ?? request()->query('ref');
+            $referralCode = request('ref') ?? request()->query('ref') ?? session()->pull('referral_code');
             if ($referralCode) {
                 $referrer = User::where('referral_code', $referralCode)->first();
                 if ($referrer && $referrer->id !== $user->id) {

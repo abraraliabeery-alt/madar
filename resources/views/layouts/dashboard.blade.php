@@ -237,6 +237,11 @@
                             <i class="fas fa-gear me-2"></i>{{ __('layout.user_menu.settings') }}
                         </a>
                     @endif
+                    @if(\Illuminate\Support\Facades\Route::has('referrals.index'))
+                        <a class="dropdown-item" href="{{ route('referrals.index') }}">
+                            <i class="fas fa-user-plus me-2"></i>{{ __('إحالاتي') }}
+                        </a>
+                    @endif
                     <div class="dropdown-divider"></div>
                     <form method="POST" action="{{ route('logout') }}" class="px-3 py-1">
                         @csrf

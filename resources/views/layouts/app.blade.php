@@ -300,6 +300,10 @@
                                 </a>
                             @endif
 
+                            <a href="{{ route('referrals.index') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                <i class="fas fa-user-plus {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('إحالاتي') }}
+                            </a>
+
                             @if(!auth()->user()->hasRole('facility') && method_exists(auth()->user(), 'facilities') && !auth()->user()->facilities()->exists())
                                 <a href="{{ route('facility.onboarding.create') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700">
                                     <i class="fas fa-building-user {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('layout.user_menu.convert_to_facility') }}
@@ -658,6 +662,10 @@
                     </div>
 
                     <hr class="my-2">
+
+                    <a href="{{ route('referrals.index') }}" class="main-nav-link block px-3 py-2 rounded-md text-base font-medium">
+                        <i class="fas fa-user-plus {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('إحالاتي') }}
+                    </a>
 
                     <a href="{{ url('/dashboard') }}" class="main-nav-link block px-3 py-2 rounded-md text-base font-medium">
                         <i class="fas fa-gauge {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('layout.user_menu.dashboard') }}

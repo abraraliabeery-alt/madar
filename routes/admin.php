@@ -77,6 +77,7 @@ Route::group([], function () {
     // Owner-submitted projects ("اطرح مشروعك"): review, then publish to the execution marketplace
     Route::get('project-submissions', [\App\Http\Controllers\Admin\ProjectSubmissionController::class, 'index'])->name('project-submissions.index');
     Route::get('material-quotes', [\App\Http\Controllers\Admin\MaterialQuoteController::class, 'index'])->name('material-quotes.index');
+    Route::get('referrals', [\App\Http\Controllers\Admin\AdminReferralController::class, 'index'])->name('referrals.index');
     Route::post('material-quotes/{materialQuote}/status', [\App\Http\Controllers\Admin\MaterialQuoteController::class, 'status'])->name('material-quotes.status');
     Route::get('project-submissions/{projectSubmission}', [\App\Http\Controllers\Admin\ProjectSubmissionController::class, 'show'])->name('project-submissions.show');
     Route::put('project-submissions/{projectSubmission}', [\App\Http\Controllers\Admin\ProjectSubmissionController::class, 'update'])->name('project-submissions.update');

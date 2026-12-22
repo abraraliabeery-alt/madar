@@ -107,7 +107,7 @@ class PhoneOtpAuthController extends Controller
             Log::info('User created via phone+password login', [
                 'phone_number' => $phone,
             ]);
-            $this->applyReferral($user, $request->input('ref') ?? $request->query('ref'));
+            $this->applyReferral($user, $request->input('ref') ?? $request->query('ref') ?? $request->session()->get('referral_code'));
         } else {
             if (!Hash::check($password, (string) $user->password)) {
                 return back()->withErrors([
@@ -179,7 +179,7 @@ class PhoneOtpAuthController extends Controller
             ]);
         }
 
-        $this->applyReferral($user, $request->input('ref') ?? $request->query('ref'));
+        $this->applyReferral($user, $request->input('ref') ?? $request->query('ref') ?? $request->session()->get('referral_code'));
 
         $otp = (string) random_int(100000, 999999);
 
@@ -306,6 +306,8 @@ class PhoneOtpAuthController extends Controller
 
     private function applyReferral(User $user, $code)
     {
+        // the code is used once: a later account from the same browser is not counted again
+        session()->forget('referral_code');
         if (!$code) {
             return;
         }

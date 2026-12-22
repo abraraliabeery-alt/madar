@@ -97,8 +97,9 @@ Route::middleware('guest')->group(function () {
         return redirect()->route('phone.otp.login.form');
     })->name('login');
 
-    Route::get('/register', function () {
-        return redirect()->route('phone.otp.login.form');
+    Route::get('/register', function (\Illuminate\Http\Request $request) {
+        // keep the referral code of a link like /register?ref=CODE (it is also kept in the session)
+        return redirect()->route('phone.otp.login.form', $request->only('ref'));
     })->name('register');
 });
 
