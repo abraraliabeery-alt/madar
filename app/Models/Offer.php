@@ -109,7 +109,8 @@ class Offer extends Model
     {
         $now = now()->toDateString();
         return $query->where(function($q) use ($now) {
-            $q->where('valid_from', '<=', $now)
+            // No start date means the offer is valid from the day it was created
+            $q->where(fn ($q1) => $q1->whereNull('valid_from')->orWhere('valid_from', '<=', $now))
               ->where(function($q2) use ($now) {
                   $q2->whereNull('valid_to')
                      ->orWhere('valid_to', '>=', $now);
