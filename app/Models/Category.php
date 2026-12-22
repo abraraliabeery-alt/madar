@@ -20,6 +20,7 @@ class Category extends Model
         'order',
         'sort_order',
         'platform_mode',
+        'system_key',
     ];
 
     protected $casts = [

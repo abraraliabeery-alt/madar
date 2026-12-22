@@ -3,7 +3,7 @@
 return [
     'dashboard' => [
         'title' => 'لوحة التحكم',
-        'welcome' => 'مرحباً بعودتك، :name!'
+        'welcome' => 'مرحبا بعودتك، :name!'
         ,
         'subtitle' => 'إليك ما يحدث في حسابك.',
         'my_bookings' => 'حجوزاتي',
@@ -15,9 +15,9 @@ return [
         'total_contracts' => 'إجمالي العقود',
         'total_appointments' => 'إجمالي المواعيد',
         'favorite_products' => 'المشاريع المفضلة',
-        'pending_actions' => 'إجراءات معلّقة',
-        'pending_bookings_text' => 'حجوزات معلّقة',
-        'pending_bookings_description' => 'راجع و أكد حجوزاتك المعلّقة',
+        'pending_actions' => 'إجراءات معلقة',
+        'pending_bookings_text' => 'حجوزات معلقة',
+        'pending_bookings_description' => 'راجع و أكد حجوزاتك المعلقة',
         'active_contracts_text' => 'عقود نشطة',
         'active_contracts_description' => 'إدارة العقود النشطة الخاصة بك',
         'view_details' => 'عرض التفاصيل',
@@ -49,7 +49,7 @@ return [
 
     'offers' => [
         'title' => 'العروض المتاحة',
-        'no_offers' => 'لا توجد عروض متاحة حاليًا',
+        'no_offers' => 'لا توجد عروض متاحة حاليا',
         'price' => 'السعر',
         'deposit' => 'العربون',
         'commission' => 'العمولة',
@@ -90,7 +90,7 @@ return [
         'cannot_cancel' => 'لا يمكن إلغاء هذا العقد',
         'cancelled_successfully' => 'تم إلغاء العقد بنجاح',
         'request_submitted' => 'تم تقديم طلب العقد بنجاح',
-        'property_not_available' => 'المشروع غير متاح حاليًا',
+        'property_not_available' => 'المشروع غير متاح حاليا',
     ],
 
     'invoices' => [
@@ -127,7 +127,7 @@ return [
         'payment_date' => 'تاريخ الدفع',
         'payment_method' => 'طريقة الدفع',
         'methods' => [
-            'cash' => 'نقداً',
+            'cash' => 'نقدا',
             'bank_transfer' => 'تحويل بنكي',
             'credit_card' => 'بطاقة ائتمان',
             'check' => 'شيك',
@@ -289,7 +289,7 @@ return [
     'settings_updated' => 'تم تحديث الإعدادات بنجاح',
 
     'change_password' => 'تغيير كلمة المرور',
-    'change_password_desc' => 'حدّث كلمة مرور حسابك',
+    'change_password_desc' => 'حدث كلمة مرور حسابك',
     'current_password' => 'كلمة المرور الحالية',
     'new_password' => 'كلمة المرور الجديدة',
     'confirm_password' => 'تأكيد كلمة المرور',
@@ -338,7 +338,7 @@ return [
     'help' => 'المساعدة والدعم',
     'faq' => 'الأسئلة الشائعة',
     'faq_desc' => 'إجابات على الأسئلة المتكررة',
-    'faq_q1' => 'كيف أحجز منتجاً؟',
+    'faq_q1' => 'كيف أحجز منتجا؟',
     'faq_a1' => 'تصفح المنتجات واختر المنتج المناسب ثم اضغط على زر الحجز وأكمل البيانات.',
     'faq_q2' => 'كيف أتابع عقودي؟',
     'faq_a2' => 'من لوحة التحكم اختر العقود لعرض جميع عقودك وحالتها.',
@@ -367,7 +367,7 @@ return [
     'new_booking' => 'حجز جديد',
     'create_booking' => 'إنشاء الحجز',
     'payment_method' => 'طريقة الدفع',
-    'cash' => 'نقداً',
+    'cash' => 'نقدا',
     'bank_transfer' => 'تحويل بنكي',
 
     'offers_for' => 'العروض المتاحة لـ',
@@ -392,4 +392,41 @@ return [
     'active_contracts' => 'العقود النشطة',
     'completed_contracts' => 'العقود المكتملة',
     'contract_statistics' => 'إحصائيات العقود',
+
+    'favorites' => [
+        'title' => 'المفضلة',
+        'subtitle' => 'إدارة المنتجات والمنشآت المفضلة لديك',
+        'facilities' => 'المنشآت المفضلة',
+        'products' => 'المنتجات المفضلة',
+        'add_to_favorites' => 'إضافة إلى المفضلة',
+        'remove_from_favorites' => 'إزالة من المفضلة',
+        'no_favorites' => 'لا توجد عناصر في المفضلة بعد.',
+        'no_products' => 'لا توجد منتجات مفضلة بعد',
+        'no_products_description' => 'أضف منتجات إلى المفضلة لتظهر هنا.',
+        'no_facilities' => 'لا توجد منشآت مفضلة بعد',
+        'no_facilities_description' => 'أضف منشآت إلى المفضلة لتظهر هنا.',
+        'view_facility' => 'عرض المنشأة',
+        'view_product' => 'عرض المنتج',
+        'book_now' => 'احجز الآن',
+        'book_appointment' => 'حجز موعد',
+        'browse_products' => 'تصفح المنتجات',
+        'browse_facilities' => 'تصفح المنشآت',
+    ],
+
+    'actions' => [
+        'book' => 'احجز الآن',
+        'reschedule' => 'إعادة جدولة',
+        'cancel' => 'إلغاء',
+        'view' => 'عرض',
+        'edit' => 'تعديل',
+        'save' => 'حفظ',
+        'update' => 'تحديث',
+        'delete' => 'حذف',
+        'confirm' => 'تأكيد',
+        'back' => 'رجوع',
+        'search' => 'بحث',
+        'filter' => 'تصفية',
+        'sort' => 'ترتيب',
+        'all' => 'الكل',
+    ],
 ];

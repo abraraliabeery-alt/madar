@@ -79,6 +79,9 @@
                                         <tr class="hover:bg-gray-50">
                                             <td class="px-6 py-4">
                                                 <div class="text-sm font-medium text-gray-900">{{ $req->title }}</div>
+                                                @if($req->sale)
+                                                    <div class="text-xs text-gray-500">{{ __('المشتري') }}: {{ $req->sale->buyer_name }} · {{ $req->sale->contract_number }} · <span class="{{ $req->warranty_scope === 'none' ? 'text-red-600' : 'text-green-700' }}">{{ \App\Models\MaintenanceRequest::warrantyScopeLabels()[$req->warranty_scope] ?? '' }}</span></div>
+                                                @endif
                                                 <div class="text-xs text-gray-500">
                                                     {{ $req->assignee?->name ?? __('facility.maintenance.unassigned') }}
                                                     @if($req->scheduled_at) · {{ $req->scheduled_at->format('Y-m-d') }} @endif

@@ -6,31 +6,31 @@
 <div class="container-fluid">
     <div class="mb-3">
         <h1 class="h4 fw-bold mb-1">{{ __('facility.sidebar.reports_bookings') }}</h1>
-        <a href="{{ route('facility.reports') }}" class="text-muted small">← العودة للتقارير</a>
+        <a href="{{ route('facility.reports') }}" class="text-muted small">{{ __('← العودة للتقارير') }}</a>
     </div>
 
     <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">
             <div class="card shadow-sm h-100"><div class="card-body">
-                <div class="text-muted small">إجمالي الحجوزات</div>
+                <div class="text-muted small">{{ __('إجمالي الحجوزات') }}</div>
                 <div class="h4 fw-bold mb-0">{{ $stats['total'] }}</div>
             </div></div>
         </div>
         <div class="col-6 col-xl-3">
             <div class="card shadow-sm h-100"><div class="card-body">
-                <div class="text-muted small">قيد الانتظار</div>
+                <div class="text-muted small">{{ __('قيد الانتظار') }}</div>
                 <div class="h4 fw-bold mb-0">{{ $stats['pending'] }}</div>
             </div></div>
         </div>
         <div class="col-6 col-xl-3">
             <div class="card shadow-sm h-100"><div class="card-body">
-                <div class="text-muted small">مؤكدة</div>
+                <div class="text-muted small">{{ __('مؤكدة') }}</div>
                 <div class="h4 fw-bold mb-0">{{ $stats['confirmed'] }}</div>
             </div></div>
         </div>
         <div class="col-6 col-xl-3">
             <div class="card shadow-sm h-100"><div class="card-body">
-                <div class="text-muted small">إجمالي الإيراد</div>
+                <div class="text-muted small">{{ __('إجمالي الإيراد') }}</div>
                 <div class="h4 fw-bold mb-0">{{ number_format($stats['revenue'], 2) }}</div>
             </div></div>
         </div>
@@ -42,10 +42,10 @@
                 <thead class="table-light">
                     <tr>
                         <th>#</th>
-                        <th>المنتج</th>
-                        <th>الحالة</th>
-                        <th>المبلغ</th>
-                        <th>التاريخ</th>
+                        <th>{{ __('المنتج') }}</th>
+                        <th>{{ __('الحالة') }}</th>
+                        <th>{{ __('المبلغ') }}</th>
+                        <th>{{ __('التاريخ') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -58,7 +58,7 @@
                             <td>{{ $booking->created_at?->format('Y-m-d') }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="text-center text-muted py-4">لا توجد حجوزات</td></tr>
+                        <tr><td colspan="5" class="text-center text-muted py-4">{{ __('لا توجد حجوزات') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

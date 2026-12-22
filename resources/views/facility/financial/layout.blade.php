@@ -1,4 +1,4 @@
-﻿@extends('facility.layouts.app')
+@extends('facility.layouts.app')
 
 @section('panel_title')
     @yield('title', __('facility_management.financial_system'))

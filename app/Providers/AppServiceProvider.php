@@ -24,6 +24,45 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Error messages on every form name fields in the user's language, never by their raw keys
+        \Illuminate\Support\Facades\Validator::resolver(
+            fn ($translator, $data, $rules, $messages, $attributes) => new \App\Support\LocalizedValidator($translator, $data, $rules, $messages, $attributes)
+        );
+
+        // On a local Windows/Laragon machine php.ini may point curl at a missing CA bundle
+        // (cURL error 77), which breaks every outgoing HTTPS call (AI, integrations).
+        // Locally only: point Laravel's HTTP client at a CA bundle that exists.
+        if ($this->app->environment('local')) {
+            try {
+                $configured = (string) ini_get('curl.cainfo');
+                if ($configured === '' || ! is_file($configured)) {
+                    foreach ([env('LOCAL_CA_BUNDLE'), 'C:/laragon/etc/ssl/cacert.pem'] as $bundle) {
+                        if ($bundle && is_file($bundle)) {
+                            \Illuminate\Support\Facades\Http::globalOptions(['verify' => $bundle]);
+                            break;
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // never block boot over this
+            }
+        }
+
+        // Trust the proxy in front of the app (see config/app.php trusted_proxies)
+        if ($proxies = config('app.trusted_proxies')) {
+            \Illuminate\Http\Middleware\TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
+        // $model->translations->forLocale(): the row for the current locale, then Arabic, then any.
+        if (!\Illuminate\Support\Collection::hasMacro('forLocale')) {
+            \Illuminate\Support\Collection::macro('forLocale', function (?string $locale = null) {
+                /** @var \Illuminate\Support\Collection $this */
+                return $this->firstWhere('locale', $locale ?? app()->getLocale())
+                    ?? $this->firstWhere('locale', 'ar')
+                    ?? $this->first();
+            });
+        }
+
         // Register Blade directives for language helpers
         Blade::directive('lang', function ($expression) {
             return "<?php echo App\Helpers\LanguageHelper::trans($expression); ?>";

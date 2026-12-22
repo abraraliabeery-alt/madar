@@ -1,208 +1,138 @@
 @extends('layouts.app')
 
-@section('title', __('Terms of Service'))
+@section('title', __('الشروط والأحكام'))
 
 @section('content')
-<div class="bg-gray-50 py-12">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Page Header -->
-        <div class="text-center mb-12">
-            <h1 class="text-4xl font-bold text-gray-900 mb-4">
-                {{ __('Terms of Service') }}
-            </h1>
-            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
-                {{ __('Please read these terms carefully before using our services') }}
-            </p>
+<?php
+    $sections = [
+        [
+            'title' => 'التعريفات',
+            'list' => [
+                'المنصة: موقع مدار التفاوض وتطبيقاته، وتديرها [اسم الكيان]، سجل تجاري رقم [رقم السجل التجاري].',
+                'المستخدم: كل من يدخل المنصة أو يسجل فيها، فردا كان أو منشأة.',
+                'المالك: من يطرح مشروعا أو عقارا على المنصة.',
+                'المنشأة: المقاول أو المورد أو المصنع أو المنشأة العقارية المسجلة في المنصة.',
+                'العرض: ما تقدمه المنشأة من سعر ومدة ونطاق عمل على مشروع مطروح.',
+            ],
+        ],
+        [
+            'title' => 'قبول الشروط',
+            'body' => [
+                'باستخدامك المنصة أو تسجيلك فيها فأنت توافق على هذه الشروط وعلى سياسة الخصوصية. إذا لم توافق عليها فلا تستخدم المنصة.',
+            ],
+        ],
+        [
+            'title' => 'دور المنصة',
+            'body' => [
+                'المنصة وسيط تقني: تستقبل مشاريع الملاك، وتطرحها في سوق منافسات على المنشآت المسجلة، وتعرض عروضهم على المالك ليختار. وتخفي بيانات تواصل المالك عن المنشآت حتى يوافق على كشفها.',
+                'المنصة ليست طرفا في عقد التنفيذ أو التوريد الذي يبرم بين المالك والمنشأة، ولا تضمن جودة العمل أو مدته أو سعره، ما لم يتفق على غير ذلك كتابة مع المنصة.',
+            ],
+        ],
+        [
+            'title' => 'الحساب',
+            'list' => [
+                'يجب أن تكون بياناتك صحيحة وكاملة ومحدثة.',
+                'أنت مسؤول عن سرية رمز الدخول وكلمة المرور، وعن كل ما يتم من خلال حسابك.',
+                'يحق للمنصة تعليق الحساب أو إغلاقه إذا ثبتت مخالفة هذه الشروط أو تقديم بيانات غير صحيحة.',
+            ],
+        ],
+        [
+            'title' => 'التزامات المالك',
+            'list' => [
+                'أن يكون وصف المشروع صحيحا، وأن يكون له حق طرحه.',
+                'ألا يطرح مشروعا لأغراض الاطلاع على الأسعار فقط دون نية جادة للتعاقد.',
+                'أن يتعامل مع المنشآت باحترام، وأن يبلغ المنصة إذا قرر إلغاء المشروع.',
+            ],
+        ],
+        [
+            'title' => 'التزامات المنشآت',
+            'list' => [
+                'أن تكون مرخصة نظاما لممارسة نشاطها، وأن يكون سجلها التجاري ومستنداتها سارية.',
+                'أن تكون عروضها جادة وواضحة النطاق والسعر والمدة، وأن تلتزم بها خلال مدة صلاحيتها.',
+                'ألا تحاول الوصول إلى بيانات المالك أو التواصل معه خارج المنصة قبل موافقته.',
+                'أن تحافظ على سرية ما تطلع عليه من تفاصيل المشاريع، وألا تستخدمه لغير تقديم العرض.',
+            ],
+        ],
+        [
+            'title' => 'العروض والأسعار',
+            'body' => [
+                'الأسعار في العروض تحددها المنشآت وحدها، وهي المسؤولة عن دقتها وعن احتساب ضريبة القيمة المضافة فيها. اختيار العرض قرار المالك، والمنصة لا تلزمه بقبول أي عرض.',
+                'رسوم المنصة، إن وجدت، تعلن قبل تطبيقها في صفحة الأسعار أو في العقد مع المنشأة.',
+            ],
+        ],
+        [
+            'title' => 'المحتوى والملكية الفكرية',
+            'body' => [
+                'تصميم المنصة وشعارها ونصوصها وبرمجياتها ملك لـ [اسم الكيان]، ولا يجوز نسخها أو استخدامها دون إذن كتابي.',
+                'ما ترفعه أنت من صور ومخططات ومستندات يبقى ملكك، وتمنح المنصة إذنا باستخدامه في عرض مشروعك أو منشأتك داخل المنصة فقط. وتقر بأن لك حق رفعه وأنه لا يخالف حقوق غيرك.',
+            ],
+        ],
+        [
+            'title' => 'الاستخدام الممنوع',
+            'list' => [
+                'نشر محتوى مضلل أو مخالف للأنظمة أو الآداب العامة.',
+                'جمع بيانات المستخدمين أو استخدام برامج آلية لسحب محتوى المنصة.',
+                'محاولة اختراق المنصة أو تعطيلها أو الوصول إلى بيانات منشأة أخرى.',
+                'انتحال صفة شخص أو منشأة.',
+            ],
+        ],
+        [
+            'title' => 'تحديد المسؤولية',
+            'body' => [
+                'تقدم المنصة خدماتها بحسب حالتها المتاحة. ولا تتحمل المنصة مسؤولية الخلافات بين المالك والمنشأة، ولا الأضرار الناتجة عن تنفيذ الأعمال أو التأخر فيها أو عن معلومات قدمها المستخدمون.',
+                'في الحالات التي تثبت فيها مسؤولية المنصة، لا تتجاوز مسؤوليتها مجموع الرسوم التي دفعها المستخدم للمنصة خلال الأشهر الاثني عشر السابقة للمطالبة.',
+            ],
+        ],
+        [
+            'title' => 'إنهاء الاستخدام',
+            'body' => [
+                'يمكنك إغلاق حسابك في أي وقت. ويحق للمنصة إيقاف الخدمة عن أي مستخدم يخالف هذه الشروط، مع بقاء الالتزامات التي نشأت قبل الإيقاف.',
+            ],
+        ],
+        [
+            'title' => 'تعديل الشروط',
+            'body' => [
+                'قد نعدل هذه الشروط. ننشر التعديل في هذه الصفحة مع تاريخ آخر تحديث، واستمرارك في استخدام المنصة بعد النشر يعني موافقتك على التعديل.',
+            ],
+        ],
+        [
+            'title' => 'النظام الواجب التطبيق',
+            'body' => [
+                'تخضع هذه الشروط لأنظمة المملكة العربية السعودية، وتختص [المحكمة المختصة، مثلا المحاكم في مدينة الرياض] بالنظر في أي نزاع ينشأ عنها.',
+            ],
+        ],
+    ];
+?>
+<section class="bg-slate-50 dark:bg-slate-950 py-14">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-center text-3xl font-extrabold text-slate-900 dark:text-white">{{ __('الشروط والأحكام') }}</h1>
+        <p class="mt-3 text-center text-sm text-slate-500 dark:text-slate-400">آخر تحديث: 22 ديسمبر 2026</p>
+
+        <div class="mt-10 space-y-4">
+            @foreach($sections as $i => $section)
+                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ $i + 1 }}. {{ $section['title'] }}</h2>
+                    @foreach($section['body'] ?? [] as $paragraph)
+                        <p class="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed">{{ $paragraph }}</p>
+                    @endforeach
+                    @if(!empty($section['list']))
+                        <ul class="mt-3 space-y-2 list-disc ps-5 text-slate-600 dark:text-slate-300 leading-relaxed">
+                            @foreach($section['list'] as $item)
+                                <li>{{ $item }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            @endforeach
         </div>
 
-        <!-- Page Content -->
-        <div class="bg-white rounded-lg shadow-md overflow-hidden">
-            <!-- Header -->
-            <div class="bg-gradient-to-r from-primary-600 to-primary-700 px-8 py-6">
-                <div class="flex items-center justify-center">
-                    <i class="fas fa-file-contract text-white text-3xl mr-4"></i>
-                    <h2 class="text-2xl font-bold text-white">{{ __('Legal Terms') }}</h2>
-                </div>
+        <div class="mt-12 rounded-2xl bg-[#126b61] text-white p-6 sm:p-8 text-center">
+            <h2 class="text-xl font-bold">عندك استفسار عن الشروط؟</h2>
+            <div class="mt-5 flex flex-col sm:flex-row gap-3 justify-center">
+                <a href="{{ route('public.contact') }}" class="inline-flex items-center justify-center rounded-xl bg-white text-[#0b3f3a] px-6 py-3 font-bold">{{ __('اتصل بنا') }}</a>
+                <a href="{{ route('public.privacy') }}" class="inline-flex items-center justify-center rounded-xl border border-white/40 text-white px-6 py-3 font-semibold hover:bg-white/10">سياسة الخصوصية</a>
             </div>
-
-            <!-- Content -->
-            <div class="p-8">
-                <!-- Acceptance of Terms -->
-                <div class="mb-8">
-                    <div class="flex items-center mb-4">
-                        <div class="bg-green-100 rounded-full p-3 mr-4">
-                            <i class="fas fa-check-circle text-green-600 text-xl"></i>
-                        </div>
-                        <h3 class="text-xl font-semibold text-gray-900">{{ __('Acceptance of Terms') }}</h3>
-                    </div>
-                    <div class="bg-green-50 border-l-4 border-green-400 p-4 rounded-r-lg">
-                        <p class="text-green-800">
-                            {{ __('By accessing and using this website, you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service.') }}
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Use License -->
-                <div class="mb-8">
-                    <div class="flex items-center mb-4">
-                        <div class="bg-blue-100 rounded-full p-3 mr-4">
-                            <i class="fas fa-key text-blue-600 text-xl"></i>
-                        </div>
-                        <h3 class="text-xl font-semibold text-gray-900">{{ __('Use License') }}</h3>
-                    </div>
-                    <p class="text-gray-700 mb-4 leading-relaxed">
-                        {{ __('Permission is granted to temporarily download one copy of the materials (information or software) on our website for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not:') }}
-                    </p>
-                    <div class="grid md:grid-cols-2 gap-4">
-                        <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
-                            <div class="flex items-center mb-2">
-                                <i class="fas fa-times-circle text-red-500 mr-2"></i>
-                                <span class="font-medium text-red-800">{{ __('Modify or copy materials') }}</span>
-                            </div>
-                        </div>
-                        <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
-                            <div class="flex items-center mb-2">
-                                <i class="fas fa-times-circle text-red-500 mr-2"></i>
-                                <span class="font-medium text-red-800">{{ __('Use for commercial purposes') }}</span>
-                            </div>
-                        </div>
-                        <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
-                            <div class="flex items-center mb-2">
-                                <i class="fas fa-times-circle text-red-500 mr-2"></i>
-                                <span class="font-medium text-red-800">{{ __('Reverse engineer software') }}</span>
-                            </div>
-                        </div>
-                        <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
-                            <div class="flex items-center mb-2">
-                                <i class="fas fa-times-circle text-red-500 mr-2"></i>
-                                <span class="font-medium text-red-800">{{ __('Remove copyright notices') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- User Responsibilities -->
-                <div class="mb-8">
-                    <div class="flex items-center mb-4">
-                        <div class="bg-purple-100 rounded-full p-3 mr-4">
-                            <i class="fas fa-user-shield text-purple-600 text-xl"></i>
-                        </div>
-                        <h3 class="text-xl font-semibold text-gray-900">{{ __('User Responsibilities') }}</h3>
-                    </div>
-                    <p class="text-gray-700 mb-4">{{ __('As a user of our platform, you agree to:') }}</p>
-                    <div class="grid md:grid-cols-2 gap-4">
-                        <div class="bg-gray-50 rounded-lg p-4">
-                            <div class="flex items-center mb-2">
-                                <i class="fas fa-check text-green-500 mr-2"></i>
-                                <span class="font-medium text-gray-900">{{ __('Provide accurate information') }}</span>
-                            </div>
-                        </div>
-                        <div class="bg-gray-50 rounded-lg p-4">
-                            <div class="flex items-center mb-2">
-                                <i class="fas fa-check text-green-500 mr-2"></i>
-                                <span class="font-medium text-gray-900">{{ __('Respect other users\' rights') }}</span>
-                            </div>
-                        </div>
-                        <div class="bg-gray-50 rounded-lg p-4">
-                            <div class="flex items-center mb-2">
-                                <i class="fas fa-check text-green-500 mr-2"></i>
-                                <span class="font-medium text-gray-900">{{ __('Comply with laws') }}</span>
-                            </div>
-                        </div>
-                        <div class="bg-gray-50 rounded-lg p-4">
-                            <div class="flex items-center mb-2">
-                                <i class="fas fa-check text-green-500 mr-2"></i>
-                                <span class="font-medium text-gray-900">{{ __('No harmful activities') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Privacy and Data Protection -->
-                <div class="mb-8">
-                    <div class="flex items-center mb-4">
-                        <div class="bg-indigo-100 rounded-full p-3 mr-4">
-                            <i class="fas fa-shield-alt text-indigo-600 text-xl"></i>
-                        </div>
-                        <h3 class="text-xl font-semibold text-gray-900">{{ __('Privacy and Data Protection') }}</h3>
-                    </div>
-                    <div class="bg-indigo-50 border-l-4 border-indigo-400 p-4 rounded-r-lg">
-                        <p class="text-indigo-800">
-                            {{ __('Your privacy is important to us. Please review our Privacy Policy, which also governs your use of the website, to understand our practices.') }}
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Limitation of Liability -->
-                <div class="mb-8">
-                    <div class="flex items-center mb-4">
-                        <div class="bg-yellow-100 rounded-full p-3 mr-4">
-                            <i class="fas fa-exclamation-triangle text-yellow-600 text-xl"></i>
-                        </div>
-                        <h3 class="text-xl font-semibold text-gray-900">{{ __('Limitation of Liability') }}</h3>
-                    </div>
-                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg">
-                        <p class="text-yellow-800">
-                            {{ __('In no event shall we or our suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on our website.') }}
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Governing Law -->
-                <div class="mb-8">
-                    <div class="flex items-center mb-4">
-                        <div class="bg-gray-100 rounded-full p-3 mr-4">
-                            <i class="fas fa-balance-scale text-gray-600 text-xl"></i>
-                        </div>
-                        <h3 class="text-xl font-semibold text-gray-900">{{ __('Governing Law') }}</h3>
-                    </div>
-                    <p class="text-gray-700 leading-relaxed">
-                        {{ __('These terms and conditions are governed by and construed in accordance with the laws of the jurisdiction in which we operate.') }}
-                    </p>
-                </div>
-
-                <!-- Changes to Terms -->
-                <div class="mb-8">
-                    <div class="flex items-center mb-4">
-                        <div class="bg-orange-100 rounded-full p-3 mr-4">
-                            <i class="fas fa-edit text-orange-600 text-xl"></i>
-                        </div>
-                        <h3 class="text-xl font-semibold text-gray-900">{{ __('Changes to Terms') }}</h3>
-                    </div>
-                    <div class="bg-orange-50 border-l-4 border-orange-400 p-4 rounded-r-lg">
-                        <p class="text-orange-800">
-                            {{ __('We reserve the right to modify these terms at any time. Changes will be effective immediately upon posting on the website. Your continued use of the website constitutes acceptance of the modified terms.') }}
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Contact Information -->
-                <div class="bg-gray-50 rounded-lg p-6">
-                    <div class="flex items-center mb-4">
-                        <div class="bg-primary-100 rounded-full p-3 mr-4">
-                            <i class="fas fa-envelope text-primary-600 text-xl"></i>
-                        </div>
-                        <h3 class="text-xl font-semibold text-gray-900">{{ __('Contact Information') }}</h3>
-                    </div>
-                    <p class="text-gray-700 mb-4">
-                        {{ __('If you have any questions about these Terms of Service, please contact us.') }}
-                    </p>
-                    <a href="{{ route('public.contact') }}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 transition-colors">
-                        <i class="fas fa-paper-plane mr-2"></i>
-                        {{ __('Contact Us') }}
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Back Button -->
-        <div class="text-center mt-8">
-            <a href="{{ url()->previous() }}" 
-               class="inline-flex items-center px-6 py-3 border border-gray-300 shadow-sm text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
-                <i class="fas fa-arrow-right {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                {{ app()->getLocale() == 'ar' ? 'العودة' : 'Go Back' }}
-            </a>
         </div>
     </div>
-</div>
+</section>
 @endsection

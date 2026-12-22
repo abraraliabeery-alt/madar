@@ -604,7 +604,7 @@ class AdminFinancialController extends Controller
     }
 
     /**
-     * تنزيل CSV بالعربية — يضيف BOM ليتصحّح العرض في Excel
+     * تنزيل CSV بالعربية — يضيف BOM ليتصحح العرض في Excel
      */
     private function exportCsv(string $filename, array $columns, iterable $rows)
     {
@@ -627,7 +627,7 @@ class AdminFinancialController extends Controller
         $offers = Offer::with(['product.translations', 'facility'])->latest()->get();
 
         return $this->exportCsv('offers-' . now()->format('Y-m-d') . '.csv',
-            ['المعرف', 'العنوان', 'العقار', 'المنشأة', 'النوع', 'السعر', 'العمولة', 'نشط', 'أُنشئ في'],
+            ['المعرف', 'العنوان', 'العقار', 'المنشأة', 'النوع', 'السعر', 'العمولة', 'نشط', 'أنشئ في'],
             $offers->map(fn ($o) => [
                 $o->id,
                 $o->offer_title,
@@ -646,7 +646,7 @@ class AdminFinancialController extends Controller
         $contracts = Contract::with(['product.translations', 'user', 'owner', 'facility'])->latest()->get();
 
         return $this->exportCsv('contracts-' . now()->format('Y-m-d') . '.csv',
-            ['رقم العقد', 'العميل', 'المالك', 'العقار', 'المنشأة', 'النوع', 'المبلغ', 'الحالة', 'أُنشئ في'],
+            ['رقم العقد', 'العميل', 'المالك', 'العقار', 'المنشأة', 'النوع', 'المبلغ', 'الحالة', 'أنشئ في'],
             $contracts->map(fn ($c) => [
                 $c->contract_number,
                 $c->user->name ?? '—',
@@ -722,5 +722,13 @@ class AdminFinancialController extends Controller
                 $e->facility->name ?? '—',
                 $e->createdBy->name ?? '—',
             ]));
+    }
+
+    /** Old link kept for bookmarks: the contract's own page holds its documents. */
+    public function downloadContract($id)
+    {
+        $contract = \App\Models\Contract::findOrFail($id);
+
+        return redirect()->route('admin.contracts.show', $contract);
     }
 }

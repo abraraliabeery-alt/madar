@@ -1,4 +1,4 @@
-﻿@extends('client.layouts.app')
+@extends('client.layouts.app')
 
 @section('title', __('client.bookings.title'))
 
@@ -31,7 +31,7 @@
                         <option value="">{{ __('client.bookings.all_statuses') }}</option>
                         @foreach($statuses as $status)
                             <option value="{{ $status->id }}" {{ request('status') == $status->id ? 'selected' : '' }}>
-                                {{ $status->name }}
+                                {{ $status instanceof \App\Models\Status ? ($status->getTranslatedName() ?: $status->name) : $status->name }}
                             </option>
                         @endforeach
                     </select>
@@ -173,11 +173,11 @@
                                                     {{ $booking->product->title ?? $booking->product->name ?? __('client.bookings.unknown_product') }}
                                                 </h3>
                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-                                                    @if($booking->status == 'reserved') bg-yellow-100 text-yellow-800
-                                                    @elseif($booking->status == 'confirmed') bg-green-100 text-green-800
-                                                    @elseif($booking->status == 'cancelled') bg-red-100 text-red-800
+                                                    @if($booking->getRawOriginal('status') == 'reserved') bg-yellow-100 text-yellow-800
+                                                    @elseif($booking->getRawOriginal('status') == 'confirmed') bg-green-100 text-green-800
+                                                    @elseif($booking->getRawOriginal('status') == 'cancelled') bg-red-100 text-red-800
                                                     @else bg-gray-100 text-gray-800 @endif">
-                                                    {{ $booking->status ?? __('client.bookings.pending') }}
+                                                    {{ $booking->getRawOriginal('status') ?? __('client.bookings.pending') }}
                                                 </span>
                                             </div>
                                             
@@ -243,7 +243,7 @@
                                             {{ __('client.bookings.view_details') }}
                                         </a>
 
-                                        @if(!$booking->is_confirmed && $booking->status != 'cancelled')
+                                        @if(!$booking->is_confirmed && $booking->getRawOriginal('status') != 'cancelled')
                                             <form action="{{ route('client.bookings.cancel', $booking) }}" method="POST" class="inline">
                                                 @csrf
                                                 <button type="submit" 

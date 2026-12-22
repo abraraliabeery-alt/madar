@@ -21,6 +21,18 @@
                                 {{ __('facility.products.edit.basic_info') }}
                             </h5>
                             
+                            <div class="mb-4">
+                                @include('components.translations-repeater', [
+                                    'locales' => config('locales.available', []),
+                                    'namePrefix' => 'translations',
+                                    'fields' => [
+                                        ['key' => 'title', 'label' => __('العنوان'), 'requiredFirst' => true],
+                                        ['key' => 'description', 'label' => __('الوصف'), 'type' => 'textarea', 'rows' => 3],
+                                    ],
+                                    'items' => $product->translations->map(fn ($t) => ['locale' => $t->locale, 'title' => $t->title, 'description' => $t->description])->values()->all(),
+                                ])
+                            </div>
+
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <x-form-select 
@@ -39,19 +51,19 @@
                                     <div>
                                         <x-form-select 
                                             name="owner_user_id"
-                                            :label="'المالك (اختياري)'"
+                                            :label="__('المالك (اختياري)')"
                                             :options="$userOptions"
                                             :selected="$product->owner_user_id"
-                                            :placeholder="'اختر المالك (إن وجد)'"
+                                            :placeholder="__('اختر المالك (إن وجد)')"
                                         />
                                     </div>
                                     <div>
                                         <x-form-select 
                                             name="seller_user_id"
-                                            :label="'الموظف المسؤول (اختياري)'"
+                                            :label="__('الموظف المسؤول (اختياري)')"
                                             :options="$userOptions"
                                             :selected="$product->seller_user_id"
-                                            :placeholder="'اختر الموظف المسؤول'"
+                                            :placeholder="__('اختر الموظف المسؤول')"
                                         />
                                     </div>
                                 </div>
@@ -63,10 +75,10 @@
                                         <div>
                                             <x-form-select
                                                 name="parent_id"
-                                                :label="'المنتج الأب (اختياري)'"
+                                                :label="__('المنتج الأب (اختياري)')"
                                                 :options="$parentProductOptions"
                                                 :selected="$product->parent_id"
-                                                :placeholder="'بدون أب (مستقل)'"
+                                                :placeholder="__('بدون أب (مستقل)')"
                                             />
                                         </div>
                                     @endif
@@ -74,10 +86,10 @@
                                         <div>
                                             <x-form-select
                                                 name="owner_id"
-                                                :label="'المالك (اختياري)'"
+                                                :label="__('المالك (اختياري)')"
                                                 :options="$ownerOptions"
                                                 :selected="$product->owner_id"
-                                                :placeholder="'بدون مالك'"
+                                                :placeholder="__('بدون مالك')"
                                             />
                                         </div>
                                     @endif
@@ -101,7 +113,7 @@
                                 <x-form-textarea 
                                     name="additional_info"
                                     :label="__('facility.products.edit.description')"
-                                    :value="$product->additional_info"
+                                    :value="is_string($product->additional_info) ? $product->additional_info : ''"
                                     rows="4"
                                 />
                             </div>
@@ -293,42 +305,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function loadAttributesByCategory(categoryId) {
-        fetch(`/api/v1/attributes/by-category?category_id=${categoryId}&locale={{ app()->getLocale() }}`)
-            .then(response => response.json())
-            .then(data => {
-                if (data.success && data.data.length > 0) {
-                    let attributesHtml = '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">';
-                    data.data.forEach(function(attribute) {
-                        const requiredMark = attribute.required ? ' <span class="text-red-500">*</span>' : '';
-                        const iconHtml = attribute.icon ? `<img src="${attribute.icon}" alt="icon" width="20" class="inline mr-1">` : '';
-                        // Use the productAttributes JSON data for existing values
-                        const currentValue = productAttributes[attribute.id] || '';
-                        console.log(productAttributes)
-                        console.log(attribute)
-                        attributesHtml += `
-                            <div>
-                                <label for="attribute_${attribute.id}" class="block text-sm font-medium text-gray-700 mb-2">
-                                    ${iconHtml}${attribute.name}${requiredMark}
-                                </label>
-                                <input type="text" 
-                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
-                                       id="attribute_${attribute.id}" 
-                                       name="attributes[${attribute.id}][value]" 
-                                       value="${currentValue}"
-                                       ${attribute.required ? 'required' : ''}>
-                                <input type="hidden" name="attributes[${attribute.id}][attribute_id]" value="${attribute.id}">
-                            </div>
-                        `;
-                    });
-                    attributesHtml += '</div>';
-                    document.getElementById('attributes-container').innerHTML = attributesHtml;
-                } else {
-                    document.getElementById('attributes-container').innerHTML = 
-                        '<p class="text-gray-500 text-sm">{{ __("facility.products.edit.no_attributes_available") }}</p>';
-                }
-            })
-            .catch(error => {
-                document.getElementById('attributes-container').innerHTML = 
+        // The controls come from the shared fields partial (same as the project and tree forms)
+        const q = new URLSearchParams({ category_id: categoryId, format: 'html' });
+        @if($product->level_id) q.append('level_id', {{ (int) $product->level_id }}); @endif
+        const current = Object.assign({}, productAttributes);
+        Object.keys(oldInputs).forEach(id => { if (oldInputs[id] && oldInputs[id].value !== undefined) current[oldInputs[id].attribute_id || id] = oldInputs[id].value; });
+        Object.keys(current).forEach(id => q.append(`values[${id}]`, current[id] ?? ''));
+        fetch(`{{ route('facility.attributes.by-category') }}?${q.toString()}`, {headers: {'Accept': 'text/html'}})
+            .then(response => { if (!response.ok) throw response; return response.text(); })
+            .then(html => { document.getElementById('attributes-container').innerHTML = html; })
+            .catch(() => {
+                document.getElementById('attributes-container').innerHTML =
                     '<p class="text-red-500 text-sm">{{ __("facility.products.edit.error_loading_attributes") }}</p>';
             });
     }

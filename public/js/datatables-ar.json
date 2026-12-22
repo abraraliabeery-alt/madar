@@ -2,9 +2,9 @@
     "emptyTable": "لا يوجد بيانات متاحة في الجدول",
     "info": "عرض _START_ إلى _END_ من أصل _TOTAL_ مدخل",
     "infoEmpty": "عرض 0 إلى 0 من أصل 0 مدخل",
-    "infoFiltered": "(منتقاة من مجموع _MAX_ مُدخل)",
-    "loadingRecords": "جارٍ التحميل...",
-    "processing": "جارٍ التحميل...",
+    "infoFiltered": "(منتقاة من مجموع _MAX_ مدخل)",
+    "loadingRecords": "جار التحميل...",
+    "processing": "جار التحميل...",
     "search": "بحث:",
     "zeroRecords": "لم يعثر على أية سجلات",
     "paginate": {
@@ -14,8 +14,8 @@
         "last": "الأخير"
     },
     "aria": {
-        "sortAscending": ": تفعيل لترتيب العمود تصاعدياً",
-        "sortDescending": ": تفعيل لترتيب العمود تنازلياً"
+        "sortAscending": ": تفعيل لترتيب العمود تصاعديا",
+        "sortDescending": ": تفعيل لترتيب العمود تنازليا"
     },
     "buttons": {
         "collection": "مجموعة",

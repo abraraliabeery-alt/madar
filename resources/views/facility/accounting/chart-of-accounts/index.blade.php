@@ -1,6 +1,6 @@
 @extends('facility.layouts.app')
 
-@section('title', 'دليل الحسابات')
+@section('title', __('دليل الحسابات'))
 
 @section('content')
 <div class="container mx-auto px-4 my-10">
@@ -9,19 +9,19 @@
             <div class="bg-white rounded-lg shadow-lg">
                 <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 rounded-t-lg">
                     <div class="flex justify-between items-center">
-                        <h4 class="text-lg font-semibold text-gray-800 mb-0">دليل الحسابات</h4>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-0">{{ __('دليل الحسابات') }}</h4>
                         <div class="flex space-x-2 rtl:space-x-reverse">
                             <a href="{{ route('facility.accounting.chart-of-accounts.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                 <i class="fas fa-plus"></i>
-                                <span>إضافة حساب جديد</span>
+                                <span>{{ __('إضافة حساب جديد') }}</span>
                             </a>
-                            <a href="{{ route('facility.accounting.chart-of-accounts.create-default') }}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
+                            <form method="POST" action="{{ route('facility.accounting.chart-of-accounts.create-default') }}" class="inline">@csrf<button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                 <i class="fas fa-magic"></i>
-                                <span>إنشاء دليل افتراضي</span>
-                            </a>
+                                <span>{{ __('إنشاء دليل افتراضي') }}</span>
+                            </button></form>
                             <a href="{{ route('facility.accounting.chart-of-accounts.export') }}" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                 <i class="fas fa-download"></i>
-                                <span>تصدير</span>
+                                <span>{{ __('تصدير') }}</span>
                             </a>
                         </div>
                     </div>
@@ -31,11 +31,11 @@
                 <div class="p-6">
                     <form method="GET" class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
                         <div>
-                            <input type="text" name="search" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="البحث في الحسابات..." value="{{ request('search') }}">
+                            <input type="text" name="search" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="{{ __('البحث في الحسابات...') }}" value="{{ request('search') }}">
                         </div>
                         <div>
                             <select name="account_type" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                <option value="">جميع الأنواع</option>
+                                <option value="">{{ __('جميع الأنواع') }}</option>
                                 @foreach($accountTypes as $key => $value)
                                     <option value="{{ $key }}" {{ request('account_type') == $key ? 'selected' : '' }}>
                                         {{ $value }}
@@ -45,7 +45,7 @@
                         </div>
                         <div>
                             <select name="account_category" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                <option value="">جميع الفئات</option>
+                                <option value="">{{ __('جميع الفئات') }}</option>
                                 @foreach($accountCategories as $key => $value)
                                     <option value="{{ $key }}" {{ request('account_category') == $key ? 'selected' : '' }}>
                                         {{ $value }}
@@ -55,19 +55,19 @@
                         </div>
                         <div>
                             <select name="is_active" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                <option value="">جميع الحالات</option>
-                                <option value="1" {{ request('is_active') === '1' ? 'selected' : '' }}>نشط</option>
-                                <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>غير نشط</option>
+                                <option value="">{{ __('جميع الحالات') }}</option>
+                                <option value="1" {{ request('is_active') === '1' ? 'selected' : '' }}>{{ __('نشط') }}</option>
+                                <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>{{ __('غير نشط') }}</option>
                             </select>
                         </div>
                         <div class="flex space-x-2 rtl:space-x-reverse">
                             <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                 <i class="fas fa-search"></i>
-                                <span>بحث</span>
+                                <span>{{ __('بحث') }}</span>
                             </button>
                             <a href="{{ route('facility.accounting.chart-of-accounts.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                 <i class="fas fa-times"></i>
-                                <span>مسح</span>
+                                <span>{{ __('مسح') }}</span>
                             </a>
                         </div>
                     </form>
@@ -77,15 +77,15 @@
                             <table class="min-w-full divide-y divide-gray-200">
                                 <thead class="bg-gray-50">
                                     <tr>
-                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">كود الحساب</th>
-                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">اسم الحساب</th>
-                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">النوع</th>
-                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الفئة</th>
-                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الرصيد الطبيعي</th>
-                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الرصيد الحالي</th>
-                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">المستوى</th>
-                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الحالة</th>
-                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الإجراءات</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('كود الحساب') }}</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('اسم الحساب') }}</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('النوع') }}</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الفئة') }}</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الرصيد الطبيعي') }}</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الرصيد الحالي') }}</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('المستوى') }}</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الحالة') }}</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الإجراءات') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -94,14 +94,14 @@
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <div class="text-sm font-medium text-gray-900">{{ $account->account_code }}</div>
                                                 @if($account->is_system)
-                                                    <div class="text-sm text-gray-500">حساب نظام</div>
+                                                    <div class="text-sm text-gray-500">{{ __('حساب نظام') }}</div>
                                                 @endif
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <div>
                                                     <div class="text-sm font-medium text-gray-900">{{ $account->account_name }}</div>
                                                     @if($account->parentAccount)
-                                                        <div class="text-sm text-gray-500">تحت: {{ $account->parentAccount->account_name }}</div>
+                                                        <div class="text-sm text-gray-500">{{ __('تحت:') }} {{ $account->parentAccount->account_name }}</div>
                                                     @endif
                                                 </div>
                                             </td>
@@ -115,7 +115,7 @@
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-{{ $account->normal_balance === 'debit' ? 'blue' : 'green' }}-100 text-{{ $account->normal_balance === 'debit' ? 'blue' : 'green' }}-800">
-                                                    {{ $account->normal_balance === 'debit' ? 'مدين' : 'دائن' }}
+                                                    {{ $account->normal_balance === 'debit' ? __('مدين') : __('دائن') }}
                                                 </span>
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
@@ -124,13 +124,13 @@
                                                 </div>
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
-                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">المستوى {{ $account->level }}</span>
+                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">{{ __('المستوى') }} {{ $account->level }}</span>
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 @if($account->is_active)
-                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">نشط</span>
+                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">{{ __('نشط') }}</span>
                                                 @else
-                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">غير نشط</span>
+                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">{{ __('غير نشط') }}</span>
                                                 @endif
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -142,7 +142,7 @@
                                                         <i class="fas fa-edit"></i>
                                                     </a>
                                                     @if($account->canBeDeleted())
-                                                        <form method="POST" action="{{ route('facility.accounting.chart-of-accounts.destroy', $account) }}" class="inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا الحساب؟')">
+                                                        <form method="POST" action="{{ route('facility.accounting.chart-of-accounts.destroy', $account) }}" class="inline" onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('هل أنت متأكد من حذف هذا الحساب؟')) }})">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="text-red-600 hover:text-red-900 p-1 rounded">
@@ -165,17 +165,17 @@
                     @else
                         <div class="text-center py-12">
                             <i class="fas fa-list-alt text-6xl text-gray-400 mb-4"></i>
-                            <h5 class="text-lg font-medium text-gray-900 mb-2">لا توجد حسابات</h5>
-                            <p class="text-gray-500 mb-6">ابدأ بإنشاء دليل الحسابات</p>
+                            <h5 class="text-lg font-medium text-gray-900 mb-2">{{ __('لا توجد حسابات') }}</h5>
+                            <p class="text-gray-500 mb-6">{{ __('ابدأ بإنشاء دليل الحسابات') }}</p>
                             <div class="flex justify-center space-x-4 rtl:space-x-reverse">
                                 <a href="{{ route('facility.accounting.chart-of-accounts.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg inline-flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                     <i class="fas fa-plus"></i>
-                                    <span>إضافة حساب جديد</span>
+                                    <span>{{ __('إضافة حساب جديد') }}</span>
                                 </a>
-                                <a href="{{ route('facility.accounting.chart-of-accounts.create-default') }}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg inline-flex items-center space-x-2 rtl:space-x-reverse transition-colors">
+                                <form method="POST" action="{{ route('facility.accounting.chart-of-accounts.create-default') }}" class="inline">@csrf<button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg inline-flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                     <i class="fas fa-magic"></i>
-                                    <span>إنشاء دليل افتراضي</span>
-                                </a>
+                                    <span>{{ __('إنشاء دليل افتراضي') }}</span>
+                                </button></form>
                             </div>
                         </div>
                     @endif

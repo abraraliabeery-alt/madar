@@ -14,7 +14,7 @@
                 <i class="fas fa-chart-line me-1"></i> {{ __('facility.sidebar.bookings_statistics') }}
             </a>
             <a href="{{ route('facility.bookings.create') }}" class="btn btn-sm btn-primary">
-                <i class="fas fa-plus me-1"></i> معاينة جديدة
+                <i class="fas fa-plus me-1"></i> {{ __('معاينة جديدة') }}
             </a>
         </div>
     </div>
@@ -25,11 +25,11 @@
                 <thead class="table-light">
                     <tr>
                         <th>#</th>
-                        <th>العميل</th>
-                        <th>المنتج</th>
-                        <th>الحالة</th>
-                        <th>المبلغ</th>
-                        <th>موعد المعاينة</th>
+                        <th>{{ __('العميل') }}</th>
+                        <th>{{ __('المنتج') }}</th>
+                        <th>{{ __('الحالة') }}</th>
+                        <th>{{ __('المبلغ') }}</th>
+                        <th>{{ __('موعد المعاينة') }}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -55,16 +55,16 @@
                                 @endif
                             </td>
                             <td class="text-end">
-                                <a href="{{ route('facility.bookings.show', $booking) }}" class="btn btn-sm btn-outline-secondary" title="عرض">
+                                <a href="{{ route('facility.bookings.show', $booking) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('عرض') }}">
                                     <i class="fas fa-eye"></i>
                                 </a>
-                                <a href="{{ route('facility.bookings.edit', $booking) }}" class="btn btn-sm btn-outline-primary" title="تعديل">
+                                <a href="{{ route('facility.bookings.edit', $booking) }}" class="btn btn-sm btn-outline-primary" title="{{ __('تعديل') }}">
                                     <i class="fas fa-edit"></i>
                                 </a>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center text-muted py-4">لا توجد حجوزات</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted py-4">{{ __('لا توجد حجوزات') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

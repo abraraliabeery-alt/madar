@@ -2,7 +2,7 @@
 
 return [
     'title' => 'ڈیش بورڈ',
-    'logged_in_message' => 'آپ لاگ اِن ہیں!',
+    'logged_in_message' => 'آپ لاگ ان ہیں!',
 
     'email_verification' => [
         'title' => 'اپنے ای میل کی تصدیق کریں',

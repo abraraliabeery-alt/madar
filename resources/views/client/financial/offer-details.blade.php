@@ -211,7 +211,7 @@
                         <label class="form-label">تاريخ البداية المفضل</label>
                         <input type="date" name="preferred_start_date" class="form-control" 
                                min="{{ now()->addDay()->format('Y-m-d') }}">
-                        <small class="text-muted">اختياري - اتركه فارغاً للبدء فوراً</small>
+                        <small class="text-muted">اختياري - اتركه فارغا للبدء فورا</small>
                     </div>
 
                     <div class="mb-3">
@@ -272,7 +272,7 @@
                 </div>
                 <div class="d-flex align-items-center mb-2">
                     <i class="fas fa-file-contract text-info ms-2"></i>
-                    <small>عقد موثق قانونياً</small>
+                    <small>عقد موثق قانونيا</small>
                 </div>
                 <div class="d-flex align-items-center mb-2">
                     <i class="fas fa-headset text-primary ms-2"></i>
@@ -384,7 +384,7 @@
 
                 <div class="alert alert-info">
                     <i class="fas fa-info-circle ms-2"></i>
-                    يمكنك أيضاً طلب العقد مباشرة وسيتم التواصل معك من قبل المؤسسة.
+                    يمكنك أيضا طلب العقد مباشرة وسيتم التواصل معك من قبل المؤسسة.
                 </div>
             </div>
             <div class="modal-footer">

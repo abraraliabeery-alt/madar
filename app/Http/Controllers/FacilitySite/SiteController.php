@@ -68,6 +68,18 @@ class SiteController extends Controller
             ],
         ]);
 
+        // Contracting companies get the contracting site design (projects, services,
+        // how-we-work, contact) — the same page the customization preview shows.
+        if ($facilityModel->isContractor()) {
+            return view('public.facilities.show', [
+                'facility' => $facilityModel,
+                'facility_raw' => $facilityModel,
+                'executionRequests' => collect(),
+                'executionRequestsCount' => 0,
+                'similarFacilities' => collect(),
+            ]);
+        }
+
         $products = Product::query()
             ->where('facility_id', $facilityModel->id)
             ->with('translations')
@@ -75,13 +87,16 @@ class SiteController extends Controller
             ->take(12)
             ->get();
 
-        $projects = FacilityProject::query()
-            ->where('facility_id', $facilityModel->id)
-            ->published()
-            ->orderBy('order')
-            ->orderBy('id')
-            ->take(8)
-            ->get();
+        // FacilityProject was removed from the codebase; keep the page working without it
+        $projects = class_exists(FacilityProject::class)
+            ? FacilityProject::query()
+                ->where('facility_id', $facilityModel->id)
+                ->published()
+                ->orderBy('order')
+                ->orderBy('id')
+                ->take(8)
+                ->get()
+            : collect();
 
         return view('facility_site.landing', [
             'facility' => $facilityModel,

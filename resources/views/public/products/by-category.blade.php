@@ -356,7 +356,7 @@
                 <div class="mt-4">
                     <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between rtl:md:flex-row-reverse">
                         <div>
-                            <h2 class="text-xl md:text-2xl font-extrabold text-gray-900">اعرض أرضك أو اختر مطوّرًا مناسبًا</h2>
+                            <h2 class="text-xl md:text-2xl font-extrabold text-gray-900">اعرض أرضك أو اختر مطورا مناسبا</h2>
                             <p class="mt-2 text-sm md:text-base text-gray-600">ارسل بيانات الأرض لتستقبل عروض الشراكة، أو استعرض الفرص الحالية وابدأ بالمقارنة.</p>
                         </div>
 
@@ -379,7 +379,7 @@
                         </a>
                         <a href="#inv-developer" class="inline-flex items-center justify-center gap-2 rtl:flex-row-reverse px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-800 hover:bg-gray-50 transition-colors text-sm font-semibold">
                             <i class="fas fa-building"></i>
-                            <span>أنا مطوّر</span>
+                            <span>أنا مطور</span>
                         </a>
                         <a href="#inv-basic" class="inline-flex items-center justify-center gap-2 rtl:flex-row-reverse px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-800 hover:bg-gray-50 transition-colors text-sm font-semibold">
                             <i class="fas fa-filter"></i>
@@ -395,16 +395,16 @@
                                     <i class="fas fa-map-marked-alt"></i>
                                 </div>
                             </div>
-                            <p class="mt-2 text-sm text-gray-600">جهّز الموقع والمساحة والمستندات، واستقبل عروض واضحة بالنسب والمدة.</p>
+                            <p class="mt-2 text-sm text-gray-600">جهز الموقع والمساحة والمستندات، واستقبل عروض واضحة بالنسب والمدة.</p>
                         </div>
                         <div id="inv-developer" class="rounded-2xl bg-gray-50 border border-gray-200 p-5 scroll-mt-28">
                             <div class="flex items-center justify-between rtl:flex-row-reverse">
-                                <div class="font-bold text-gray-900">للمطوّر</div>
+                                <div class="font-bold text-gray-900">للمطور</div>
                                 <div class="w-10 h-10 rounded-2xl bg-white border border-gray-200 grid place-items-center text-gray-900">
                                     <i class="fas fa-chart-line"></i>
                                 </div>
                             </div>
-                            <p class="mt-2 text-sm text-gray-600">استعرض الفرص، تواصل مع الملاك، وقدّم عرض شراكة بمسار تنفيذ واضح.</p>
+                            <p class="mt-2 text-sm text-gray-600">استعرض الفرص، تواصل مع الملاك، وقدم عرض شراكة بمسار تنفيذ واضح.</p>
                         </div>
                     </div>
                 </div>
@@ -480,7 +480,7 @@
                     <i class="fas fa-home text-4xl text-gray-400 mb-4"></i>
                     <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ __('products.by_category.no_properties') }}</h3>
                     @if($isInvestmentLand)
-                        <p class="text-gray-600 mb-6">لا توجد فرص منشورة حاليًا. ارسل بيانات أرضك لتبدأ باستقبال عروض الشراكة، أو جرّب البحث بكلمات مختلفة.</p>
+                        <p class="text-gray-600 mb-6">لا توجد فرص منشورة حاليا. ارسل بيانات أرضك لتبدأ باستقبال عروض الشراكة، أو جرب البحث بكلمات مختلفة.</p>
                         <div class="flex flex-col sm:flex-row gap-3 justify-center rtl:flex-row-reverse">
                             <a href="{{ route('public.contact') }}" class="inline-flex items-center justify-center gap-2 rtl:flex-row-reverse bg-gray-900 text-white px-6 py-3 rounded-xl hover:bg-black transition-colors">
                                 <i class="fas fa-paper-plane"></i>

@@ -28,3 +28,16 @@ public/facility-customization/logos/fiRX9RNV3YK2JnYMYhZhNKU3dp6ZSKzNUb8pYHBP.png
 تقرير_النظام_العقاري_الشامل.md
 public/uploads/
 .phpunit.result.cache
+
+# Local env files (examples stay tracked)
+.env.*
+!.env.example
+!.env.dedicated.example
+# Local scratch and tooling, not part of the app
+/nul
+/tmpck.txt
+/storage/madar-kit/
+/storage/app/claude-backups/
+# Large media kept out of git
+docs/*.zip
+docs/platform-profile/madar-platform-profile.pdf

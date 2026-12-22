@@ -10,8 +10,8 @@ enum DiscountMethod: string
     public function label(): string
     {
         return match ($this) {
-            self::Percentage => 'نسبة %',
-            self::Fixed => 'قيمة ثابتة',
+            self::Percentage => __('نسبة %'),
+            self::Fixed => __('قيمة ثابتة'),
         };
     }
 }

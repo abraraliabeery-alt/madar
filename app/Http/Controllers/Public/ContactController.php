@@ -84,7 +84,7 @@ class ContactController extends Controller
         }
 
         return redirect()->back()
-            ->with('success', __('تم إرسال رسالتك بنجاح. سنتواصل معك قريباً.'));
+            ->with('success', __('تم إرسال رسالتك بنجاح. سنتواصل معك قريبا.'));
     }
 
     /**
@@ -235,7 +235,7 @@ class ContactController extends Controller
         }
 
         return redirect()->back()
-            ->with('success', __('تم إرسال ملاحظتك بنجاح. شكراً لك على اهتمامك.'));
+            ->with('success', __('تم إرسال ملاحظتك بنجاح. شكرا لك على اهتمامك.'));
     }
 
     /**
@@ -303,7 +303,7 @@ class ContactController extends Controller
             ],
             [
                 'question' => 'ما هي أوقات العمل؟',
-                'answer' => 'نعمل من الأحد إلى الخميس من الساعة 8:00 صباحاً حتى 6:00 مساءً.'
+                'answer' => 'نعمل من الأحد إلى الخميس من الساعة 8:00 صباحا حتى 6:00 مساء.'
             ],
             [
                 'question' => 'كم تستغرق مدة الرد على الرسائل؟',

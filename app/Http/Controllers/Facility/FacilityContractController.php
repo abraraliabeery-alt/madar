@@ -33,7 +33,10 @@ class FacilityContractController extends Controller
             return redirect()->route('facility.create');
         }
 
-        $query = $facility->contracts()->with(['product', 'offer', 'user', 'owner']);
+        $query = \App\Support\FacilityAccess::scopeProjects($facility->contracts(), 'contracts.product_id')->with(['product', 'offer', 'user', 'owner', 'tenant', 'facilityClient'])
+            // rent contracts count their instalments from the rent invoices they actually have
+            ->withCount(['invoices as rent_invoices_count' => fn ($q) => $q->where('invoice_type', 'rent')->where('status', '!=', 'cancelled'),
+                'invoices as rent_paid_count' => fn ($q) => $q->where('invoice_type', 'rent')->where('status', 'paid')]);
 
         // فلترة حسب النوع
         if ($request->filled('type')) {
@@ -59,9 +62,14 @@ class FacilityContractController extends Controller
             });
         }
 
-        $contracts = $query->paginate(15);
+        $cfFields = \App\Support\CustomFields::fields('contract', $facility->id);
+        \App\Support\CustomFields::applyFilters($query, 'contract', $cfFields, (array) $request->input('cff'));
 
-        return view('facility.contracts.index', compact('contracts'));
+        $contracts = $query->paginate(15);
+        $cfColumns = $cfFields->where('show_in_card', true)->values();
+        $cfValues = \App\Support\CustomFields::valuesForMany('contract', $contracts->pluck('id'), $facility->id);
+
+        return view('facility.contracts.index', compact('contracts', 'cfFields', 'cfColumns', 'cfValues'));
     }
 
     /**
@@ -77,19 +85,30 @@ class FacilityContractController extends Controller
 
         $lead = $request->filled('lead_id') ? $facility->leads()->find($request->lead_id) : null;
 
-        $products = $facility->products()->with('translations')->get();
+        // A contractor signs for a project: only top projects are listed (a tree of thousands of units stays out)
+        $products = $this->contractProducts($facility, old('product_id', $request->input('product_id', $lead->product_id ?? null)));
         $offers = $facility->offers()->active()->valid()->with('product')->get();
-        $users = User::where('primary_role', 'client')->orderBy('name')->get();
-        $owners = User::whereIn('primary_role', ['client', 'facility'])->orderBy('name')->get();
+        $facilityUsers = $facility->users()->orderBy('name')->get();
+        $users = $facilityUsers;
+        $owners = $facilityUsers;
         $tenants = $facility->tenants()->with('translations')->where('is_active', true)->get();
         $propertyOwners = $facility->owners()->where('is_active', true)->orderBy('name')->get();
-        
-        $contractTypes = [
-            'sale' => 'بيع',
-            'rent' => 'إيجار',
-        ];
+        $isContractor = $facility->isContractor();
 
-        return view('facility.contracts.create', compact('products', 'offers', 'users', 'owners', 'tenants', 'propertyOwners', 'contractTypes', 'lead'));
+        $contractTypes = $isContractor
+            ? ['execution' => __('عقد تنفيذ/مقاولات'), 'sale' => __('بيع'), 'rent' => __('إيجار')]
+            : ['sale' => __('بيع'), 'rent' => __('إيجار')];
+
+        $acceptedBids = $isContractor
+            ? \App\Models\ExecutionBid::where('status', 'accepted')
+                ->whereHas('request', fn ($q) => $q->where('facility_id', $facility->id))
+                ->with('request.translations')
+                ->get()
+            : collect();
+
+        $clients = \App\Support\FacilityClients::options($facility);
+
+        return view('facility.contracts.create', compact('products', 'offers', 'users', 'owners', 'tenants', 'propertyOwners', 'contractTypes', 'lead', 'isContractor', 'acceptedBids', 'clients'));
     }
 
     /**
@@ -103,19 +122,35 @@ class FacilityContractController extends Controller
             return redirect()->route('facility.create');
         }
 
+        // Rent with no owner chosen: the unit's recorded owner, else the company itself (its own unit)
+        if ($request->input('contract_type') === 'rent' && !$request->filled('owner_id') && !$request->filled('property_owner_id')
+            && ($unit = \App\Models\Product::where('facility_id', $facility->id)->find($request->input('product_id')))) {
+            if ($unit->owner_id) {
+                $request->merge(['property_owner_id' => $unit->owner_id]);
+            } else {
+                $request->merge(['owner_id' => $unit->owner_user_id ?: ($facility->owner_user_id ?: Auth::id())]);
+            }
+        }
+
         $request->validate([
             'product_id' => ['required', Rule::exists('products', 'id')->where('facility_id', $facility->id)],
             'offer_id' => 'nullable|exists:offers,id',
-            'user_id' => 'nullable|required_without:tenant_id|exists:users,id',
-            'tenant_id' => ['nullable', 'required_without:user_id', Rule::exists('tenants', 'id')->where('facility_id', $facility->id)],
-            'owner_id' => 'nullable|required_without:property_owner_id|exists:users,id',
-            'property_owner_id' => ['nullable', 'required_without:owner_id', Rule::exists('owners', 'id')->where('facility_id', $facility->id)],
+            'user_id' => 'nullable|required_without_all:tenant_id,client_id,client_name|exists:users,id',
+            'client_id' => ['nullable', Rule::requiredIf(fn () => $request->input('contract_type') === 'execution' && !$request->filled('user_id') && !$request->filled('tenant_id') && !$request->filled('client_name')), Rule::exists('clients', 'id')->where('facility_id', $facility->id)],
+            'client_name' => 'nullable|string|max:255',
+            'client_phone' => 'nullable|string|max:30',
+            'tenant_id' => ['nullable', 'required_without_all:user_id,client_id,client_name', Rule::exists('tenants', 'id')->where('facility_id', $facility->id)],
+            'owner_id' => ['nullable', Rule::requiredIf(fn () => $request->input('contract_type') === 'rent' && !$request->filled('property_owner_id')), 'exists:users,id'],
+            'property_owner_id' => ['nullable', Rule::requiredIf(fn () => $request->input('contract_type') === 'rent' && !$request->filled('owner_id')), Rule::exists('owners', 'id')->where('facility_id', $facility->id)],
             'lead_id' => ['nullable', Rule::exists('leads', 'id')->where('facility_id', $facility->id)],
-            'contract_type' => 'required|in:sale,rent',
+            'contract_type' => 'required|in:sale,rent,execution',
             'start_date' => 'required|date',
             'end_date' => 'nullable|date|after:start_date',
             'total_amount' => 'required|numeric|min:0',
             'deposit_amount' => 'nullable|numeric|min:0',
+            'advance_rate' => 'nullable|numeric|min:0|max:100',
+            'advance_cap' => 'nullable|numeric|min:0',
+            'advance_recovery_rate' => 'nullable|numeric|min:0|max:100',
             'commission_rate' => 'nullable|numeric|min:0|max:1',
             'terms_conditions' => 'nullable|string',
             'payment_frequency' => 'nullable|in:monthly,quarterly,yearly,custom',
@@ -126,24 +161,66 @@ class FacilityContractController extends Controller
             'renewal_terms' => 'nullable|string',
             'termination_terms' => 'nullable|string',
             'terms_conditions_ar' => 'nullable|string',
+        ] + \App\Support\Translations::rules(['content'], false) + [
+            'accepted_bid_id' => 'nullable|exists:execution_bids,id',
         ]);
+        \App\Support\CustomFields::validate($request, 'contract', $facility->id);
+        if ($blocked = \App\Support\DevelopmentUnits::contractBlockReason((int) $request->input('product_id'), $request->input('contract_type'))) {
+            return back()->withErrors(['product_id' => $blocked])->withInput();
+        }
 
-        $data = $request->all();
+        $data = $request->except(['cf', 'translations']);
+        $this->applyAdvanceTerms($data);
         $data['facility_id'] = $facility->id;
         $data['created_by'] = Auth::id();
+        if (in_array($data['contract_type'], ['execution', 'sale'], true) && empty($data['owner_id']) && empty($data['property_owner_id'])) {
+            // The company itself is the contractor, or the seller of its own property
+            $data['owner_id'] = $facility->owner_user_id ?: Auth::id();
+        }
 
-        $contract = $this->contractService->createContract($data);
+        // قيم افتراضية للأعمدة غير القابلة لـ NULL عند ترك الحقول فارغة
+        foreach (['status' => 'draft', 'is_active' => 1, 'is_verified' => 0,
+                  'total_installments' => 1, 'paid_installments' => 0,
+                  'late_fee_rate' => 0, 'late_fee_amount' => 0, 'early_payment_discount' => 0] as $key => $default) {
+            if (!$request->filled($key)) {
+                $data[$key] = $default;
+            }
+        }
+
+        // ربط العقد بالعرض المرسى من طلب التنفيذ
+        $data['execution_bid_id'] = $data['accepted_bid_id'] ?? null;
+        unset($data['accepted_bid_id']);
+
+        $contract = \Illuminate\Support\Facades\DB::transaction(function () use ($data, $request) {
+            $contract = $this->contractService->createContract($data);
+            \App\Support\CustomFields::save($contract, $request->input('cf'));
+
+            return $contract;
+        });
+
+        $client = \App\Models\Client::syncFromContract($contract);
+        if ($client && (int) $contract->client_id !== $client->id) {
+            $contract->forceFill([
+                'client_id' => $client->id,
+                'client_name' => $contract->client_name ?: $client->name,
+                'client_phone' => $contract->client_phone ?: $client->phone,
+            ])->saveQuietly();
+        }
 
         if ($contract->lead_id) {
             $facility->leads()->whereKey($contract->lead_id)->update(['stage' => \App\Models\Lead::STAGE_WON]);
         }
 
         // حفظ الترجمات
-        if ($request->filled('terms_conditions_ar')) {
-            $contract->translations()->create([
-                'locale' => 'ar',
-                'terms_conditions' => $request->terms_conditions_ar,
-            ]);
+        if ($request->has('translations')) {
+            \App\Support\Translations::sync($contract, $request->input('translations'), ['content'], ['title' => __('الشروط والأحكام')]);
+            $byLocale = collect($request->input('translations'))->pluck('content', 'locale');
+            $contract->forceFill(array_filter(['terms_conditions' => $byLocale['en'] ?? null], 'filled'))->saveQuietly(); // the Arabic text lives in contract_translations (no terms_conditions_ar column)
+        } elseif ($request->filled('terms_conditions_ar')) {
+            $contract->translations()->updateOrCreate(
+                ['locale' => 'ar'],
+                ['title' => 'الشروط والأحكام', 'content' => $request->terms_conditions_ar]
+            );
         }
 
         return redirect()->route('facility.contracts.index')
@@ -165,10 +242,87 @@ class FacilityContractController extends Controller
             'invoices', 
             'payments',
             'accountingEntries',
-            'translations'
+            'translations',
+            'executionBid.request.translations',
+            'executionBid.executorFacility',
         ]);
         
         return view('facility.contracts.show', compact('contract'));
+    }
+
+    /**
+     * تجديد العقد: إنشاء عقد جديد (مسودة) بنفس البيانات يبدأ بعد انتهاء العقد الحالي
+     */
+    public function renew(Contract $contract)
+    {
+        $this->authorize('update', $contract);
+
+        $oldStart = $contract->start_date;
+        $oldEnd = $contract->end_date;
+        $newStart = $oldEnd ? $oldEnd->copy()->addDay() : now()->startOfDay();
+        $newEnd = ($oldStart && $oldEnd)
+            ? $newStart->copy()->addDays($oldStart->diffInDays($oldEnd))
+            : ($contract->contract_duration_months ? $newStart->copy()->addMonths($contract->contract_duration_months)->subDay() : null);
+
+        $data = collect($contract->only($contract->getFillable()))
+            ->except(['contract_number', 'ejar_contract_number', 'paid_installments', 'next_payment_date', 'is_verified'])
+            ->merge([
+                'start_date' => $newStart->toDateString(),
+                'end_date' => $newEnd?->toDateString(),
+                'status' => 'draft',
+                'paid_installments' => 0,
+                'next_payment_date' => $newStart->toDateString(),
+                'is_verified' => 0,
+                'created_by' => Auth::id(),
+            ])
+            ->all();
+
+        try {
+            $renewed = $this->contractService->createContract($data);
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->with('error', __('تعذر تجديد العقد: ') . $e->getMessage());
+        }
+
+        return redirect()->route('facility.contracts.show', $renewed)
+            ->with('success', __('تم إنشاء عقد التجديد كمسودة، راجعه ثم فعله.'));
+    }
+
+    /**
+     * حفظ رقم توثيق العقد في شبكة إيجار
+     */
+    public function updateEjar(Request $request, Contract $contract)
+    {
+        $this->authorize('update', $contract);
+
+        $data = $request->validate([
+            'ejar_contract_number' => ['required', 'string', 'max:100'],
+        ]);
+
+        $contract->update(['ejar_contract_number' => trim($data['ejar_contract_number'])]);
+
+        return redirect()->route('facility.contracts.show', $contract)
+            ->with('success', __('تم حفظ رقم توثيق إيجار بنجاح'));
+    }
+
+    /**
+     * عرض البيانات المطلوبة لتوثيق العقد في شبكة إيجار
+     */
+    public function ejarData(Contract $contract)
+    {
+        $this->authorize('view', $contract);
+
+        $contract->load(['product.city', 'user', 'tenant.user', 'propertyOwner', 'owner', 'facility']);
+
+        return view('facility.contracts.ejar-data', compact('contract'));
+    }
+
+    /** Products a contract may be for: every product, or for a contractor the top projects (plus the one already chosen). */
+    private function contractProducts($facility, $keepId)
+    {
+        return $facility->products()->with('translations')
+            ->when($facility->isContractor(), fn ($q) => $q->where(fn ($w) => $w->whereNull('parent_id')->when($keepId, fn ($x) => $x->orWhere('products.id', (int) $keepId))))
+            ->get();
     }
 
     /**
@@ -179,19 +333,25 @@ class FacilityContractController extends Controller
         $this->authorize('update', $contract);
         
         $facility = Auth::user()->facilities()->first();
-        $products = $facility->products()->with('translations')->get();
+        // A contractor signs for a project: only top projects are listed (a tree of thousands of units stays out)
+        $products = $this->contractProducts($facility, old('product_id', $contract->product_id));
         $offers = $facility->offers()->active()->valid()->with('product')->get();
-        $users = User::where('primary_role', 'user')->get();
-        $owners = User::where('primary_role', 'owner')->get();
-        
-        $contractTypes = [
-            'sale' => 'بيع',
-            'rent' => 'إيجار',
-        ];
+        $facilityUsers = $facility->users()->orderBy('name')->get();
+        $users = $facilityUsers;
+        $owners = $facilityUsers;
+        $tenants = $facility->tenants()->with('translations')->where('is_active', true)->get();
+        $propertyOwners = $facility->owners()->where('is_active', true)->orderBy('name')->get();
+        $isContractor = $facility->isContractor();
+
+        $contractTypes = $isContractor
+            ? ['execution' => __('عقد تنفيذ/مقاولات'), 'sale' => __('بيع'), 'rent' => __('إيجار')]
+            : ['sale' => __('بيع'), 'rent' => __('إيجار')];
 
         $contract->load('translations');
-        
-        return view('facility.contracts.edit', compact('contract', 'products', 'offers', 'users', 'owners', 'contractTypes'));
+
+        $clients = \App\Support\FacilityClients::options($facility);
+
+        return view('facility.contracts.edit', compact('contract', 'products', 'offers', 'users', 'owners', 'tenants', 'propertyOwners', 'contractTypes', 'isContractor', 'clients'));
     }
 
     /**
@@ -202,38 +362,74 @@ class FacilityContractController extends Controller
         $this->authorize('update', $contract);
 
         $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'offer_id' => 'required|exists:offers,id',
-            'user_id' => 'required|exists:users,id',
-            'owner_id' => 'required|exists:users,id',
-            'contract_type' => 'required|in:sale,rent',
+            'product_id' => ['required', \Illuminate\Validation\Rule::exists('products', 'id')->where('facility_id', $contract->facility_id)],
+            'offer_id' => 'nullable|exists:offers,id',
+            'user_id' => 'nullable|required_without_all:tenant_id,client_id,client_name|exists:users,id',
+            'client_id' => ['nullable', Rule::requiredIf(fn () => $request->input('contract_type') === 'execution' && !$request->filled('user_id') && !$request->filled('tenant_id') && !$request->filled('client_name')), Rule::exists('clients', 'id')->where('facility_id', $contract->facility_id)],
+            'client_name' => 'nullable|string|max:255',
+            'client_phone' => 'nullable|string|max:30',
+            'owner_id' => ['nullable', Rule::requiredIf(fn () => $request->input('contract_type') === 'rent' && !$request->filled('property_owner_id')), 'exists:users,id'],
+            'contract_type' => 'required|in:sale,rent,execution',
             'start_date' => 'required|date',
             'end_date' => 'nullable|date|after:start_date',
             'total_amount' => 'required|numeric|min:0',
             'deposit_amount' => 'nullable|numeric|min:0',
+            'advance_rate' => 'nullable|numeric|min:0|max:100',
+            'advance_cap' => 'nullable|numeric|min:0',
+            'advance_recovery_rate' => 'nullable|numeric|min:0|max:100',
             'commission_rate' => 'nullable|numeric|min:0|max:1',
-            'status' => 'required|in:draft,active,completed,cancelled',
+            'status' => 'nullable|in:draft,active,completed,cancelled',
             'terms_conditions' => 'nullable|string',
             'terms_conditions_ar' => 'nullable|string',
-        ]);
+        ] + \App\Support\Translations::rules(['content'], false));
+        \App\Support\CustomFields::validate($request, 'contract', $contract->facility_id);
+        if ((int) $request->input('product_id') !== (int) $contract->product_id || $request->input('contract_type') !== $contract->contract_type) {
+            if ($blocked = \App\Support\DevelopmentUnits::contractBlockReason((int) $request->input('product_id'), $request->input('contract_type'))) {
+                return back()->withErrors(['product_id' => $blocked])->withInput();
+            }
+        }
 
-        $contract->update($request->all());
+        // status changes go through the service so accounting stays consistent
+        if (!$request->filled('owner_id')) {
+            $request->merge(['owner_id' => $contract->owner_id]);
+        }
+        \Illuminate\Support\Facades\DB::transaction(function () use ($contract, $request) {
+            $data = $request->except(['status', 'contract_number', 'facility_id', 'created_by', 'cf', 'translations']);
+            $this->applyAdvanceTerms($data);
+            $contract->update($data);
+            $client = \App\Models\Client::syncFromContract($contract->fresh());
+            if ($client && (int) $contract->client_id !== $client->id) {
+                $contract->forceFill([
+                    'client_id' => $client->id,
+                    'client_name' => $contract->client_name ?: $client->name,
+                    'client_phone' => $contract->client_phone ?: $client->phone,
+                ])->saveQuietly();
+            }
+            app(\App\Services\ContractingService::class)->syncAdvanceDraft($contract->fresh());
+            \App\Support\CustomFields::save($contract, $request->input('cf'));
+        });
+
+        if ($request->filled('status') && $request->status !== $contract->status) {
+            // Cancelling goes through the real cancellation (credit notes for its open invoices), never a bare status flip
+            $contract = $request->status === 'cancelled'
+                ? $this->contractService->cancelContract($contract, $request->input('reason'))
+                : $this->contractService->updateContractStatus($contract, $request->status);
+        }
         
         if ($request->has('commission_rate')) {
             $contract->calculateCommission()->save();
         }
 
         // تحديث الترجمات
-        $translation = $contract->translations()->where('locale', 'ar')->first();
-        if ($translation) {
-            $translation->update([
-                'terms_conditions' => $request->terms_conditions_ar,
-            ]);
-        } else {
-            $contract->translations()->create([
-                'locale' => 'ar',
-                'terms_conditions' => $request->terms_conditions_ar,
-            ]);
+        if ($request->has('translations')) {
+            \App\Support\Translations::sync($contract, $request->input('translations'), ['content'], ['title' => __('الشروط والأحكام')]);
+            $byLocale = collect($request->input('translations'))->pluck('content', 'locale');
+            $contract->forceFill(array_filter(['terms_conditions' => $byLocale['en'] ?? null], 'filled'))->saveQuietly(); // the Arabic text lives in contract_translations (no terms_conditions_ar column)
+        } elseif ($request->filled('terms_conditions_ar')) {
+            $contract->translations()->updateOrCreate(
+                ['locale' => 'ar'],
+                ['title' => 'الشروط والأحكام', 'content' => $request->terms_conditions_ar]
+            );
         }
 
         return redirect()->route('facility.contracts.index')
@@ -264,6 +460,11 @@ class FacilityContractController extends Controller
             'status' => 'required|in:draft,active,completed,cancelled'
         ]);
 
+        // Cancelling goes through the real cancellation (credit notes for its open invoices), never a bare status flip
+        if ($request->status === 'cancelled') {
+            return $this->cancel($request, $contract);
+        }
+
         $contract = $this->contractService->updateContractStatus($contract, $request->status);
 
         return redirect()->back()->with('success', __('تم تحديث حالة العقد بنجاح'));
@@ -281,8 +482,11 @@ class FacilityContractController extends Controller
         ]);
 
         $contract = $this->contractService->cancelContract($contract, $request->reason);
+        $kept = $contract->getRelation('kept_invoices');
 
-        return redirect()->back()->with('success', __('تم إلغاء العقد بنجاح'));
+        return redirect()->back()->with('success', __('تم إلغاء العقد بنجاح') . ($kept->isNotEmpty()
+            ? ' — ' . __('بقيت فواتير عليها دفعات مستلمة ولم تلغ') . ': ' . $kept->implode('، ')
+            : ''));
     }
 
     /**
@@ -303,7 +507,17 @@ class FacilityContractController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        $data = $request->all();
+        if ($request->filled('invoice_id')) {
+            $invoice = $contract->invoices()->whereKey($request->invoice_id)->first();
+            if (!$invoice || in_array($invoice->status, ['draft', 'cancelled'], true)) {
+                return redirect()->back()->with('error', __('الفاتورة لا تتبع هذا العقد أو ليست مصدرة'));
+            }
+            if ((float) $request->amount - (float) $invoice->remaining_amount > 0.009) {
+                return redirect()->back()->with('error', __('المبلغ أكبر من المتبقي على الفاتورة') . ' (' . number_format((float) $invoice->remaining_amount, 2) . ')');
+            }
+        }
+
+        $data = $request->only((new \App\Models\Payment)->getFillable());
         $data['contract_id'] = $contract->id;
         $data['facility_id'] = $contract->facility_id;
         $data['created_by'] = Auth::id();
@@ -322,7 +536,8 @@ class FacilityContractController extends Controller
         
         $invoices = $contract->invoices()->with(['payments'])->get();
 
-        return view('facility.contracts.invoices', compact('contract', 'invoices'));
+        // No dedicated page: invoices and payments are shown on the contract page
+        return redirect()->route('facility.contracts.show', $contract);
     }
 
     /**
@@ -334,7 +549,8 @@ class FacilityContractController extends Controller
         
         $payments = $contract->payments()->with(['invoice'])->get();
 
-        return view('facility.contracts.payments', compact('contract', 'payments'));
+        // No dedicated page: invoices and payments are shown on the contract page
+        return redirect()->route('facility.contracts.show', $contract);
     }
 
     /**
@@ -348,12 +564,7 @@ class FacilityContractController extends Controller
         $remaining = $contract->getRemainingAmount();
         $isFullyPaid = $contract->isFullyPaid();
 
-        return view('facility.contracts.financial-report', compact(
-            'contract', 
-            'totalPaid', 
-            'remaining', 
-            'isFullyPaid'
-        ));
+        return redirect()->route('facility.contracts.show', $contract);
     }
 
     /**
@@ -402,7 +613,7 @@ class FacilityContractController extends Controller
         
         // هنا يمكن إضافة منطق إنشاء PDF للعقد
         return response()->json([
-            'message' => __('سيتم إضافة ميزة تحميل العقد قريباً')
+            'message' => __('سيتم إضافة ميزة تحميل العقد قريبا')
         ]);
     }
 
@@ -464,7 +675,22 @@ class FacilityContractController extends Controller
 
         // هنا يمكن إضافة منطق تصدير العقود
         return response()->json([
-            'message' => __('سيتم إضافة ميزة تصدير العقود قريباً')
+            'message' => __('سيتم إضافة ميزة تصدير العقود قريبا')
         ]);
+    }
+
+    /**
+     * Execution contracts: the advance payment is agreed as a % of the contract value under an optional
+     * ceiling; the amount (kept in deposit_amount, which drives the advance invoice) follows from them.
+     */
+    private function applyAdvanceTerms(array &$data): void
+    {
+        if (($data['contract_type'] ?? null) !== 'execution' || !array_key_exists('advance_rate', $data)) {
+            return;
+        }
+        foreach (['advance_rate', 'advance_cap', 'advance_recovery_rate'] as $k) {
+            $data[$k] = filled($data[$k] ?? null) ? $data[$k] : null;
+        }
+        $data['deposit_amount'] = \App\Models\Contract::advanceFrom((float) ($data['total_amount'] ?? 0), $data['advance_rate'] !== null ? (float) $data['advance_rate'] : null, $data['advance_cap'] !== null ? (float) $data['advance_cap'] : null);
     }
 }

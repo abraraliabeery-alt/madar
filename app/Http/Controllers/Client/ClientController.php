@@ -227,7 +227,7 @@ class ClientController extends Controller
             ]);
         }
 
-        // ترتيب النشاطات حسب التاريخ (كمجموعة بسيطة بدون تقسيم صفحات حالياً)
+        // ترتيب النشاطات حسب التاريخ (كمجموعة بسيطة بدون تقسيم صفحات حاليا)
         $activities = $activities->sortByDesc('date')->values();
 
         return view('client.activity', compact('activities'));

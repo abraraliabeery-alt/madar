@@ -2,7 +2,7 @@
 <html dir="rtl" lang="ar">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>رد المناقصة</title>
+    <title>{{ __('رد المناقصة') }}</title>
     <style>
         @page { margin: 40px; }
         body {
@@ -65,14 +65,14 @@
         </table>
     </div>
 
-    <div class="title">رد المناقصة: {{ $tender->title }}</div>
+    <div class="title">{{ __('رد المناقصة:') }} {{ $tender->title }}</div>
 
     <div class="content">
         {!! nl2br(e($tender->data['response'] ?? '')) !!}
     </div>
 
     <div class="footer">
-        تم توليد هذا الرد بمساعدة الذكاء الاصطناعي &middot; {{ now()->format('Y-m-d') }}
+        {{ __('تم توليد هذا الرد بمساعدة الذكاء الاصطناعي ·') }} {{ now()->format('Y-m-d') }}
     </div>
 </body>
 </html>

@@ -45,7 +45,7 @@ return [
         'price' => 'قیمت',
         'status' => 'حیثیت',
         'created_by' => 'بنایا گیا',
-        'created_at' => 'تاریخِ انشاء',
+        'created_at' => 'تاریخ انشاء',
         'actions' => 'اقدامات',
     ],
     'contracts' => [
@@ -139,7 +139,7 @@ return [
             'last_quarter' => 'پچھلی سہ ماہی',
             'this_year' => 'اس سال',
             'last_year' => 'پچھلا سال',
-            'custom' => 'حسبِ منشا مدت',
+            'custom' => 'حسب منشا مدت',
         ],
         'revenue' => [
             'title' => 'آمدنی کی رپورٹ',
@@ -264,8 +264,8 @@ return [
         'percentage' => 'فیصد',
         'currency' => 'کرنسی',
         'sar' => 'سعودی ریال',
-        'created_at' => 'تاریخِ انشاء',
-        'updated_at' => 'تاریخِ اپ ڈیٹ',
+        'created_at' => 'تاریخ انشاء',
+        'updated_at' => 'تاریخ اپ ڈیٹ',
         'status' => 'حیثیت',
         'active' => 'فعال',
         'inactive' => 'غیر فعال',

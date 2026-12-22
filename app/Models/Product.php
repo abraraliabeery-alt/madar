@@ -8,6 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
+    use \App\Models\Concerns\Auditable;
+
+    /** Counters change on every visit: not an audit event. */
+    public function auditExclude(): array
+    {
+        return ['created_at', 'updated_at', 'views_count', 'rating', 'rating_count'];
+    }
+
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
@@ -29,6 +37,9 @@ class Product extends Model
         'street_id',
         'status_id',
         'parent_id',
+        'level_id',
+        'lifecycle_stage_id',
+        'stage_entered_at',
         'owner_id',
         'package_id',
         'views_count',
@@ -48,9 +59,11 @@ class Product extends Model
         'latitude' => 'float',
         'longitude' => 'float',
         'image_gallery' => 'array',
+        'additional_info' => 'array',
         'rating' => 'float',
         'available_from' => 'date',
         'available_to' => 'date',
+        'stage_entered_at' => 'datetime',
     ];
 
     // العلاقات
@@ -99,6 +112,67 @@ class Product extends Model
         return $this->belongsTo(Product::class, 'parent_id');
     }
 
+    /** The company-defined level of this node in its project tree (null on records from before levels). */
+    public function level()
+    {
+        return $this->belongsTo(NodeLevel::class, 'level_id');
+    }
+
+    /**
+     * The one definition of "a project": a node whose level is a project level; a product without a level is a project
+     * when it has no parent (how projects were recognised before levels existed).
+     * Works on Eloquent and on plain query builders (validation rules): pass the products table alias when joined.
+     */
+    public static function constrainToProjects($query, string $table = 'products')
+    {
+        return $query->where(function ($q) use ($table) {
+            $q->where(fn ($legacy) => $legacy->whereNull($table . '.level_id')->whereNull($table . '.parent_id'))
+                ->orWhereIn($table . '.level_id', fn ($levels) => $levels->select('id')->from('node_levels')->where('is_project_root', true));
+        });
+    }
+
+    public function scopeProjects($query)
+    {
+        return static::constrainToProjects($query, $this->getTable());
+    }
+
+    public function isProject(): bool
+    {
+        if ($this->level_id) {
+            return (bool) ($this->relationLoaded('level') ? $this->level?->is_project_root : NodeLevel::whereKey($this->level_id)->value('is_project_root'));
+        }
+
+        return $this->parent_id === null;
+    }
+
+    /** Ancestors from the top of the tree down to the direct parent (same facility only). */
+    public function ancestors(): \Illuminate\Support\Collection
+    {
+        $out = collect();
+        $seen = [$this->id];
+        $current = $this;
+        while ($current->parent_id && !in_array($current->parent_id, $seen, true) && count($seen) < 50) {
+            $current = static::where('facility_id', $this->facility_id)->find($current->parent_id);
+            if (!$current) {
+                break;
+            }
+            $out->prepend($current);
+            $seen[] = $current->id;
+        }
+
+        return $out;
+    }
+
+    /** The project this node belongs to (itself when it is one), or null when no ancestor is a project. */
+    public function projectRoot(): ?Product
+    {
+        if ($this->isProject()) {
+            return $this;
+        }
+
+        return $this->ancestors()->reverse()->first(fn ($p) => $p->isProject());
+    }
+
     public function propertyOwner()
     {
         return $this->belongsTo(Owner::class, 'owner_id');
@@ -107,6 +181,68 @@ class Product extends Model
     public function children()
     {
         return $this->hasMany(Product::class, 'parent_id');
+    }
+
+    public function lifecycleStage()
+    {
+        return $this->belongsTo(CategoryProductLifecycleStage::class, 'lifecycle_stage_id');
+    }
+
+    public function siteVisits()
+    {
+        return $this->hasMany(SiteVisit::class);
+    }
+
+    public function stageDueAt(): ?\Illuminate\Support\Carbon
+    {
+        $stage = $this->lifecycleStage;
+        if (!$stage || !$this->stage_entered_at || !$stage->sla_hours) {
+            return null;
+        }
+        return $this->stage_entered_at->copy()->addHours($stage->sla_hours);
+    }
+
+    /**
+     * What still stands between a project in its last stage and being complete:
+     * schedule progress below 100% (when it has a schedule) and tasks not yet done.
+     */
+    public function completionGaps(): array
+    {
+        $phases = \App\Models\ProjectPhase::where('product_id', $this->id)->get(['progress', 'weight']);
+        $weight = $phases->sum(fn ($p) => (float) ($p->weight ?: 1));
+        $progress = $phases->isNotEmpty() && $weight > 0
+            ? round($phases->sum(fn ($p) => (float) $p->progress * (float) ($p->weight ?: 1)) / $weight, 1)
+            : null;
+        $openTasks = \App\Models\Task::where('product_id', $this->id)->whereNotIn('status', ['done', 'cancelled'])->count();
+
+        return ['progress' => $progress, 'open_tasks' => $openTasks];
+    }
+
+    /** In the last stage with the schedule finished and no open task. */
+    public function isComplete(): bool
+    {
+        if (!($this->lifecycleStage?->is_terminal)) {
+            return false;
+        }
+        $gaps = $this->completionGaps();
+
+        return ($gaps['progress'] === null || $gaps['progress'] >= 100) && $gaps['open_tasks'] === 0;
+    }
+
+    public function isStageOverdue(): bool
+    {
+        $due = $this->stageDueAt();
+        return $due !== null && now()->greaterThan($due) && !($this->lifecycleStage?->is_terminal);
+    }
+
+    public function statusHistory()
+    {
+        return $this->morphMany(Statusable::class, 'statusable')->latest();
+    }
+
+    public function approvals()
+    {
+        return $this->morphMany(Approval::class, 'approvable')->latest();
     }
 
     /**
@@ -138,6 +274,16 @@ class Product extends Model
         return $this->belongsTo(Package::class);
     }
 
+    public function paymentCertificates()
+    {
+        return $this->hasMany(PaymentCertificate::class, 'product_id');
+    }
+
+    public function variationOrders()
+    {
+        return $this->hasMany(VariationOrder::class, 'product_id');
+    }
+
     public function translations()
     {
         return $this->hasMany(ProductTranslation::class);
@@ -145,8 +291,12 @@ class Product extends Model
 
     public function attributes()
     {
-        return $this->belongsToMany(Attribute::class, 'product_attribute_values')
-            ->withPivot('value')
+        // Field values live typed in attribute_values (entity_type 'product'). `$attribute->pivot->value` reads the value as
+        // text; attach / updateExistingPivot with ['value' => ...] store it in the column of the field's type.
+        return $this->belongsToMany(Attribute::class, 'attribute_values', 'entity_id', 'attribute_id')
+            ->using(ProductAttributePivot::class)
+            ->withPivotValue('entity_type', \App\Support\ProductAttributes::ENTITY)
+            ->withPivot(['facility_id', 'value_text', 'value_number', 'value_date', 'value_bool', 'option_id'])
             ->withTimestamps();
     }
 
@@ -361,8 +511,23 @@ class Product extends Model
      */
     public function getTranslatedTitle($locale = null)
     {
-        $translation = $this->getTranslation($locale);
+        $translation = $this->translationOrFallback($locale, 'title');
         return $translation ? $translation->title : '';
+    }
+
+    /**
+     * The row for the locale, else the default language, else any saved language: a name entered in one language still
+     * shows in the others. Uses the loaded translations (no query per call when they were eager-loaded).
+     */
+    protected function translationOrFallback($locale, string $field)
+    {
+        $locale = $locale ?: app()->getLocale();
+        $rows = $this->relationLoaded('translations') ? $this->translations : $this->translations()->get();
+        $filled = $rows->filter(fn ($r) => trim((string) $r->{$field}) !== '');
+
+        return $filled->firstWhere('locale', $locale)
+            ?? $filled->firstWhere('locale', config('app.fallback_locale', 'ar'))
+            ?? $filled->first();
     }
 
     /**
@@ -370,7 +535,7 @@ class Product extends Model
      */
     public function getTranslatedDescription($locale = null)
     {
-        $translation = $this->getTranslation($locale);
+        $translation = $this->translationOrFallback($locale, 'description');
         return $translation ? $translation->description : '';
     }
 

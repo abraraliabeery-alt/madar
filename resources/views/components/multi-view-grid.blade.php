@@ -115,7 +115,7 @@
                                     @if(!empty($item->area))
                                         <span class="inline-flex items-center gap-1 rtl:flex-row-reverse">
                                             <i class="fas fa-ruler-combined"></i>
-                                            <span>{{ number_format($item->area) }} م²</span>
+                                            <span>{{ number_format($item->area) }} {{ __('م²') }}</span>
                                         </span>
                                     @endif
                                     @if(!empty($item->facility) && !empty($item->facility->name))
@@ -130,7 +130,7 @@
                         @if($showPrice)
                             <div class="text-sm font-semibold text-primary-600 mb-2">
                                 @if($item->hasActiveOffers())
-                                    <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-3 h-3 inline mr-1">
+                                    <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="12" height="12" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                                     {{ $item->getFormattedPrice() }}
                                 @else
                                     {{ __('products.actions.price_on_request') }}
@@ -153,7 +153,7 @@
                     </div>
                     <div class="p-3">
                         <h3 class="font-medium text-gray-900 dark:text-white text-sm mb-1 line-clamp-1">
-                            {{ $translation->title ?? ('طلب #' . $item->id) }}
+                            {{ $translation->title ?? (__('طلب #') . $item->id) }}
                         </h3>
                         <p class="text-xs text-gray-600 dark:text-gray-300 mb-2 line-clamp-2">
                             {{ $translation->description ?? '' }}
@@ -263,7 +263,7 @@
                         </div>
                         <div class="p-4">
                             <h3 class="font-medium text-gray-900 dark:text-white mb-2 line-clamp-2">
-                                {{ $translation->title ?? ('طلب #' . $item->id) }}
+                                {{ $translation->title ?? (__('طلب #') . $item->id) }}
                             </h3>
                             <p class="text-sm text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">
                                 {{ $translation->description ?? '' }}

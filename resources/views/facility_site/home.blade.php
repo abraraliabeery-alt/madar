@@ -44,7 +44,7 @@
 <section class="hero" style="{{ $facility->hero_background_style }}">
     <div class="overlay"></div>
     <div class="hero-inner">
-        <h1 style="margin:0 0 12px">مرحبًا بكم في {{ $facility->name }}</h1>
+        <h1 style="margin:0 0 12px">مرحبا بكم في {{ $facility->name }}</h1>
         <p style="margin:0 0 16px">{{ $facility->meta_description ?? 'وصف مختصر للمنشأة' }}</p>
         <a class="btn" href="#contact">تواصل الآن</a>
     </div>

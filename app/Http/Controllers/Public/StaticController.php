@@ -12,23 +12,27 @@ class StaticController extends Controller
      */
     public function howItWorks()
     {
+        if ($redirect = $this->hidePlaceholderPage()) {
+            return $redirect;
+        }
+
         return view('public.static.how-it-works');
     }
 
     /**
      * Suppliers page
      */
-    public function suppliers()
+    public function suppliers(Request $request)
     {
-        return view('public.static.suppliers');
+        return $this->facilityDirectory($request, 'supplier');
     }
 
     /**
      * Factories page
      */
-    public function factories()
+    public function factories(Request $request)
     {
-        return view('public.static.factories');
+        return $this->facilityDirectory($request, 'factory');
     }
 
     /**
@@ -44,6 +48,10 @@ class StaticController extends Controller
      */
     public function testimonials()
     {
+        if ($redirect = $this->hidePlaceholderPage()) {
+            return $redirect;
+        }
+
         return view('public.static.testimonials');
     }
 
@@ -52,6 +60,10 @@ class StaticController extends Controller
      */
     public function blog()
     {
+        if ($redirect = $this->hidePlaceholderPage()) {
+            return $redirect;
+        }
+
         return view('public.static.blog');
     }
 
@@ -60,6 +72,10 @@ class StaticController extends Controller
      */
     public function blogPost($post)
     {
+        if ($redirect = $this->hidePlaceholderPage()) {
+            return $redirect;
+        }
+
         return view('public.static.blog-post', compact('post'));
     }
 
@@ -68,6 +84,10 @@ class StaticController extends Controller
      */
     public function news()
     {
+        if ($redirect = $this->hidePlaceholderPage()) {
+            return $redirect;
+        }
+
         return view('public.static.news');
     }
 
@@ -76,6 +96,10 @@ class StaticController extends Controller
      */
     public function newsArticle($article)
     {
+        if ($redirect = $this->hidePlaceholderPage()) {
+            return $redirect;
+        }
+
         return view('public.static.news-article', compact('article'));
     }
 
@@ -84,6 +108,10 @@ class StaticController extends Controller
      */
     public function careers()
     {
+        if ($redirect = $this->hidePlaceholderPage()) {
+            return $redirect;
+        }
+
         return view('public.static.careers');
     }
 
@@ -92,6 +120,10 @@ class StaticController extends Controller
      */
     public function jobDetails($job)
     {
+        if ($redirect = $this->hidePlaceholderPage()) {
+            return $redirect;
+        }
+
         return view('public.static.job-details', compact('job'));
     }
 
@@ -100,6 +132,10 @@ class StaticController extends Controller
      */
     public function applyForJob(Request $request, $job)
     {
+        if ($redirect = $this->hidePlaceholderPage()) {
+            return $redirect;
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email',
@@ -185,5 +221,74 @@ class StaticController extends Controller
     {
         $cities = \App\Models\City::active()->featured()->ordered()->take(6)->get();
         return view('public.cities.index', compact('cities'));
+    }
+
+    /**
+     * These pages still hold template content (made-up team, testimonials, posts, jobs).
+     * Until real content exists they redirect to the home page.
+     * Set features.public_placeholder_pages = true to show them again.
+     */
+    private function hidePlaceholderPage()
+    {
+        if (config('features.public_placeholder_pages', false)) {
+            return null;
+        }
+
+        return redirect()->route('public.home');
+    }
+
+    /**
+     * Public directory of verified facilities whose category is a supplier or a factory.
+     * Categories are matched by name (Arabic or English), since they are admin-managed data.
+     */
+    private function facilityDirectory(Request $request, string $type)
+    {
+        $keywords = $type === 'factory'
+            ? ['مصنع', 'مصانع', 'factory', 'factories', 'manufactur']
+            : ['مورد', 'موردين', 'موردون', 'supplier', 'vendor'];
+
+        $categoryIds = \App\Models\FacilityCategory::query()
+            ->where('is_active', true)
+            ->where(function ($q) use ($keywords) {
+                foreach ($keywords as $word) {
+                    $q->orWhere('name', 'like', '%' . $word . '%')
+                      ->orWhere('display_name', 'like', '%' . $word . '%')
+                      ->orWhereHas('translations', fn ($t) => $t->where('name', 'like', '%' . $word . '%'));
+                }
+            })
+            ->pluck('id');
+
+        $query = \App\Models\Facility::query()
+            ->with(['facilityCategory', 'city'])
+            ->where('is_active', true)
+            ->where('is_verified', true)
+            ->whereIn('facility_category_id', $categoryIds);
+
+        if ($search = trim((string) $request->input('q'))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('description', 'like', '%' . $search . '%')
+                  ->orWhere('address', 'like', '%' . $search . '%');
+            });
+        }
+
+        if ($cityId = $request->integer('city_id')) {
+            $query->where('city_id', $cityId);
+        }
+
+        $facilities = $query->orderByDesc('rating')->orderBy('name')->paginate(12)->withQueryString();
+
+        $cities = \App\Models\City::query()
+            ->whereIn('id', \App\Models\Facility::query()
+                ->where('is_active', true)->where('is_verified', true)
+                ->whereIn('facility_category_id', $categoryIds)
+                ->whereNotNull('city_id')->pluck('city_id'))
+            ->get();
+
+        return view('public.static.directory', [
+            'type' => $type,
+            'facilities' => $facilities,
+            'cities' => $cities,
+        ]);
     }
 }

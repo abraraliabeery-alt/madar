@@ -124,6 +124,10 @@
                             <i class="fas fa-tags"></i>
                             <span>{{ __('admin.attributes.title') }}</span>
                         </a>
+                        <a href="{{ route('admin.activities.index') }}" class="nav-link {{ request()->routeIs('admin.activities.*') ? 'active' : '' }}">
+                            <i class="fas fa-puzzle-piece"></i>
+                            <span>{{ __('أنشطة الأعمال') }}</span>
+                        </a>
                         <a href="{{ route('admin.faqs.index') }}" class="nav-link {{ request()->routeIs('admin.faqs.*') ? 'active' : '' }}">
                             <i class="fas fa-question-circle"></i>
                             <span>{{ __('admin.faqs.title') }}</span>
@@ -161,8 +165,18 @@
                         </a>
                         <a href="{{ route('admin.contracts.index') }}" class="nav-link {{ request()->routeIs('admin.contracts.*') ? 'active' : '' }}">
                             <i class="fas fa-file-contract"></i>
-                            <span>{{ __('admin.contracts.title') }}</span>
+                            <span>{{ __('إدارة العقود') }}</span>
                         </a>
+                        @if(\App\Helpers\PlatformModeHelper::allowsContracting() && \Illuminate\Support\Facades\Route::has('admin.project-submissions.index'))
+                            @php($newProjectSubmissions = \Illuminate\Support\Facades\Schema::hasTable('project_submissions') ? \App\Models\ProjectSubmission::where('status', 'new')->count() : 0)
+                            <a href="{{ route('admin.project-submissions.index') }}" class="nav-link {{ request()->routeIs('admin.project-submissions.*') ? 'active' : '' }}">
+                                <i class="fas fa-handshake"></i>
+                                <span>{{ __('مشاريع الملاك') }}</span>
+                                @if($newProjectSubmissions > 0)
+                                    <span class="badge rounded-pill bg-danger ms-auto">{{ $newProjectSubmissions }}</span>
+                                @endif
+                            </a>
+                        @endif
                         <a href="{{ route('admin.notifications') }}" class="nav-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}">
                             <i class="fas fa-bell"></i>
                             <span>{{ __('layout.notifications.title') }}</span>
@@ -191,6 +205,16 @@
                         <i class="fas fa-list"></i>
                         <span>{{ __('admin.menus.title') }}</span>
                     </a>
+                    <a href="{{ route('admin.integrations.index') }}" class="nav-link {{ request()->routeIs('admin.integrations.*') ? 'active' : '' }}">
+                        <i class="fas fa-plug"></i>
+                        <span>{{ __('مركز التكاملات') }}</span>
+                    </a>
+                    @if(\Illuminate\Support\Facades\Route::has('admin.ai-providers.edit'))
+                    <a href="{{ route('admin.ai-providers.edit') }}" class="nav-link {{ request()->routeIs('admin.ai-providers.*') ? 'active' : '' }}">
+                        <i class="fas fa-robot"></i>
+                        <span>{{ __('مزودو الذكاء الاصطناعي') }}</span>
+                    </a>
+                    @endif
                     <a href="{{ route('admin.settings') }}" class="nav-link {{ request()->routeIs('admin.settings*') ? 'active' : '' }}">
                         <i class="fas fa-cog"></i>
                         <span>{{ __('admin.settings.title') }}</span>

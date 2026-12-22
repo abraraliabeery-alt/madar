@@ -1,6 +1,7 @@
 <?php
 
-return [
+return array_replace_recursive( [
+    'facilities_report' => '机构财务报告',
     'financial' => '财务',
     'financial_reports' => '财务报告',
     'revenue' => '收入',
@@ -268,4 +269,10 @@ return [
     'total_contracts' => '合同总数',
     'offers' => '报价',
     'new_entry' => '新分录',
-];
+], [
+    'commission_invoice' => '佣金发票',
+    'deposit_invoice' => '定金发票',
+    'refund_invoice' => '退款发票',
+    'rent_invoice' => '租金发票',
+    'sale_invoice' => '销售发票',
+]);

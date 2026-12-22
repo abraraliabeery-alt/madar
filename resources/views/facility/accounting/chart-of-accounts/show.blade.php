@@ -1,6 +1,6 @@
 @extends('facility.layouts.app')
 
-@section('title', 'عرض الحساب - ' . $account->account_name)
+@section('title', __('عرض الحساب - ') . $account->account_name)
 
 @section('content')
 <div class="container mx-auto px-4 my-10">
@@ -9,15 +9,15 @@
             <div class="bg-white rounded-lg shadow-lg">
                 <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 rounded-t-lg">
                     <div class="flex justify-between items-center">
-                        <h4 class="text-lg font-semibold text-gray-800 mb-0">عرض الحساب: {{ $account->account_name }}</h4>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-0">{{ __('عرض الحساب:') }} {{ $account->account_name }}</h4>
                         <div class="flex space-x-2 rtl:space-x-reverse">
                             <a href="{{ route('facility.accounting.chart-of-accounts.edit', $account) }}" class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                 <i class="fas fa-edit"></i>
-                                <span>تعديل</span>
+                                <span>{{ __('تعديل') }}</span>
                             </a>
                             <a href="{{ route('facility.accounting.chart-of-accounts.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                 <i class="fas fa-arrow-right"></i>
-                                <span>العودة للقائمة</span>
+                                <span>{{ __('العودة للقائمة') }}</span>
                             </a>
                         </div>
                     </div>
@@ -29,23 +29,23 @@
                         <div class="lg:col-span-2">
                             <div class="bg-white border border-gray-200 rounded-lg">
                                 <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 rounded-t-lg">
-                                    <h5 class="text-lg font-semibold text-gray-800 mb-0">معلومات الحساب</h5>
+                                    <h5 class="text-lg font-semibold text-gray-800 mb-0">{{ __('معلومات الحساب') }}</h5>
                                 </div>
                                 <div class="p-6">
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div class="mb-4">
-                                            <label class="block text-sm font-medium text-gray-700 mb-2">كود الحساب:</label>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('كود الحساب:') }}</label>
                                             <p class="text-gray-900 py-2">{{ $account->account_code }}</p>
                                         </div>
                                         <div class="mb-4">
-                                            <label class="block text-sm font-medium text-gray-700 mb-2">اسم الحساب:</label>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('اسم الحساب:') }}</label>
                                             <p class="text-gray-900 py-2">{{ $account->account_name }}</p>
                                         </div>
                                     </div>
 
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div class="mb-4">
-                                            <label class="block text-sm font-medium text-gray-700 mb-2">نوع الحساب:</label>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('نوع الحساب:') }}</label>
                                             <p class="py-2">
                                                 <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-{{ $account->account_type === 'asset' ? 'blue' : ($account->account_type === 'liability' ? 'yellow' : ($account->account_type === 'equity' ? 'cyan' : ($account->account_type === 'revenue' ? 'green' : 'red'))) }}-100 text-{{ $account->account_type === 'asset' ? 'blue' : ($account->account_type === 'liability' ? 'yellow' : ($account->account_type === 'equity' ? 'cyan' : ($account->account_type === 'revenue' ? 'green' : 'red'))) }}-800">
                                                     {{ $accountTypes[$account->account_type] ?? $account->account_type }}
@@ -53,24 +53,24 @@
                                             </p>
                                         </div>
                                         <div class="mb-4">
-                                            <label class="block text-sm font-medium text-gray-700 mb-2">فئة الحساب:</label>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('فئة الحساب:') }}</label>
                                             <p class="text-gray-900 py-2">{{ $accountCategories[$account->account_category] ?? $account->account_category }}</p>
                                         </div>
                                     </div>
 
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div class="mb-4">
-                                            <label class="block text-sm font-medium text-gray-700 mb-2">الرصيد الطبيعي:</label>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('الرصيد الطبيعي:') }}</label>
                                             <p class="py-2">
                                                 <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-{{ $account->normal_balance === 'debit' ? 'blue' : 'green' }}-100 text-{{ $account->normal_balance === 'debit' ? 'blue' : 'green' }}-800">
-                                                    {{ $account->normal_balance === 'debit' ? 'مدين' : 'دائن' }}
+                                                    {{ $account->normal_balance === 'debit' ? __('مدين') : __('دائن') }}
                                                 </span>
                                             </p>
                                         </div>
                                         <div class="mb-4">
-                                            <label class="block text-sm font-medium text-gray-700 mb-2">المستوى:</label>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('المستوى:') }}</label>
                                             <p class="py-2">
-                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">المستوى {{ $account->level }}</span>
+                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">{{ __('المستوى') }} {{ $account->level }}</span>
                                             </p>
                                         </div>
                                     </div>
@@ -78,7 +78,7 @@
                                     @if($account->parentAccount)
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div class="mb-4">
-                                                <label class="block text-sm font-medium text-gray-700 mb-2">الحساب الأب:</label>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('الحساب الأب:') }}</label>
                                                 <p class="py-2">
                                                     <a href="{{ route('facility.accounting.chart-of-accounts.show', $account->parentAccount) }}" class="text-blue-600 hover:text-blue-900">
                                                         {{ $account->parentAccount->account_code }} - {{ $account->parentAccount->account_name }}
@@ -91,7 +91,7 @@
                                     @if($account->description)
                                         <div class="grid grid-cols-1 gap-6">
                                             <div class="mb-4">
-                                                <label class="block text-sm font-medium text-gray-700 mb-2">الوصف:</label>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('الوصف:') }}</label>
                                                 <p class="text-gray-900 py-2">{{ $account->description }}</p>
                                             </div>
                                         </div>
@@ -99,22 +99,22 @@
 
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div class="mb-4">
-                                            <label class="block text-sm font-medium text-gray-700 mb-2">الحالة:</label>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('الحالة:') }}</label>
                                             <p class="py-2">
                                                 @if($account->is_active)
-                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">نشط</span>
+                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">{{ __('نشط') }}</span>
                                                 @else
-                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">غير نشط</span>
+                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">{{ __('غير نشط') }}</span>
                                                 @endif
                                             </p>
                                         </div>
                                         <div class="mb-4">
-                                            <label class="block text-sm font-medium text-gray-700 mb-2">نوع الحساب:</label>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('نوع الحساب:') }}</label>
                                             <p class="py-2">
                                                 @if($account->is_system)
-                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">حساب نظام</span>
+                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">{{ __('حساب نظام') }}</span>
                                                 @else
-                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">حساب عادي</span>
+                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">{{ __('حساب عادي') }}</span>
                                                 @endif
                                             </p>
                                         </div>
@@ -127,11 +127,11 @@
                         <div class="lg:col-span-1">
                             <div class="bg-white border border-gray-200 rounded-lg">
                                 <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 rounded-t-lg">
-                                    <h5 class="text-lg font-semibold text-gray-800 mb-0">الملخص المالي</h5>
+                                    <h5 class="text-lg font-semibold text-gray-800 mb-0">{{ __('الملخص المالي') }}</h5>
                                 </div>
                                 <div class="p-6">
                                     <div class="mb-4">
-                                        <label class="block text-sm font-medium text-gray-700 mb-2">الرصيد الافتتاحي:</label>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('الرصيد الافتتاحي:') }}</label>
                                         <p class="text-xl font-semibold">
                                             <span class="{{ $account->opening_balance >= 0 ? 'text-green-600' : 'text-red-600' }}">
                                                 {{ $account->formatted_opening_balance }}
@@ -140,7 +140,7 @@
                                     </div>
 
                                     <div class="mb-4">
-                                        <label class="block text-sm font-medium text-gray-700 mb-2">الرصيد الحالي:</label>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('الرصيد الحالي:') }}</label>
                                         <p class="text-2xl font-bold">
                                             <span class="{{ $account->current_balance >= 0 ? 'text-green-600' : 'text-red-600' }}">
                                                 {{ $account->formatted_balance }}
@@ -149,17 +149,17 @@
                                     </div>
 
                                     <div class="mb-4">
-                                        <label class="block text-sm font-medium text-gray-700 mb-2">إجمالي الحركات:</label>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('إجمالي الحركات:') }}</label>
                                         <p class="text-gray-900">
-                                            <span class="text-blue-600">{{ $account->entries_count }} حركة</span>
+                                            <span class="text-blue-600">{{ $account->entries_count }} {{ __('حركة') }}</span>
                                         </p>
                                     </div>
 
                                     @if($account->children_count > 0)
                                         <div class="mb-4">
-                                            <label class="block text-sm font-medium text-gray-700 mb-2">الحسابات الفرعية:</label>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('الحسابات الفرعية:') }}</label>
                                             <p class="text-gray-900">
-                                                <span class="text-blue-600">{{ $account->children_count }} حساب فرعي</span>
+                                                <span class="text-blue-600">{{ $account->children_count }} {{ __('حساب فرعي') }}</span>
                                             </p>
                                         </div>
                                     @endif
@@ -173,19 +173,19 @@
                         <div class="mt-6">
                             <div class="bg-white border border-gray-200 rounded-lg">
                                 <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 rounded-t-lg">
-                                    <h5 class="text-lg font-semibold text-gray-800 mb-0">الحسابات الفرعية</h5>
+                                    <h5 class="text-lg font-semibold text-gray-800 mb-0">{{ __('الحسابات الفرعية') }}</h5>
                                 </div>
                                 <div class="p-6">
                                     <div class="overflow-x-auto">
                                         <table class="min-w-full divide-y divide-gray-200">
                                             <thead class="bg-gray-50">
                                                 <tr>
-                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">كود الحساب</th>
-                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">اسم الحساب</th>
-                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">النوع</th>
-                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الرصيد الحالي</th>
-                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الحالة</th>
-                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الإجراءات</th>
+                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('كود الحساب') }}</th>
+                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('اسم الحساب') }}</th>
+                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('النوع') }}</th>
+                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الرصيد الحالي') }}</th>
+                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الحالة') }}</th>
+                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الإجراءات') }}</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="bg-white divide-y divide-gray-200">
@@ -205,9 +205,9 @@
                                                             </td>
                                                             <td class="px-6 py-4 whitespace-nowrap">
                                                                 @if($child->is_active)
-                                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">نشط</span>
+                                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">{{ __('نشط') }}</span>
                                                                 @else
-                                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">غير نشط</span>
+                                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">{{ __('غير نشط') }}</span>
                                                                 @endif
                                                             </td>
                                                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -231,9 +231,9 @@
                         <div class="mt-6">
                             <div class="bg-white border border-gray-200 rounded-lg">
                                 <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 rounded-t-lg flex justify-between items-center">
-                                    <h5 class="text-lg font-semibold text-gray-800 mb-0">آخر الحركات</h5>
+                                    <h5 class="text-lg font-semibold text-gray-800 mb-0">{{ __('آخر الحركات') }}</h5>
                                     <a href="{{ route('facility.accounting.entries.index', ['account_id' => $account->id]) }}" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm transition-colors">
-                                        عرض جميع الحركات
+                                        {{ __('عرض جميع الحركات') }}
                                     </a>
                                 </div>
                                 <div class="p-6">
@@ -241,31 +241,31 @@
                                         <table class="min-w-full divide-y divide-gray-200">
                                             <thead class="bg-gray-50">
                                                 <tr>
-                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">التاريخ</th>
-                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الوصف</th>
-                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">نوع القيد</th>
-                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">المبلغ</th>
-                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الرصيد</th>
+                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('التاريخ') }}</th>
+                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الوصف') }}</th>
+                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('نوع القيد') }}</th>
+                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('المبلغ') }}</th>
+                                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الرصيد') }}</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="bg-white divide-y divide-gray-200">
-                                                    @foreach($account->entries()->latest()->limit(10)->get() as $entry)
+                                                    @foreach($recentEntries as $entry)
                                                         <tr class="hover:bg-gray-50">
-                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $entry->entry_date ? $entry->entry_date->format('Y-m-d') : 'غير محدد' }}</td>
-                                                            <td class="px-6 py-4 text-sm text-gray-900">{{ $entry->description ?? '' }}</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $entry->entry_date ? $entry->entry_date->format('Y-m-d') : __('غير محدد') }}</td>
+                                                            <td class="px-6 py-4 text-sm text-gray-900">{{ \App\Support\GeneratedText::show($entry->description) }}</td>
                                                             <td class="px-6 py-4 whitespace-nowrap">
                                                                 <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-{{ $entry->entry_type === 'debit' ? 'blue' : 'green' }}-100 text-{{ $entry->entry_type === 'debit' ? 'blue' : 'green' }}-800">
-                                                                    {{ $entry->entry_type === 'debit' ? 'مدين' : 'دائن' }}
+                                                                    {{ $entry->entry_type === 'debit' ? __('مدين') : __('دائن') }}
                                                                 </span>
                                                             </td>
                                                             <td class="px-6 py-4 whitespace-nowrap">
                                                                 <span class="{{ $entry->entry_type === 'debit' ? 'text-blue-600' : 'text-green-600' }}">
-                                                                    {{ $entry->formatted_amount ?? '0.00 ر.س' }}
+                                                                    {{ $entry->formatted_amount ?? __('0.00 ر.س') }}
                                                                 </span>
                                                             </td>
                                                             <td class="px-6 py-4 whitespace-nowrap">
                                                                 <span class="{{ ($entry->running_balance ?? 0) >= 0 ? 'text-green-600' : 'text-red-600' }}">
-                                                                    {{ $entry->formatted_running_balance ?? '0.00 ر.س' }}
+                                                                    {{ $entry->formatted_running_balance ?? __('0.00 ر.س') }}
                                                                 </span>
                                                             </td>
                                                         </tr>

@@ -75,12 +75,19 @@
                                 <input type="file" id="ai-property-document" accept="image/jpeg,image/png,image/webp" class="flex-1 text-sm border border-gray-300 rounded-md p-2 bg-white">
                                 <button type="button" id="ai-analyze-document" class="inline-flex justify-center items-center bg-transparent border border-emerald-600 hover:bg-emerald-50 text-emerald-700 text-sm font-medium px-4 py-2 rounded-md whitespace-nowrap">قراءة ومراجعة</button>
                             </div>
-                            <p class="text-xs text-gray-500">تُرسل الصورة للتحليل فقط ولا تُحفظ ضمن العقار. راجع النتائج قبل تعبئتها.</p>
+                            <p class="text-xs text-gray-500">ترسل الصورة للتحليل فقط ولا تحفظ ضمن العقار. راجع النتائج قبل تعبئتها.</p>
                         </div>
                     </div>
                 </details>
                 <form id="product-create-form" method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data">
                     @csrf
+                    {{-- Opened from a project tree: the new product goes under that node, at that level --}}
+                    @if(request()->filled('level_id'))
+                        <input type="hidden" name="level_id" value="{{ old('level_id', request('level_id')) }}">
+                    @endif
+                    @if(request()->filled('parent_id') && empty($parentProductOptions))
+                        <input type="hidden" name="parent_id" value="{{ old('parent_id', request('parent_id')) }}">
+                    @endif
                     @if ($errors->any())
                         <div class="mb-6 bg-red-50 border border-red-200 rounded-md p-4">
                             <h5 class="text-sm font-semibold text-red-800 mb-2">يوجد أخطاء في النموذج:</h5>
@@ -760,7 +767,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const loadAttributes = (categoryId) => {
         if (!categoryId) return;
-        attributesContainer.innerHTML = '<p class="text-gray-500 text-sm">جاري تحميل الخصائص...</p>';
+        attributesContainer.innerHTML = '<p class="text-gray-500 text-sm">' + @json(__('جاري التحميل...')) + '</p>';
+        @if(request()->routeIs('facility.*') && \Illuminate\Support\Facades\Route::has('facility.attributes.by-category'))
+        // A company's product or tree node: the controls come from the shared fields partial (as on the project and tree forms)
+        const q = new URLSearchParams({ category_id: categoryId, format: 'html' });
+        @if(request()->filled('level_id')) q.append('level_id', {{ (int) request('level_id') }}); @endif
+        Object.keys(oldAttributes || {}).forEach(id => q.append(`values[${id}]`, (oldAttributes[id] && oldAttributes[id].value) ?? ''));
+        fetch(@json(route('facility.attributes.by-category')) + '?' + q.toString(), { headers: { 'Accept': 'text/html' } })
+            .then(r => { if (!r.ok) throw r; return r.text(); })
+            .then(html => { attributesContainer.innerHTML = html; })
+            .catch(() => attributesContainer.innerHTML = '<p class="text-red-500 text-sm">{{ __('facility.products.create.error_loading_attributes') }}</p>');
+        return;
+        @endif
         fetch(`/api/v1/attributes/by-category?category_id=${categoryId}&locale={{ app()->getLocale() }}`)
             .then(r => r.json())
             .then(data => {
@@ -877,11 +895,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const aiMarketingPreview = document.getElementById('ai-marketing-preview');
     const aiMarketingTogglePreview = document.getElementById('ai-marketing-toggle-preview');
     const descriptionTextarea = document.querySelector('textarea[name^="translations"][name$="[description]"]');
+    // Shared by the AI helpers, the live preview and the "fill from ad" tools below
+    const titleInput = document.querySelector('input[name^="translations"][name$="[title]"]');
+    const productForm = document.getElementById('product-create-form');
     let currentMarketingContent = null;
     let marketingPreviewMode = false;
 
     function collectProductAiData() {
-        const titleInput = document.querySelector('input[name^="translations"][name$="[title]"]');
         const attrs = [];
         attributesContainer.querySelectorAll('input, select, textarea').forEach(input => {
             if (input.type === 'hidden' || !input.value) return;
@@ -1012,7 +1032,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     aiMarketingTogglePreview?.addEventListener('click', () => {
-        if (!currentMarketingContent) { alert('ولّد المحتوى التسويقي أولاً.'); return; }
+        if (!currentMarketingContent) { alert('ولد المحتوى التسويقي أولا.'); return; }
         toggleMarketingPreview();
     });
 
@@ -1143,13 +1163,13 @@ document.addEventListener('DOMContentLoaded', function() {
     if (aiAnalyzeMainImage && mainImagePreviewInput) {
         aiAnalyzeMainImage.addEventListener('click', async () => {
             const file = mainImagePreviewInput.files[0];
-            if (!file) { alert('اختر الصورة الرئيسية أولاً.'); return; }
+            if (!file) { alert('اختر الصورة الرئيسية أولا.'); return; }
 
             const formData = new FormData();
             formData.append('image', file);
 
             aiAnalyzeMainImage.disabled = true;
-            if (aiAnalyzeMainImageStatus) aiAnalyzeMainImageStatus.textContent = 'جارٍ التحليل...';
+            if (aiAnalyzeMainImageStatus) aiAnalyzeMainImageStatus.textContent = 'جار التحليل...';
 
             try {
                 const res = await fetch('/api/v1/products/generate-from-image', {
@@ -1191,14 +1211,14 @@ document.addEventListener('DOMContentLoaded', function() {
         category_id: 'اختر الفئة الدقيقة للعقار، مثل: شقة، فيلا، أرض، عمارة.',
         city_id: 'اختر المدينة التي يقع فيها العقار.',
         neighborhood_id: 'اختر الحي بدقة لتسهيل البحث.',
-        street_id: 'اختر الشارع إن توفر، أو اتركه فارغاً.',
+        street_id: 'اختر الشارع إن توفر، أو اتركه فارغا.',
         'address': 'اكتب العنوان التفصيلي بدقة، مثال: شارع التحلية، حي الروضة، بجوار مسجد...',
         'sale_offer[price]': 'اكتب سعر البيع بالريال السعودي بدون فواصل أو رموز.',
         'rent_offer[price]': 'اكتب قيمة الإيجار بالريال السعودي.',
         'rent_offer[period]': 'اختر مدة الإيجار: شهري، ربع سنوي، سنوي...',
         'area': 'أدخل المساحة بالمتر المربع، مثال: 120.',
-        'translations[ar][title]': 'عنوان قصير وجذاب للإعلان، لا يتجاوز 120 حرفاً.',
-        'translations[ar][description]': 'اكتب وصفاً واضحاً يشمل نوع العقار والموقع وأهم المميزات.',
+        'translations[ar][title]': 'عنوان قصير وجذاب للإعلان، لا يتجاوز 120 حرفا.',
+        'translations[ar][description]': 'اكتب وصفا واضحا يشمل نوع العقار والموقع وأهم المميزات.',
         'main_image': 'اختر صورة واضحة وجذابة للعقار كصورة رئيسية.',
         'video_url': 'ضع رابط فيديو يوتيوب أو فيميو إن وجد.',
         'is_featured': 'حدد إذا كنت تريد تمييز الإعلان في القوائم.',
@@ -1260,7 +1280,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (fillFromAdBtn && adTextPaste && voiceTranscript && voiceAnalyze) {
         fillFromAdBtn.addEventListener('click', () => {
             const text = adTextPaste.value.trim();
-            if (!text) { alert('الصق نص الإعلان أولاً.'); return; }
+            if (!text) { alert('الصق نص الإعلان أولا.'); return; }
             voiceTranscript.value = text;
             voiceAnalyze.click();
             adTextPaste.value = '';
@@ -1381,7 +1401,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.getElementById('smart-sort-gallery')?.addEventListener('click', async function(){
         const files = await rankedGalleryFiles();
-        if (!files.length) return alert('أضف صور المعرض أولاً.');
+        if (!files.length) return alert('أضف صور المعرض أولا.');
         const dt = new DataTransfer();
         files.forEach(file => dt.items.add(file));
         galleryFiles = dt;
@@ -1391,7 +1411,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.getElementById('smart-select-cover')?.addEventListener('click', async function(){
         const files = await rankedGalleryFiles();
-        if (!files.length || !mainInput) return alert('أضف صور المعرض أولاً.');
+        if (!files.length || !mainInput) return alert('أضف صور المعرض أولا.');
         const dt = new DataTransfer();
         dt.items.add(files[0]);
         mainInput.files = dt.files;
@@ -1579,7 +1599,7 @@ document.addEventListener('DOMContentLoaded', function () {
         btn.addEventListener('click', async () => {
             const categoryId = document.querySelector('select[name="category_id"]')?.value;
             const cityId = document.querySelector('select[name="city_id"]')?.value;
-            if (!categoryId || !cityId) { alert('اختر الفئة والمدينة أولاً'); return; }
+            if (!categoryId || !cityId) { alert('اختر الفئة والمدينة أولا'); return; }
             let offerType = btn.dataset.offerType;
             if (offerType === 'rent') {
                 const period = document.querySelector('select[name="rent_offer[period]"]')?.value;

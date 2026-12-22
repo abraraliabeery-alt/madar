@@ -57,29 +57,16 @@ class ProductRequestController extends Controller
 
     private function extractWithAi(string $description): array
     {
-        $apiKey = config('ai_chat.providers.openai.api_key');
-        $base = rtrim(config('ai_chat.providers.openai.base_url', 'https://api.openai.com/v1'), '/');
-        $model = config('ai_chat.providers.openai.model');
-
-        if (!$apiKey || !$model) {
+        if (!\App\Services\AI\AiGateway::available()) {
             return $this->fallbackExtract($description);
         }
 
         try {
-            $response = Http::withToken($apiKey)
-                ->timeout(120)
-                ->post($base.'/chat/completions', [
-                    'model' => $model,
-                    'messages' => [
-                        ['role' => 'system', 'content' => $this->extractionPrompt()],
-                        ['role' => 'user', 'content' => $description],
-                    ],
-                    'response_format' => ['type' => 'json_object'],
-                ]);
-
-            $json = $response->json();
-            $content = $json['choices'][0]['message']['content'] ?? '';
-            $parsed = json_decode($content, true);
+            // المزود يحدد من الأدمن (OpenAI / Claude / Gemini) مع التحويل التلقائي
+            $content = (new \App\Services\AI\AiGateway)->chat($this->extractionPrompt(), [
+                ['role' => 'user', 'content' => $description],
+            ], ['json' => true, 'timeout' => 120]);
+            $parsed = \App\Services\AI\AiGateway::decodeJson($content);
 
             return is_array($parsed) ? $parsed : $this->fallbackExtract($description);
         } catch (\Throwable $e) {
@@ -140,9 +127,7 @@ class ProductRequestController extends Controller
 
         if ($rooms) {
             $query->where(function ($q) use ($rooms) {
-                $q->whereHas('attributes', function ($a) use ($rooms) {
-                    $a->where('key', 'bedrooms')->where('product_attribute_values.value', $rooms);
-                })->orWhereDoesntHave('attributes', function ($a) {
+                $q->where(fn ($a) => \App\Support\ProductAttributes::whereValue($a, 'bedrooms', '=', $rooms))->orWhereDoesntHave('attributes', function ($a) {
                     $a->where('key', 'bedrooms');
                 });
             });

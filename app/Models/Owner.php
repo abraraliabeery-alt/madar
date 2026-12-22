@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Owner extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, \App\Models\Concerns\TranslatesFields;
 
     protected $fillable = [
         'facility_id',
@@ -37,5 +37,10 @@ class Owner extends Model
     public function products()
     {
         return $this->hasMany(Product::class, 'owner_id');
+    }
+
+    public function translations()
+    {
+        return $this->hasMany(OwnerTranslation::class);
     }
 }

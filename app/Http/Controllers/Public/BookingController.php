@@ -73,10 +73,12 @@ class BookingController extends Controller
         }
         
         try {
+            $product = Product::with('facility')->findOrFail($request->product_id);
+            $autoConfirm = (bool) $product->facility?->auto_approve_bookings;
             $bookingData = [
                 'product_id' => $request->product_id,
                 'offer_id' => $request->offer_id,
-                'facility_id' => $request->facility_id,
+                'facility_id' => $product->facility_id,
                 'user_id' => Auth::id(),
                 'name' => $request->name,
                 'email' => $request->email,
@@ -85,7 +87,8 @@ class BookingController extends Controller
                 'preferred_time' => $request->preferred_time,
                 'message' => $request->message,
                 'visit_type' => $request->visit_type,
-                'status' => 'pending',
+                'status' => $autoConfirm ? 'confirmed' : 'pending',
+                'is_confirmed' => $autoConfirm,
                 'created_by' => Auth::id(),
             ];
             
@@ -95,7 +98,7 @@ class BookingController extends Controller
             // يمكن إضافة منطق الإشعارات هنا
             
             return redirect()->route('public.bookings.success', $booking->id)
-                ->with('success', __('تم إرسال طلب الحجز بنجاح. سنتواصل معك قريباً لتأكيد الموعد.'));
+                ->with('success', $autoConfirm ? __('تم تأكيد الموعد بنجاح.') : __('تم إرسال طلب الحجز بنجاح. سنتواصل معك قريبا لتأكيد الموعد.'));
                 
         } catch (\Exception $e) {
             return redirect()->back()

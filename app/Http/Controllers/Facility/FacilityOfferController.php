@@ -78,10 +78,10 @@ class FacilityOfferController extends Controller
 
         $products = $facility->products()->with('translations')->get();
         $offerTypes = [
-            'sale' => 'بيع',
-            'rent_monthly' => 'إيجار شهري',
-            'rent_yearly' => 'إيجار سنوي',
-            'rent_daily' => 'إيجار يومي',
+            'sale' => __('بيع'),
+            'rent_monthly' => __('إيجار شهري'),
+            'rent_yearly' => __('إيجار سنوي'),
+            'rent_daily' => __('إيجار يومي'),
         ];
 
         return view('facility.offers.create', compact('products', 'offerTypes'));
@@ -99,7 +99,7 @@ class FacilityOfferController extends Controller
         }
 
         $request->validate([
-            'product_id' => 'required|exists:products,id',
+            'product_id' => ['required', \Illuminate\Validation\Rule::exists('products', 'id')->where('facility_id', $facility->id)],
             'offer_type' => 'required|in:sale,rent_monthly,rent_yearly,rent_daily',
             'price' => 'required|numeric|min:0',
             'deposit_amount' => 'nullable|numeric|min:0',
@@ -120,16 +120,21 @@ class FacilityOfferController extends Controller
             'payment_plan' => 'nullable|array',
             'terms_conditions_ar' => 'nullable|string',
             'special_notes_ar' => 'nullable|string',
-        ]);
+        ] + \App\Support\Translations::rules(['offer_title', 'offer_description', 'terms_conditions']));
 
         $data = $request->all();
+        foreach (['offer_title', 'offer_description', 'terms_conditions'] as $f) {
+            $data[$f] ??= collect($data['translations'] ?? [])->pluck($f)->filter()->first();
+        }
         $data['facility_id'] = $facility->id;
         $data['created_by'] = Auth::id();
 
         $offer = $this->offerService->createOffer($data);
 
         // حفظ الترجمات
-        if ($request->filled('terms_conditions_ar')) {
+        if ($request->has('translations')) {
+            \App\Support\Translations::sync($offer, $request->input('translations'), ['offer_title', 'offer_description', 'terms_conditions']);
+        } elseif ($request->filled('terms_conditions_ar')) {
             $offer->translations()->create([
                 'locale' => 'ar',
                 'terms_conditions' => $request->terms_conditions_ar,
@@ -163,10 +168,10 @@ class FacilityOfferController extends Controller
         $facility = Auth::user()->facilities()->first();
         $products = $facility->products()->with('translations')->get();
         $offerTypes = [
-            'sale' => 'بيع',
-            'rent_monthly' => 'إيجار شهري',
-            'rent_yearly' => 'إيجار سنوي',
-            'rent_daily' => 'إيجار يومي',
+            'sale' => __('بيع'),
+            'rent_monthly' => __('إيجار شهري'),
+            'rent_yearly' => __('إيجار سنوي'),
+            'rent_daily' => __('إيجار يومي'),
         ];
 
         $offer->load('translations');
@@ -182,7 +187,7 @@ class FacilityOfferController extends Controller
         $this->authorize('update', $offer);
 
         $request->validate([
-            'product_id' => 'required|exists:products,id',
+            'product_id' => ['required', \Illuminate\Validation\Rule::exists('products', 'id')->where('facility_id', $offer->facility_id)],
             'offer_type' => 'required|in:sale,rent_monthly,rent_yearly,rent_daily',
             'price' => 'required|numeric|min:0',
             'deposit_amount' => 'nullable|numeric|min:0',
@@ -203,11 +208,21 @@ class FacilityOfferController extends Controller
             'payment_plan' => 'nullable|array',
             'terms_conditions_ar' => 'nullable|string',
             'special_notes_ar' => 'nullable|string',
-        ]);
+        ] + \App\Support\Translations::rules(['offer_title', 'offer_description', 'terms_conditions']));
 
-        $offer = $this->offerService->updateOffer($offer, $request->all());
+        $data = $request->all();
+        foreach (['offer_title', 'offer_description', 'terms_conditions'] as $f) {
+            $data[$f] ??= collect($data['translations'] ?? [])->pluck($f)->filter()->first();
+        }
+        $offer = $this->offerService->updateOffer($offer, $data);
 
         // تحديث الترجمات
+        if ($request->has('translations')) {
+            \App\Support\Translations::sync($offer, $request->input('translations'), ['offer_title', 'offer_description', 'terms_conditions']);
+
+            return redirect()->route('facility.offers.index')
+                ->with('success', __('تم تحديث العرض بنجاح'));
+        }
         $translation = $offer->translations()->where('locale', 'ar')->first();
         if ($translation) {
             $translation->update([
@@ -248,7 +263,7 @@ class FacilityOfferController extends Controller
         
         $offer = $this->offerService->toggleOfferStatus($offer);
 
-        $message = $offer->is_active ? 'تم تفعيل العرض' : 'تم إلغاء تفعيل العرض';
+        $message = $offer->is_active ? __('تم تفعيل العرض') : __('تم إلغاء تفعيل العرض');
         
         return redirect()->back()->with('success', $message);
     }

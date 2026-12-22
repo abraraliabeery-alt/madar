@@ -23,7 +23,7 @@ class FacilityStatusSeeder extends Seeder
             $user = $users->random();
 
             $facility->statuses()->attach($status->id, [
-                'notes' => 'تم تعيين الحالة تلقائياً',
+                'notes' => 'تم تعيين الحالة تلقائيا',
                 'user_id' => $user->id,
                 'created_at' => now(),
                 'updated_at' => now(),

@@ -71,7 +71,7 @@
                                             </td>
                                             <td class="px-6 py-4">
                                                 <div class="flex items-center space-x-2 rtl:space-x-reverse">
-                                                    <a href="{{ route('facility.owners.show', $owner) }}" class="inline-flex items-center justify-center w-8 h-8 text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg" title="كشف حساب">
+                                                    <a href="{{ route('facility.owners.show', $owner) }}" class="inline-flex items-center justify-center w-8 h-8 text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg" title="{{ __('كشف حساب') }}">
                                                         <i class="fas fa-file-invoice-dollar"></i>
                                                     </a>
                                                     <a href="{{ route('facility.owners.edit', $owner) }}" class="inline-flex items-center justify-center w-8 h-8 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg" title="{{ __('facility.owners.edit') }}">

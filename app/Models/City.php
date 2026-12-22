@@ -58,8 +58,9 @@ class City extends Model
      */
     public function getLocalizedNameAttribute()
     {
-        $translation = $this->translation();
-        return $translation ? $translation->name : $this->name;
+        // Uses the loaded translations when present (a list of cities costs one query, not one per city)
+        $translation = $this->relationLoaded('translations') ? $this->translations->firstWhere('locale', app()->getLocale()) : $this->translation();
+        return ($translation?->name) ?: $this->name;
     }
 
     /**

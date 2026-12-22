@@ -26,7 +26,7 @@ class MarketIndex extends Model
     }
 
     /**
-     * يجلب مؤشر مدينة معيّنة لنوع عقار — يرجع للمتوسط العام عند غياب النوع
+     * يجلب مؤشر مدينة معينة لنوع عقار — يرجع للمتوسط العام عند غياب النوع
      */
     public static function forCity(?int $cityId, ?string $propertyType = null): ?self
     {

@@ -14,9 +14,9 @@ enum PlatformMode: string
     public function label(): string
     {
         return match ($this) {
-            self::RealEstate => 'عقارات',
-            self::Contracting => 'مقاولات',
-            self::Lifecycle => 'عقارات + مقاولات',
+            self::RealEstate => __('عقارات'),
+            self::Contracting => __('مقاولات'),
+            self::Lifecycle => __('عقارات + مقاولات'),
         };
     }
 
@@ -38,9 +38,9 @@ enum PlatformMode: string
     public function settingsLabel(): string
     {
         return match ($this) {
-            self::RealEstate => 'منصة عقارات',
-            self::Contracting => 'منصة مقاولات',
-            self::Lifecycle => 'دورة حياة العقار (عقارات + مقاولات)',
+            self::RealEstate => __('منصة عقارات'),
+            self::Contracting => __('منصة مقاولات'),
+            self::Lifecycle => __('دورة حياة العقار (عقارات + مقاولات)'),
         };
     }
 

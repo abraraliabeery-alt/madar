@@ -14,12 +14,12 @@
     </style>
 </head>
 <body>
-    <h1>محفظة الأصول</h1>
-    <div class="muted">{{ $facility->name ?? '' }} — صدر بتاريخ {{ now()->format('Y-m-d') }}</div>
+    <h1>{{ __('محفظة الأصول') }}</h1>
+    <div class="muted">{{ $facility->name ?? '' }} {{ __('— صدر بتاريخ') }} {{ now()->format('Y-m-d') }}</div>
 
     <table>
         <thead>
-            <tr><th>الأصل</th><th>الوحدات</th><th>الإشغال</th><th>عقود نشطة</th><th>المحصّل</th><th>متأخرات</th><th>صافي الربح</th></tr>
+            <tr><th>{{ __('الأصل') }}</th><th>{{ __('الوحدات') }}</th><th>{{ __('الإشغال') }}</th><th>{{ __('عقود نشطة') }}</th><th>{{ __('المحصل') }}</th><th>{{ __('متأخرات') }}</th><th>{{ __('صافي التشغيل') }}</th></tr>
         </thead>
         <tbody>
             @foreach($rows as $row)
@@ -36,7 +36,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td>الإجمالي</td>
+                <td>{{ __('الإجمالي') }}</td>
                 <td>{{ $rows->sum('units') }}</td>
                 <td>{{ $rows->sum('units') ? round($rows->sum('occupied') / $rows->sum('units') * 100) : 0 }}%</td>
                 <td>{{ $rows->sum('contracts') }}</td>

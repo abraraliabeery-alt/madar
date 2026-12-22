@@ -104,7 +104,7 @@ $priorityColors = [
                     <span class="badge bg-info">AI</span>
                 </div>
                 <div class="card-body">
-                    <p class="text-muted small">يحلل طلب العميل ويعرض العقارات الأنسب، ثم يقترح ردًا للمراجعة والنسخ. لا يتم إرسال أي رسالة تلقائيًا.</p>
+                    <p class="text-muted small">يحلل طلب العميل ويعرض العقارات الأنسب، ثم يقترح ردا للمراجعة والنسخ. لا يتم إرسال أي رسالة تلقائيا.</p>
                     <button type="button" class="btn btn-outline-primary" id="ai-match-request">تحليل الطلب وإيجاد العقارات</button>
                     <div id="ai-match-results" class="mt-3" style="display:none;">
                         <div id="ai-match-products" class="mb-3"></div>
@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded', function(){
     button.addEventListener('click', function(){
         var original = button.textContent;
         button.disabled = true;
-        button.textContent = 'جارٍ التحليل...';
+        button.textContent = 'جار التحليل...';
         fetch(@json(route('admin.product-requests.ai-matches', $productRequest)), {
             method: 'POST',
             headers: {
@@ -237,7 +237,7 @@ document.addEventListener('DOMContentLoaded', function(){
                 products.appendChild(card);
             });
             if(!(data.matches || []).length){
-                products.textContent = 'لم يتم العثور على عقارات مناسبة حاليًا.';
+                products.textContent = 'لم يتم العثور على عقارات مناسبة حاليا.';
             }
             reply.value = data.reply || '';
             if(whatsapp && phone){

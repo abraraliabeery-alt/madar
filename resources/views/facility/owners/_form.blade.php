@@ -1,9 +1,6 @@
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
     <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('facility.owners.name') }} <span class="text-red-500">*</span></label>
-        <input type="text" name="name" value="{{ old('name', $owner->name ?? '') }}" required
-               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-        @error('name') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
+        @include('components.translations-repeater', ['locales' => config('locales.available', []), 'namePrefix' => 'translations', 'fields' => [['key' => 'name', 'label' => __('facility.owners.name'), 'requiredFirst' => true], ['key' => 'contact_person', 'label' => __('facility.owners.contact_person')], ['key' => 'address', 'label' => __('facility.owners.address')], ['key' => 'notes', 'label' => __('facility.owners.notes'), 'type' => 'textarea', 'rows' => 2]], 'items' => \App\Support\Translations::items(($owner ?? null), ['name','contact_person','address','notes'])])
     </div>
 
     <div>
@@ -34,26 +31,11 @@
         @error('commission_rate') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
     </div>
 
-    <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('facility.owners.contact_person') }}</label>
-        <input type="text" name="contact_person" value="{{ old('contact_person', $owner->contact_person ?? '') }}"
-               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-        @error('contact_person') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
-    </div>
+    
 
-    <div class="md:col-span-2">
-        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('facility.owners.address') }}</label>
-        <input type="text" name="address" value="{{ old('address', $owner->address ?? '') }}"
-               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-        @error('address') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
-    </div>
+    
 
-    <div class="md:col-span-2">
-        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('facility.owners.notes') }}</label>
-        <textarea name="notes" rows="2"
-                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('notes', $owner->notes ?? '') }}</textarea>
-        @error('notes') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
-    </div>
+    
 
     <div class="flex items-center gap-6">
         <label class="inline-flex items-center gap-2 text-sm text-gray-700">

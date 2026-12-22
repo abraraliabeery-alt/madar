@@ -14,7 +14,7 @@
                 تم إرسال طلب الحجز بنجاح!
             </h1>
             <p class="text-lg text-gray-600 mb-6">
-                شكراً لك على اهتمامك. سنتواصل معك قريباً لتأكيد الموعد
+                {{ $booking->is_confirmed ? __('تم تأكيد موعدك بنجاح') : __('شكرا لك على اهتمامك. سنتواصل معك قريبا لتأكيد الموعد') }}
             </p>
         </div>
 
@@ -32,9 +32,9 @@
                         
                         <div>
                             <h3 class="text-sm font-medium text-gray-500 mb-2">الحالة</h3>
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
-                                <i class="fas fa-clock ml-1"></i>
-                                في انتظار التأكيد
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium {{ $booking->is_confirmed ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
+                                <i class="fas {{ $booking->is_confirmed ? 'fa-check' : 'fa-clock' }} ml-1"></i>
+                                {{ $booking->is_confirmed ? __('موعد مؤكد') : __('في انتظار التأكيد') }}
                             </span>
                         </div>
                         
@@ -77,11 +77,11 @@
                             <h3 class="text-sm font-medium text-gray-500 mb-2">الوقت المفضل</h3>
                             <p class="text-gray-900">
                                 @if($booking->preferred_time == 'morning')
-                                    صباحاً (9:00 - 12:00)
+                                    صباحا (9:00 - 12:00)
                                 @elseif($booking->preferred_time == 'afternoon')
                                     بعد الظهر (12:00 - 17:00)
                                 @elseif($booking->preferred_time == 'evening')
-                                    مساءً (17:00 - 20:00)
+                                    مساء (17:00 - 20:00)
                                 @else
                                     {{ $booking->preferred_time }}
                                 @endif
@@ -208,7 +208,7 @@
                     </h3>
                     <ul class="text-sm text-green-800 space-y-2">
                         <li>• سنراجع طلبك خلال 24 ساعة</li>
-                        <li>• سنتواصل معك لتأكيد الموعد</li>
+                        @unless($booking->is_confirmed)<li>• سنتواصل معك لتأكيد الموعد</li>@endunless
                         <li>• ستحصل على رسالة تأكيد بالتفاصيل</li>
                         <li>• يمكنك متابعة حالة الحجز من حسابك</li>
                     </ul>
@@ -242,9 +242,9 @@
                         <select name="preferred_time" required 
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary-500 focus:border-primary-500">
                             <option value="">اختر الوقت</option>
-                            <option value="morning">صباحاً (9:00 - 12:00)</option>
+                            <option value="morning">صباحا (9:00 - 12:00)</option>
                             <option value="afternoon">بعد الظهر (12:00 - 17:00)</option>
-                            <option value="evening">مساءً (17:00 - 20:00)</option>
+                            <option value="evening">مساء (17:00 - 20:00)</option>
                         </select>
                     </div>
                     

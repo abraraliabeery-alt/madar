@@ -26,7 +26,7 @@ class RedirectIfAuthenticated
                 // Redirect based on user role
                 if ($user->hasRole('admin')) {
                     return redirect()->route('admin.dashboard');
-                } elseif ($user->hasRole('facility')) {
+                } elseif ($user->hasRole('facility') || ($user->primary_role === 'facility_user' && \App\Support\FacilityAccess::isTeamMember($user))) {
                     return redirect()->route('facility.dashboard');
                 }
 

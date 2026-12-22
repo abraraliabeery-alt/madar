@@ -41,7 +41,23 @@ class NotificationService
     public function sendToRole(string $role, $notification): void
     {
         $users = User::where('primary_role', $role)->get();
-        $this->sendToUsers($users->toArray(), $notification);
+        $this->sendToUsers($users->all(), $notification);
+    }
+
+    /**
+     * Notify every platform admin. Never throws: a failed notification must not
+     * break the request that triggered it.
+     */
+    public static function notifyAdmins(string $type, string $message, ?string $url = null): void
+    {
+        try {
+            $admins = User::where('primary_role', 'admin')->get();
+            if ($admins->isNotEmpty()) {
+                Notification::send($admins, new \App\Notifications\GenericNotification($type, $message, array_filter(['url' => $url])));
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Admin notification failed: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -57,6 +73,6 @@ class NotificationService
             $query->where('facility_id', $facilityId);
         })->get();
 
-        $this->sendToUsers($users->toArray(), $notification);
+        $this->sendToUsers($users->all(), $notification);
     }
 }

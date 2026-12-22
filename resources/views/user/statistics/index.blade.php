@@ -99,7 +99,7 @@
                                 @if($stats['email_verified'] && $stats['phone_verified'])
                                     <span class="badge bg-success">مفعل بالكامل</span>
                                 @elseif($stats['email_verified'] || $stats['phone_verified'])
-                                    <span class="badge bg-warning">مفعل جزئياً</span>
+                                    <span class="badge bg-warning">مفعل جزئيا</span>
                                 @else
                                     <span class="badge bg-danger">غير مفعل</span>
                                 @endif
@@ -156,12 +156,12 @@
                     </div>
                     
                     <div class="mb-3">
-                        <h6>أكثر يوم نشاطاً</h6>
+                        <h6>أكثر يوم نشاطا</h6>
                         <h4 class="text-info">{{ $activityStats['most_active_day'] }}</h4>
                     </div>
                     
                     <div class="mb-3">
-                        <h6>متوسط الأنشطة يومياً</h6>
+                        <h6>متوسط الأنشطة يوميا</h6>
                         <h4 class="text-warning">{{ $activityStats['average_activities_per_day'] }}</h4>
                     </div>
                 </div>

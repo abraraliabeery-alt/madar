@@ -29,6 +29,26 @@ class PlatformModeMiddleware
             : ($capability === 'real_estate' ? PlatformModeHelper::allowsRealEstate() : PlatformModeHelper::allowsContracting());
 
         if (!$allowed) {
+            // A contracting facility's "products" are its projects: send product
+            // detail links (shared views link to facility.products.*) to the project page.
+            if ($capability === 'real_estate'
+                && $facilityMode === 'contracting'
+                && $request->isMethod('GET')
+                && $request->routeIs('facility.products.show', 'facility.products.manage', 'facility.products.edit', 'facility.products.lifecycle')
+                && \Illuminate\Support\Facades\Route::has('facility.projects.show')) {
+                $product = $request->route('product');
+                $productId = is_object($product) ? $product->getKey() : $product;
+
+                // A node deeper in a project tree (building, floor, unit) opens at its place in the tree
+                if ($productId && \Illuminate\Support\Facades\Route::has('facility.project-tree.show')
+                    && \App\Models\Product::whereKey($productId)->whereNotNull('parent_id')->exists()) {
+                    return redirect()->route('facility.project-tree.show', $productId);
+                }
+                if ($productId) {
+                    return redirect()->route('facility.projects.show', $productId);
+                }
+            }
+
             abort(404);
         }
 

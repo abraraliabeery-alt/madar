@@ -1,6 +1,7 @@
 <?php
 
-return [
+return array_replace_recursive( [
+    'facilities_report' => 'اداروں کی مالیاتی رپورٹ',
     'financial' => 'مالیاتی',
     'financial_reports' => 'مالیاتی رپورٹس',
     'revenue' => 'آمدنی',
@@ -268,4 +269,10 @@ return [
     'total_contracts' => 'کل معاہدے',
     'offers' => 'آفرز',
     'new_entry' => 'نیا اندراج',
-];
+], [
+    'commission_invoice' => 'کمیشن کی انوائس',
+    'deposit_invoice' => 'بیعانے کی انوائس',
+    'refund_invoice' => 'واپسی کی انوائس',
+    'rent_invoice' => 'کرایے کی انوائس',
+    'sale_invoice' => 'فروخت کی انوائس',
+]);

@@ -292,7 +292,7 @@
                             <label for="payment_method" class="form-label">طريقة الدفع <span class="text-danger">*</span></label>
                             <select class="form-select" id="payment_method" name="payment_method" required>
                                 <option value="">اختر طريقة الدفع</option>
-                                <option value="cash">نقداً</option>
+                                <option value="cash">نقدا</option>
                                 <option value="bank_transfer">تحويل بنكي</option>
                                 <option value="credit_card">بطاقة ائتمان</option>
                                 <option value="check">شيك</option>
@@ -347,7 +347,7 @@ function viewInvoiceDetails(invoiceId) {
         document.getElementById('invoiceDetailsContent').innerHTML = `
             <div class="alert alert-info">
                 <i class="fas fa-info-circle ms-2"></i>
-                سيتم إضافة تفاصيل الفاتورة قريباً
+                سيتم إضافة تفاصيل الفاتورة قريبا
             </div>
         `;
     }, 1000);
@@ -385,7 +385,7 @@ function printInvoices() {
 // تصدير الفواتير
 function exportInvoices() {
     // يمكن إضافة منطق التصدير هنا
-    alert('سيتم إضافة ميزة التصدير قريباً');
+    alert('سيتم إضافة ميزة التصدير قريبا');
 }
 
 // تأكيد إرسال الدفع

@@ -169,34 +169,8 @@ class AdminUserManagementController extends Controller
      */
     public function userDetails(User $user)
     {
-        $user->load(['roles', 'facilities', 'bookings', 'contracts', 'invoices', 'payments', 'comments']);
-
-        // Get user statistics
-        $userStats = [
-            'total_bookings' => $user->bookings()->count(),
-            'total_contracts' => $user->contracts()->count(),
-            'total_invoices' => $user->invoices()->count(),
-            'total_payments' => $user->payments()->count(),
-            'total_comments' => $user->comments()->count(),
-            'total_activities' => $user->activityLogs()->count(),
-            'last_login' => $user->last_login_at,
-            'account_age' => $user->created_at->diffInDays(now()),
-        ];
-
-        // Get recent activities
-        $recentActivities = $user->activityLogs()
-            ->orderBy('created_at', 'desc')
-            ->limit(20)
-            ->get();
-
-        // Get login history
-        $loginHistory = DB::table('login_history')
-            ->where('user_id', $user->id)
-            ->orderBy('created_at', 'desc')
-            ->limit(20)
-            ->get();
-
-        return view('admin.users.details', compact('user', 'userStats', 'recentActivities', 'loginHistory'));
+        // The full user page (admin.users.show) holds these details; this older address points there.
+        return redirect()->route('admin.users.show', $user);
     }
 
     /**

@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
 
     'dashboard' => [
         'title' => '仪表盘',
@@ -822,4 +822,42 @@ return [
     'active_features' => '启用特色',
     'features_with_products' => '有房产的特色',
     'top_features' => '热门特色',
-];
+], [
+    'active' => '有效',
+    'all_facilities' => '所有机构',
+    'back' => '返回',
+    'categories' => [
+        'main_category' => '主类别（无上级）',
+    ],
+    'change_password' => '修改密码',
+    'description' => '描述',
+    'edit' => '编辑',
+    'export' => '导出',
+    'facilities' => [
+        'facebook' => 'Facebook',
+        'instagram' => 'Instagram',
+        'linkedin' => 'LinkedIn',
+        'snapchat' => 'Snapchat',
+        'twitter' => 'Twitter',
+        'youtube' => 'YouTube',
+    ],
+    'facility' => '机构',
+    'featured' => '推荐',
+    'filter' => '筛选',
+    'forms' => [
+        'placeholders' => [
+            'permission_guard' => 'web',
+        ],
+    ],
+    'inactive' => '停用',
+    'no_data' => '无数据',
+    'permissions' => [
+        'guard_placeholder' => 'web',
+    ],
+    'price' => '价格',
+    'product' => '产品',
+    'save' => '保存',
+    'search' => '搜索',
+    'type' => '类型',
+    'view' => '查看',
+]);

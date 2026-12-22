@@ -231,7 +231,7 @@ $(document).ready(function() {
 
         Swal.fire({
             title: 'هل أنت متأكد؟',
-            text: `سيتم حذف الخاصية "${attributeName}" نهائياً. لا يمكن التراجع عن هذا الإجراء!`,
+            text: `سيتم حذف الخاصية "${attributeName}" نهائيا. لا يمكن التراجع عن هذا الإجراء!`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',

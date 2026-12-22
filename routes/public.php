@@ -99,20 +99,22 @@ Route::group([], function () {
 
     Route::prefix('/plans/{slug}')->group(function () {
         Route::get('/lots-manage', [AdminPlanLotController::class, 'publicIndex']);
-        Route::post('/lots-manage/import', [AdminPlanLotController::class, 'import']);
-        Route::post('/lots-manage/import-from-extraction', [AdminPlanLotController::class, 'importFromExtractionView']);
-        Route::post('/lots-manage/{lot}', [AdminPlanLotController::class, 'update']);
+        Route::middleware(['auth', 'role:admin'])->group(function () {
+            Route::post('/lots-manage/import', [AdminPlanLotController::class, 'import']);
+            Route::post('/lots-manage/import-from-extraction', [AdminPlanLotController::class, 'importFromExtractionView']);
+            Route::post('/lots-manage/{lot}', [AdminPlanLotController::class, 'update']);
+        });
     });
 
     // Contact Routes
     Route::get('/contact', [ContactController::class, 'index'])->name('contact');
-    Route::post('/contact', [ContactController::class, 'sendMessage'])->name('contact.send');
+    Route::post('/contact', [ContactController::class, 'sendMessage'])->name('contact.send')->middleware('throttle:10,1');
     // Alias name expected by landing template
-    Route::post('/contact-home', [ContactController::class, 'sendMessage'])->name('contact.home.store');
+    Route::post('/contact-home', [ContactController::class, 'sendMessage'])->name('contact.home.store')->middleware('throttle:10,1');
     Route::get('/contact/quote', [ContactController::class, 'quote'])->name('contact.quote');
-    Route::post('/contact/quote', [ContactController::class, 'requestQuote'])->name('contact.quote.send');
+    Route::post('/contact/quote', [ContactController::class, 'requestQuote'])->name('contact.quote.send')->middleware('throttle:10,1');
     Route::get('/contact/feedback', [ContactController::class, 'feedback'])->name('contact.feedback');
-    Route::post('/contact/feedback', [ContactController::class, 'sendFeedback'])->name('contact.feedback.send');
+    Route::post('/contact/feedback', [ContactController::class, 'sendFeedback'])->name('contact.feedback.send')->middleware('throttle:10,1');
     Route::get('/contact/branches', [ContactController::class, 'branches'])->name('contact.branches');
     Route::get('/contact/location', [ContactController::class, 'location'])->name('contact.location');
 
@@ -135,6 +137,12 @@ Route::group([], function () {
         Route::get('/facilities/featured', [FacilityController::class, 'featured'])->name('facilities.featured');
         Route::get('/facilities/search', [FacilityController::class, 'search'])->name('facilities.search');
         Route::get('/facilities/map', [FacilityController::class, 'map'])->name('facilities.map');
+        Route::get('/facility-categories/{category}/facilities', [FacilityController::class, 'byCategory'])->name('facilities.by-category');
+    });
+
+    // Legacy facility profile/forms only redirect to the facility's own site, which
+    // exists for every facility type, so they are not limited to real-estate mode.
+    Route::middleware(['facility.mode'])->group(function () {
         // Single public facility page: redirect legacy public facility profile to the Facility Site
         Route::get('/facilities/{facility}', function ($facility) {
             return redirect()->route('facility.site.home', $facility);
@@ -146,7 +154,6 @@ Route::group([], function () {
         Route::get('/facilities/{facility}/quote', function ($facility) {
             return redirect()->to(route('facility.site.home', $facility) . '#contact');
         })->name('facilities.quote.form');
-        Route::get('/facility-categories/{category}/facilities', [FacilityController::class, 'byCategory'])->name('facilities.by-category');
     });
 
     // Category Routes
@@ -212,6 +219,13 @@ Route::group([], function () {
     Route::get('/suppliers', [StaticController::class, 'suppliers'])->name('suppliers');
     Route::get('/factories', [StaticController::class, 'factories'])->name('factories');
     Route::get('/pricing', [StaticController::class, 'pricing'])->name('pricing');
+    Route::view('/platform', 'public.platform')->name('platform');
+
+    // Owners submit a project for the platform (as broker) to review and publish to the marketplace
+    Route::get('/submit-project', [\App\Http\Controllers\Public\ProjectSubmissionController::class, 'form'])
+        ->middleware('platform.mode:contracting')->name('project-submissions.form');
+    Route::post('/submit-project', [\App\Http\Controllers\Public\ProjectSubmissionController::class, 'store'])
+        ->middleware(['platform.mode:contracting', 'throttle:5,1'])->name('project-submissions.store');
     Route::get('/testimonials', [StaticController::class, 'testimonials'])->name('testimonials');
     Route::get('/blog', [StaticController::class, 'blog'])->name('blog');
     Route::get('/blog/{post}', [StaticController::class, 'blogPost'])->name('blog.post');
@@ -219,7 +233,7 @@ Route::group([], function () {
     Route::get('/news/{article}', [StaticController::class, 'newsArticle'])->name('news.article');
     Route::get('/careers', [StaticController::class, 'careers'])->name('careers');
     Route::get('/careers/{job}', [StaticController::class, 'jobDetails'])->name('careers.job');
-    Route::post('/careers/{job}/apply', [StaticController::class, 'applyForJob'])->name('careers.apply');
+    Route::post('/careers/{job}/apply', [StaticController::class, 'applyForJob'])->name('careers.apply')->middleware('throttle:10,1');
     
     // Footer Pages
     Route::get('/terms', [StaticController::class, 'terms'])->name('terms');
@@ -228,22 +242,22 @@ Route::group([], function () {
     Route::get('/advertising', [StaticController::class, 'advertising'])->name('advertising');
 
     // Newsletter
-    Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
-    Route::post('/newsletter/unsubscribe', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
+    Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe')->middleware('throttle:10,1');
+    Route::post('/newsletter/unsubscribe', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe')->middleware('throttle:10,1');
 
     // Public AI land study (no auth)
     Route::get('/investment-studies', [LandStudyController::class, 'form'])->name('public.investment-studies.form');
-    Route::post('/investment-studies', [LandStudyController::class, 'submit'])->name('public.investment-studies.submit');
+    Route::post('/investment-studies', [LandStudyController::class, 'submit'])->middleware('throttle:5,60')->name('public.investment-studies.submit');
 
     // Public product request (with voice + AI matching)
     Route::get('/request-product', [ProductRequestController::class, 'form'])->name('product-requests.form');
-    Route::post('/request-product/analyze', [ProductRequestController::class, 'analyze'])->name('product-requests.analyze');
-    Route::post('/request-product', [ProductRequestController::class, 'store'])->name('product-requests.store');
+    Route::post('/request-product/analyze', [ProductRequestController::class, 'analyze'])->name('product-requests.analyze')->middleware('throttle:10,60');
+    Route::post('/request-product', [ProductRequestController::class, 'store'])->name('product-requests.store')->middleware('throttle:10,1');
 
     // Public marketing product request (with voice + AI matching)
     Route::get('/request-marketing-product', [MarketingProductRequestController::class, 'form'])->name('marketing-product-requests.form');
-    Route::post('/request-marketing-product/analyze', [MarketingProductRequestController::class, 'analyze'])->name('marketing-product-requests.analyze');
-    Route::post('/request-marketing-product', [MarketingProductRequestController::class, 'store'])->name('marketing-product-requests.store');
+    Route::post('/request-marketing-product/analyze', [MarketingProductRequestController::class, 'analyze'])->name('marketing-product-requests.analyze')->middleware('throttle:10,60');
+    Route::post('/request-marketing-product', [MarketingProductRequestController::class, 'store'])->name('marketing-product-requests.store')->middleware('throttle:10,1');
 
     // Error Pages
     Route::get('/404', [ErrorController::class, 'notFound'])->name('404');
@@ -264,7 +278,7 @@ Route::group([], function () {
             Route::get('/gallery/{slug}', [\App\Http\Controllers\FacilitySite\GalleryController::class, 'show'])->name('gallery.show');
             Route::get('/page/{slug}', [\App\Http\Controllers\FacilitySite\PageController::class, 'show'])->name('pages.show');
             // Landing contact form (compatibility with touralbina template)
-            Route::post('/contact', [\App\Http\Controllers\Public\ContactController::class, 'sendMessage'])->name('contact.home.store');
+            Route::post('/contact', [\App\Http\Controllers\Public\ContactController::class, 'sendMessage'])->name('contact.home.store')->middleware('throttle:10,1');
             // Tenders (example + pdf)
             Route::get('/tenders/example', [\App\Http\Controllers\FacilitySite\TenderController::class, 'example'])->name('tenders.example');
             Route::get('/tenders/{tender}/pdf/preview', [\App\Http\Controllers\FacilitySite\TenderController::class, 'previewPdf'])->name('tenders.pdf.preview');

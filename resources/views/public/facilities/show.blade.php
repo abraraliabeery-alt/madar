@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $facility->name }} - {{ config('app.name', 'Laravel') }}</title>
+    <title>{{ $facility->name }}{{ $facility->description ? ' | ' . \Illuminate\Support\Str::limit($facility->description, 50) : '' }}</title>
+    <link rel="canonical" href="{{ url()->current() }}">
 
     <!-- SEO Meta Tags -->
-    <meta name="description" content="{{ $facility->description ?? 'منشأة تقدم خدمات المقاولات والتنفيذ باحترافية.' }}">
-    <meta name="keywords" content="مقاولات, تنفيذ, مشاريع, {{ $facility->name }}, {{ $facility->facilityCategory->name ?? 'facility' }}">
+    <meta name="description" content="{{ \Illuminate\Support\Str::limit($facility->meta_description ?: ($facility->description ?? 'منشأة تقدم خدمات المقاولات والتنفيذ باحترافية.'), 160) }}">
+    <meta name="keywords" content="{{ $facility->meta_keywords ?: ('مقاولات, تنفيذ, مشاريع, ' . $facility->name) }}">
     <meta name="author" content="{{ $facility->name }}">
 
     <!-- Open Graph / Facebook -->
@@ -17,22 +18,25 @@
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="{{ $facility->name }}">
     <meta property="og:description" content="{{ $facility->description ?? 'منشأة مقاولات وتنفيذ' }}">
-    <meta property="og:image" content="{{ $facility->logo ?? asset('images/default-facility.jpg') }}">
+    <meta property="og:image" content="{{ $facility->logo_url ?? asset('images/madar-negotiation-logo.svg') }}">
+    <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale()) }}">
+    <meta name="theme-color" content="{{ $facility->primary_color ?? '#126b61' }}">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="{{ url()->current() }}">
     <meta property="twitter:title" content="{{ $facility->name }}">
     <meta property="twitter:description" content="{{ $facility->description ?? 'منشأة مقاولات وتنفيذ' }}">
-    <meta property="twitter:image" content="{{ $facility->logo ?? asset('images/default-facility.jpg') }}">
+    <meta property="twitter:image" content="{{ $facility->logo_url ?? asset('images/madar-negotiation-logo.svg') }}">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" href="{{ $facility->logo_url ?? asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ $facility->logo_url ?? asset('favicon.ico') }}">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Inter:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Tajawal:wght@200;300;400;500;600;700;800;900&family=Cairo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Inter:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Tajawal:wght@200;300;400;500;600;700;800;900&family=Cairo:wght@200;300;400;500;600;700;800;900&family=Almarai:wght@300;400;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Readex+Pro:wght@300;400;500;600;700&family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -59,7 +63,7 @@
             --background-color: {{ $backgroundColor }};
             --text-color: {{ $textColor }};
             --secondary-text-color: {{ $secondaryTextColor }};
-            --font-family: {{ $facility->getFontFamilyValue($customization['typography']['font_family'] ?? 'default') }};
+            --font-family: {!! $facility->getFontFamilyValue($customization['typography']['font_family'] ?? 'default') !!};
 
             /* Generate color variations */
             --primary-50: {{ \App\Helpers\FacilityHelper::lightenColor($primaryColor, 90) }};
@@ -320,12 +324,9 @@
         }
 
         /* RTL Language Support */
-        [dir="rtl"] {
-            font-family: 'Tajawal', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
-        }
-
-        [dir="rtl"] .font-sans {
-            font-family: 'Tajawal', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif !important;
+        /* The font the company picked applies in Arabic too (its stack falls back to Tajawal for Arabic letters) */
+        [dir="rtl"], [dir="rtl"] .font-sans {
+            font-family: var(--font-family) !important;
         }
 
         /* Font Loading Optimization */
@@ -340,6 +341,10 @@
         .font-loaded * {
             font-family: var(--font-family) !important;
         }
+
+        /* Icon fonts must never be replaced by the text font */
+        .font-loading :is(.fa, .fas, .far, .fa-solid, .fa-regular), .font-loaded :is(.fa, .fas, .far, .fa-solid, .fa-regular), :is(.fa, .fas, .far, .fa-solid, .fa-regular) { font-family: "Font Awesome 6 Free" !important; }
+        .font-loading :is(.fab, .fa-brands), .font-loaded :is(.fab, .fa-brands), :is(.fab, .fa-brands) { font-family: "Font Awesome 6 Brands" !important; }
 
         /* Ensure proper font rendering */
         * {
@@ -416,11 +421,6 @@
                 {!! $facility->hero_background_style ?? '' !!}
             @elseif(($heroConfig['background_type'] ?? '') === 'color')
                 {!! $facility->hero_background_style ?? '' !!}
-            @elseif(!empty($fallbackImage) && ($heroConfig['background_type'] ?? '') === 'gradient')
-                background-image: url('{{ $fallbackImage }}');
-                background-size: cover;
-                background-position: center;
-                background-repeat: no-repeat;
             @else
                 {!! $facility->hero_background_style ?? '' !!}
             @endif
@@ -523,6 +523,64 @@
         @if($facility->custom_css)
             {!! $facility->custom_css !!}
         @endif
+    
+        /* ---- Contracting site: section kicker, hero, projects, services, process ---- */
+        .section-kicker { display:inline-block; padding:.35rem 1rem; border-radius:999px; font-size:.85rem; font-weight:700; letter-spacing:.02em; color:var(--primary-color); background:color-mix(in srgb, var(--primary-color) 10%, transparent); }
+        .hero-blueprint { background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%); -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%); pointer-events:none; }
+        .hero-stats { background: rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); backdrop-filter: blur(6px); }
+        .project-cover { background: linear-gradient(135deg, var(--secondary-color, #1e40af), var(--primary-color, #2563eb)); background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; }
+        .project-cover-icon { font-size:3.5rem; color:rgba(255,255,255,.35); transition: transform .3s; }
+        .project-card:hover .project-cover-icon { transform: scale(1.1) rotate(-6deg); }
+        .project-card:hover { transform: translateY(-4px); }
+        .project-stage { position:absolute; inset-inline-start:1rem; bottom:1rem; padding:.3rem .8rem; border-radius:999px; font-size:.8rem; font-weight:700; background:rgba(255,255,255,.92); color:var(--primary-color); }
+        .service-card { transition: transform .2s, box-shadow .2s; }
+        .service-card:hover { transform: translateY(-3px); box-shadow: 0 .75rem 1.5rem color-mix(in srgb, var(--primary-color) 18%, transparent); }
+        .service-icon { width:3.25rem; height:3.25rem; border-radius:1rem; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1.35rem; color:#fff; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color, var(--primary-color))); }
+        .process-steps { position:relative; list-style:none; padding:0; }
+        .process-step { position:relative; padding:1.5rem 1rem; }
+        .process-icon { width:4.5rem; height:4.5rem; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1.6rem; color:var(--primary-color); background:color-mix(in srgb, var(--primary-color) 10%, #fff); border:2px solid color-mix(in srgb, var(--primary-color) 25%, transparent); }
+        .process-num { position:absolute; top:1.1rem; left:50%; margin-left:1.3rem; width:1.75rem; height:1.75rem; border-radius:50%; font-size:.8rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; color:#fff; background:var(--accent-color, var(--primary-color)); }
+        @media (min-width: 768px) {
+            .process-steps::before { content:''; position:absolute; top:3.75rem; inset-inline:10%; border-top:2px dashed color-mix(in srgb, var(--primary-color) 30%, transparent); z-index:0; }
+            .process-step > :not(.process-num) { position:relative; z-index:1; }
+            .process-num { z-index:2; }
+        }
+    
+        /* ---- Design pass 2: skyline, curve, reveal, typography rhythm ---- */
+        .hero-skyline { position:absolute; inset-inline:0; bottom:40px; width:100%; height:200px; color:rgba(255,255,255,.08); pointer-events:none; }
+        .hero-crane { color:rgba(255,255,255,.14); transform-origin:710px 40px; }
+        .hero-curve { position:absolute; inset-inline:0; bottom:-1px; width:100%; height:70px; fill:var(--surface-alt-color, #f8fafc); pointer-events:none; }
+        h1, h2 { letter-spacing:-.01em; }
+        h2 + p { line-height:1.8; }
+        .section-spacing { padding-top:5.5rem; padding-bottom:5.5rem; }
+        .reveal { opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+        .reveal.is-visible { opacity:1; transform:none; }
+        .main-navigation { transition: box-shadow .25s, background-color .25s; }
+        .main-navigation.is-scrolled { box-shadow:0 .5rem 1.5rem rgba(0,0,0,.08) !important; }
+        @media (max-width: 640px) {
+            .hero-skyline { height:120px; bottom:30px; }
+            .section-spacing { padding-top:3.5rem; padding-bottom:3.5rem; }
+            .service-card { flex-direction:column; text-align:center; padding:1rem !important; gap:.6rem !important; }
+            .service-card p { font-size:.9rem !important; }
+            .service-icon { width:2.75rem; height:2.75rem; font-size:1.1rem; }
+        }
+        @media (prefers-reduced-motion: reduce) { .reveal { opacity:1; transform:none; transition:none; } }
+    
+        /* ---- Contact polish ---- */
+        html { scroll-padding-top: 5.5rem; }
+        [id] { scroll-margin-top: 5.5rem; }
+        .contact-icon { width:3.75rem; height:3.75rem; border-radius:1rem; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; background:color-mix(in srgb, var(--primary-color) 12%, #fff); }
+        .contact-value { color: var(--text-color); opacity:.85; font-weight:500; }
+        .contact-card > div:last-child { min-width:0; }
+        .cta-main, .cta-outline { display:flex; align-items:center; justify-content:center; gap:.6rem; width:100%; padding:1rem; border-radius:.9rem; font-weight:700; font-size:1.1rem; text-decoration:none; transition: transform .15s, box-shadow .15s, background-color .15s; }
+        .cta-main { color:#fff !important; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color, var(--primary-color))); box-shadow:0 .5rem 1.25rem color-mix(in srgb, var(--primary-color) 30%, transparent); }
+        .cta-main:hover { transform: translateY(-2px); }
+        .cta-outline { color:var(--primary-color) !important; background:transparent; border:2px solid color-mix(in srgb, var(--primary-color) 35%, transparent); }
+        .cta-outline:hover { background:color-mix(in srgb, var(--primary-color) 8%, transparent); border-color:var(--primary-color); }
+    
+        .map-card { position:relative; }
+        .map-card iframe { width:100%; height:260px; border:0; display:block; filter:saturate(.85); }
+        .map-link { position:absolute; inset-inline-start:1rem; bottom:1rem; display:inline-flex; align-items:center; gap:.5rem; padding:.55rem 1rem; border-radius:999px; font-weight:700; font-size:.9rem; color:#fff !important; background:var(--primary-color); box-shadow:0 .4rem 1rem rgba(0,0,0,.2); text-decoration:none; }
     </style>
 
 
@@ -555,12 +613,13 @@
         <div class="content-container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center logo-{{ $facility->logo_position ?? 'left' }}">
-                    <img src="{{ $facility_raw->logo_path ?? asset('images/logo.png') }}" alt="{{ $facility->name }}" class="h-8 w-auto">
+                    <img src="{{ $facility->logo_url ?? asset('images/madar-negotiation-logo.svg') }}" alt="{{ $facility->name }}" class="h-8 w-auto">
                     <span class="ml-3 text-xl font-bold nav-text">{{ $facility->name }}</span>
                 </div>
-                <div class="hidden md:flex items-center space-x-6">
+                <div class="hidden md:flex items-center gap-6">
                     <a href="#about" class="nav-text transition-colors">{{ __('facilities.show.about') }}</a>
-                    <a href="#execution-requests" class="nav-text transition-colors">طلبات التنفيذ</a>
+                    <a href="#services" class="nav-text transition-colors">{{ __('خدماتنا') }}</a>
+                    <a href="#process" class="nav-text transition-colors">{{ __('كيف نعمل') }}</a>
                     <a href="#contact" class="nav-text transition-colors">{{ __('facilities.show.contact') }}</a>
                     <a href="{{ route('public.facilities.appointment.form', $facility) }}"
                        class="btn-primary text-white px-6 py-2 font-semibold">
@@ -578,7 +637,8 @@
         <div id="mobile-menu" class="hidden md:hidden nav-bg border-t">
             <div class="px-2 pt-2 pb-3 space-y-1">
                 <a href="#about" class="block px-3 py-2 nav-text">{{ __('facilities.show.about') }}</a>
-                <a href="#execution-requests" class="block px-3 py-2 nav-text">طلبات التنفيذ</a>
+                <a href="#services" class="block px-3 py-2 nav-text">{{ __('خدماتنا') }}</a>
+                <a href="#process" class="block px-3 py-2 nav-text">{{ __('كيف نعمل') }}</a>
                 <a href="#contact" class="block px-3 py-2 nav-text">{{ __('facilities.show.contact') }}</a>
                 <a href="{{ route('public.facilities.appointment.form', $facility) }}"
                    class="block px-3 py-2 btn-primary text-white text-center font-semibold">
@@ -588,10 +648,37 @@
         </div>
     </nav>
 
+    @php
+        $siteFacility = $facility_raw ?? $facility;
+        $savedSections = data_get($siteFacility->customization_settings ?? [], 'sections', []);
+        // In preview the unsaved switches come with the request
+        $previewSections = ($isPreview ?? false) && is_array(request('sections')) ? request('sections') : [];
+        $sectionOn = function ($key) use ($savedSections, $previewSections) {
+            if (array_key_exists($key, $previewSections)) return (bool) $previewSections[$key];
+            return ($savedSections[$key] ?? true) !== false;
+        };
+        // Editable headings: unsaved values from the preview request win, then the saved row for this language
+        $siteLocale = app()->getLocale();
+        $textRow = null;
+        if (($isPreview ?? false) && is_array(request('site_texts'))) {
+            $textRow = collect(request('site_texts'))->firstWhere('locale', $siteLocale) ?? collect(request('site_texts'))->first();
+        }
+        if (!$textRow) {
+            $rows = $siteFacility->siteTexts()->get();
+            $textRow = optional($rows->firstWhere('locale', $siteLocale) ?? $rows->first())->toArray();
+        }
+        $siteText = fn ($key, $default) => filled($textRow[$key] ?? null) ? $textRow[$key] : $default;
+        // Section order chosen by the company (flex order on the sections wrapper)
+        $orderList = ($isPreview ?? false) && is_array(request('section_order')) ? request('section_order') : data_get($siteFacility->customization_settings ?? [], 'section_order', []);
+        $orderList = array_values(array_unique(array_merge((array) $orderList, ['works', 'services', 'process', 'cta', 'contact'])));
+        $orderOf = fn ($key) => array_search($key, $orderList, true) + 1;
+    @endphp
     <!-- Landing Page Hero Section -->
+    @if($sectionOn('tpl_hero'))
     <div class="relative overflow-hidden hero-bg min-h-screen flex items-center">
         <!-- Background with overlay -->
         <div class="absolute inset-0 hero-overlay"></div>
+        <div class="absolute inset-0 hero-blueprint" aria-hidden="true"></div>
 
         <!-- Hero Content -->
         <div class="relative z-10 w-full">
@@ -601,7 +688,7 @@
                     <div class="inline-flex items-center space-x-2 space-x-reverse bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-6">
                         @if($facility->is_verified)
                             <div class="flex items-center">
-                                <i class="fas fa-shield-check text-green-400 ml-2"></i>
+                                <i class="fas fa-shield-halved text-green-400 ml-2"></i>
                                 <span class="text-sm">{{ __('facilities.facility_card.verified') }}</span>
                             </div>
                         @endif
@@ -614,7 +701,7 @@
                     </div>
 
                     <h1 class="text-5xl md:text-6xl lg:text-7xl font-extrabold mb-6 leading-tight">
-                        {{ $facility->name }}
+                        {{ $siteText('hero_title', $facility->name) }}
                     </h1>
 
                 @if(\App\Helpers\FacilityHelper::isSingleMode())
@@ -623,47 +710,33 @@
                     </p>
                 @else
                         <p class="text-xl lg:text-2xl text-gray-100 mb-8 leading-relaxed max-w-4xl mx-auto">
-                        {{ $facility->description ?? __('facilities.show.no_description') }}
+                        {{ $siteText('hero_subtitle', $facility->description ?? __('facilities.show.no_description')) }}
                     </p>
                 @endif
 
-                    <!-- Rating and Stats -->
-                    <div class="flex items-center justify-center space-x-8 space-x-reverse mb-10">
-                        <div class="flex items-center">
-                            <div class="flex text-yellow-400 mr-3">
-                        @for($i = 1; $i <= 5; $i++)
-                                    <i class="fas fa-star text-lg {{ $i <= ($facility->rating ?? 0) ? 'text-yellow-400' : 'text-gray-400' }}"></i>
-                        @endfor
-                            </div>
-                            <span class="text-white text-lg font-semibold">{{ $facility->rating ?? 0 }}</span>
-                            <span class="text-gray-300 mr-2">/5</span>
-                    </div>
-                        <div class="flex items-center text-gray-100">
-                            <i class="fas fa-gavel ml-2"></i>
-                            <span>{{ $executionRequestsCount ?? 0 }} طلبات تنفيذ</span>
-                        </div>
-                    </div>
-
-                    <!-- Stats Card -->
-                    <div class="stats-card bg-white/10 backdrop-blur-sm rounded-2xl p-6 mb-10 max-w-md mx-auto {{ ($facility->enable_animations ?? true) ? 'fade-in' : '' }}">
-                        <div class="flex items-center justify-center space-x-6 space-x-reverse">
-                            <div class="text-center">
-                                <div class="text-2xl font-bold text-white">{{ $executionRequestsCount ?? 0 }}</div>
-                                <div class="text-sm text-gray-300">طلبات التنفيذ</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-2xl font-bold text-white">{{ $facility->rating ?? 0 }}</div>
-                                <div class="text-sm text-gray-300">{{ __('facilities.show.rating') }}</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-2xl font-bold text-white">
-                                    {{ $facility->created_at ? $facility->created_at->format('Y') : '2024' }}
+                    <!-- Company stats (only the ones that have a value) -->
+                    @php
+                        $fr = $facility_raw ?? $facility;
+                        $siteProjectsCount = \App\Models\Product::where('facility_id', $fr->id)->projects()->count();
+                        $siteTeamCount = class_exists(\App\Models\Employee::class) ? \App\Models\Employee::where('facility_id', $fr->id)->where('status', '!=', 'terminated')->count() : 0;
+                        $siteYears = $fr->established_year ? max(1, now()->year - (int) $fr->established_year) : null;
+                        $heroStats = array_values(array_filter([
+                            $siteYears ? ['value' => $siteYears . '+', 'label' => __('سنوات خبرة')] : null,
+                            $siteProjectsCount ? ['value' => $siteProjectsCount, 'label' => __('مشروع')] : null,
+                            $siteTeamCount ? ['value' => $siteTeamCount, 'label' => __('فرد في الفريق')] : null,
+                            ($fr->rating_count ?? 0) > 0 ? ['value' => number_format((float) $fr->rating, 1), 'label' => __('تقييم العملاء')] : null,
+                        ]));
+                    @endphp
+                    @if(count($heroStats) && $sectionOn('kpis'))
+                        <div class="hero-stats inline-flex flex-wrap justify-center gap-x-10 gap-y-4 mb-10 px-8 py-5 rounded-2xl {{ ($facility->enable_animations ?? true) ? 'fade-in' : '' }}">
+                            @foreach($heroStats as $st)
+                                <div class="text-center">
+                                    <div class="text-3xl font-extrabold text-white leading-none">{{ $st['value'] }}</div>
+                                    <div class="text-sm text-white/80 mt-1">{{ $st['label'] }}</div>
                                 </div>
-                                <div class="text-sm text-gray-300">{{ __('facilities.show.established') }}</div>
-                            </div>
+                            @endforeach
                         </div>
-                    </div>
-
+                    @endif
                     <!-- CTA Buttons -->
                     <div class="flex flex-col sm:flex-row gap-4 justify-center">
                         <a href="{{ route('public.facilities.appointment.form', $facility) }}"
@@ -683,71 +756,122 @@
 
         <!-- Decorative Elements -->
         @if($facility->enable_animations ?? true)
-            <div class="absolute top-20 left-10 w-32 h-32 bg-yellow-400 rounded-full opacity-10 floating-animation"></div>
-            <div class="absolute bottom-20 right-10 w-48 h-48 bg-pink-400 rounded-full opacity-10 floating-animation" style="animation-delay: -3s;"></div>
+            <div class="absolute top-20 left-10 w-32 h-32 bg-white rounded-full opacity-10 floating-animation"></div>
+            <div class="absolute bottom-20 right-10 w-48 h-48 bg-white rounded-full opacity-5 floating-animation" style="animation-delay: -3s;"></div>
         @endif
+
+        <!-- Skyline + crane (decorative, takes the hero colour) -->
+        <svg class="hero-skyline" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="currentColor">
+                <rect x="40" y="120" width="70" height="100"/><rect x="120" y="80" width="54" height="140"/><rect x="184" y="140" width="90" height="80"/>
+                <rect x="290" y="60" width="64" height="160"/><rect x="364" y="110" width="80" height="110"/><rect x="460" y="150" width="60" height="70"/>
+                <rect x="900" y="100" width="70" height="120"/><rect x="980" y="50" width="58" height="170"/><rect x="1048" y="130" width="96" height="90"/>
+                <rect x="1160" y="90" width="66" height="130"/><rect x="1236" y="140" width="84" height="80"/><rect x="1330" y="70" width="70" height="150"/>
+            </g>
+            <g class="hero-crane" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+                <path d="M700 220 V40 M720 220 V40 M700 60 L720 80 M720 60 L700 80 M700 100 L720 120 M720 100 L700 120 M700 140 L720 160 M720 140 L700 160 M700 180 L720 200 M720 180 L700 200"/>
+                <path d="M600 40 H860 M640 40 L710 10 L860 40 M710 10 V40"/>
+                <path d="M820 40 V95"/>
+                <rect x="808" y="95" width="24" height="18" fill="currentColor" stroke="none"/>
+            </g>
+        </svg>
+        <svg class="hero-curve" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 V40 Q720 -20 1440 40 V80 Z"/></svg>
     </div>
 
-    <!-- Why Choose Us Section -->
-    <div id="about" class="section-bg-alt section-spacing">
+    @endif
+
+    <div class="site-sections" style="display:flex;flex-direction:column">
+    <!-- Projects portfolio -->
+    @php
+        $fr = $facility_raw ?? $facility;
+        $siteProjects = \App\Models\Product::where('facility_id', $fr->id)
+            ->projects()
+            ->with(['translations', 'lifecycleStage.translations', 'city', 'category.translations'])
+            ->latest()
+            ->take(6)
+            ->get();
+    @endphp
+    @if($sectionOn('works') && $siteProjects->isNotEmpty())
+    <div id="about" class="section-bg-alt section-spacing" style="order:{{ $orderOf('works') }}">
         <div class="content-container mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16 fade-in">
-                <h2 class="text-4xl md:text-5xl font-bold text-heading mb-6">{{ __('facilities.show.why_choose_us') }}</h2>
-                <p class="text-xl text-muted max-w-3xl mx-auto">
-                        {{ $facility->description ?? __('facilities.show.no_description') }}
-                    </p>
+            <div class="text-center mb-14 fade-in">
+                <span class="reveal section-kicker">{{ __('أعمالنا') }}</span>
+                <h2 class="text-4xl md:text-5xl font-bold text-heading mt-3 mb-4">{{ $siteText('works_title', __('مشاريع نفذناها ونعمل عليها')) }}</h2>
+                <p class="text-lg text-muted max-w-2xl mx-auto">{{ $siteText('works_subtitle', $facility->description ?? '') }}</p>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <div class="text-center fade-in">
-                    <div class="bg-accent w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg transform hover:scale-110 transition-all duration-300">
-                        <i class="fas fa-map-marker-alt text-2xl text-white"></i>
-                            </div>
-                    <h3 class="text-xl font-bold text-heading mb-3">{{ __('facilities.show.prime_location') }}</h3>
-                                <p class="text-muted">{{ $facility->address ?? __('facilities.show.not_specified') }}</p>
-                            </div>
-
-                <div class="text-center fade-in" style="animation-delay: 0.1s;">
-                    <div class="bg-primary-600 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg transform hover:scale-110 transition-all duration-300">
-                        <i class="fas fa-phone text-2xl text-white"></i>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach($siteProjects as $p)
+                    @php
+                        $pt = $p->translations->firstWhere('locale', app()->getLocale()) ?? $p->translations->first();
+                        $stage = $p->lifecycleStage?->translations->firstWhere('locale', app()->getLocale())?->name ?? $p->lifecycleStage?->translations->first()?->name;
+                        $img = $p->main_image ? (str_starts_with($p->main_image, 'http') ? $p->main_image : asset('storage/' . $p->main_image)) : null;
+                    @endphp
+                    <article class="reveal project-card group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 section-bg-white">
+                        <div class="project-cover h-48 relative" @if($img) style="background-image:url('{{ $img }}')" @endif>
+                            @unless($img)<i class="fas fa-helmet-safety project-cover-icon"></i>@endunless
+                            @if($stage)<span class="project-stage">{{ $stage }}</span>@endif
                         </div>
-                    <h3 class="text-xl font-bold text-heading mb-3">{{ __('facilities.show.24_7_support') }}</h3>
-                                <p class="text-muted">{{ $facility->phone ?? __('facilities.show.not_specified') }}</p>
-                            </div>
-
-                <div class="text-center fade-in" style="animation-delay: 0.2s;">
-                    <div class="bg-primary-600 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg transform hover:scale-110 transition-all duration-300">
-                        <i class="fas fa-envelope text-2xl text-white"></i>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-heading mb-2">{{ $pt->title ?? __('مشروع') }}</h3>
+                            <p class="text-sm text-muted">
+                                @if($p->category)<i class="fas fa-layer-group ml-1"></i>{{ $p->category->translations->firstWhere('locale', app()->getLocale())?->name ?? $p->category->translations->first()?->name }}@endif
+                                @if($p->city) · <i class="fas fa-location-dot ml-1"></i>{{ $p->city->name ?? '' }}@endif
+                            </p>
                         </div>
-                    <h3 class="text-xl font-bold text-heading mb-3">{{ __('facilities.show.direct_contact') }}</h3>
-                                <p class="text-muted">{{ $facility->email ?? __('facilities.show.not_specified') }}</p>
-                            </div>
-
-                <div class="text-center fade-in" style="animation-delay: 0.3s;">
-                    <div class="bg-accent w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg transform hover:scale-110 transition-all duration-300">
-                        <i class="fas fa-globe text-2xl text-white"></i>
-                        </div>
-                    <h3 class="text-xl font-bold text-heading mb-3">{{ __('facilities.show.online_presence') }}</h3>
-                                <p class="text-muted">
-                                    @if($facility->website)
-                            <a href="{{ $facility->website }}" target="_blank" class="text-primary hover:text-primary-700 transition-colors">
-                                {{ __('facilities.show.visit_website') }}
-                                        </a>
-                                    @else
-                                        {{ __('facilities.show.not_specified') }}
-                                    @endif
-                                </p>
-                            </div>
-                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    @endif
+    @php
+        $servicesCatalog = [
+            'general_contracting' => 'مقاولات عامة',
+            'turnkey' => 'تشطيب وتسليم مفتاح',
+            'construction' => 'أعمال إنشائية',
+            'finishing' => 'أعمال التشطيب',
+            'mep' => 'أعمال كهرباء وميكانيكا (MEP)',
+            'plumbing' => 'أعمال السباكة',
+            'electrical' => 'أعمال الكهرباء',
+            'hvac' => 'التكييف والتهوية (HVAC)',
+            'steel' => 'الهياكل المعدنية',
+            'renovation' => 'ترميم وتجديد',
+            'interior' => 'تصميم وتنفيذ داخلي',
+            'exterior' => 'واجهات خارجية',
+        ];
+        $servicesEnabled = data_get($facility_raw->customization_settings ?? $facility->customization_settings ?? [], 'content.services.enabled');
+        $visibleServices = is_array($servicesEnabled)
+            ? array_filter($servicesCatalog, fn ($label, $key) => (bool) ($servicesEnabled[$key] ?? false), ARRAY_FILTER_USE_BOTH)
+            : ($facility_raw->isContractor() ?? false ? $servicesCatalog : []);
+    @endphp
+    @if(count($visibleServices) > 0 && $sectionOn('services'))
+    <!-- Services Section -->
+    <div id="services" class="section-bg-white section-spacing" style="order:{{ $orderOf('services') }}">
+        <div class="content-container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="reveal section-kicker">{{ __('خدماتنا') }}</span>
+                <h2 class="text-4xl md:text-5xl font-bold text-heading mt-3 mb-6">{{ $siteText('services_title', __('كل ما يحتاجه مشروعك تحت سقف واحد')) }}</h2>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 max-w-5xl mx-auto">
+                @php($serviceIcons = ['general' => 'fa-helmet-safety', 'construction' => 'fa-building', 'turnkey' => 'fa-key', 'finishing' => 'fa-paint-roller', 'mep' => 'fa-gears', 'plumbing' => 'fa-faucet-drip', 'electrical' => 'fa-bolt', 'hvac' => 'fa-fan', 'steel' => 'fa-industry', 'renovation' => 'fa-hammer', 'interior' => 'fa-couch', 'exterior' => 'fa-border-all'])
+                @foreach($visibleServices as $serviceKey => $label)
+                    <div class="reveal service-card section-bg-alt rounded-2xl p-6 shadow-sm flex items-center gap-4">
+                        <span class="service-icon"><i class="fas {{ $serviceIcons[$serviceKey] ?? 'fa-screwdriver-wrench' }}"></i></span>
+                        <p class="font-semibold text-heading text-lg">{{ $label }}</p>
                     </div>
-                </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    @endif
 
+    @if(($executionRequestsCount ?? 0) > 0)
     <!-- Execution Requests Section -->
-    <div id="execution-requests" class="section-bg-white section-spacing">
+    <div id="execution-requests" class="section-bg-white section-spacing" style="order:{{ $orderOf('process') }}">
         <div class="content-container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16">
                 <h2 class="text-4xl md:text-5xl font-bold text-heading mb-6">طلبات التنفيذ</h2>
-                <p class="text-xl text-muted">اطّلع على أحدث طلبات التنفيذ لدى المنشأة</p>
+                <p class="text-xl text-muted">اطلع على أحدث طلبات التنفيذ لدى المنشأة</p>
                     </div>
 
                     @if(($executionRequests ?? collect())->count() > 0)
@@ -782,21 +906,51 @@
                     @else
                 <div class="text-center py-16">
                     <i class="fas fa-gavel text-6xl text-muted mb-6"></i>
-                    <h3 class="text-2xl font-bold text-heading mb-4">لا توجد طلبات تنفيذ حالياً</h3>
-                    <p class="text-muted">سيتم إضافة طلبات التنفيذ قريباً</p>
+                    <h3 class="text-2xl font-bold text-heading mb-4">لا توجد طلبات تنفيذ حاليا</h3>
+                    <p class="text-muted">سيتم إضافة طلبات التنفيذ قريبا</p>
                         </div>
                     @endif
                 </div>
             </div>
+    @endif
 
+    <!-- How we work -->
+    @if($sectionOn('why_choose'))
+    <div id="process" class="section-bg-alt section-spacing" style="order:{{ $orderOf('process') }}">
+        <div class="content-container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-14">
+                <span class="reveal section-kicker">{{ __('كيف نعمل') }}</span>
+                <h2 class="text-4xl md:text-5xl font-bold text-heading mt-3">{{ $siteText('process_title', __('من أول تواصل حتى التسليم')) }}</h2>
+            </div>
+            <ol class="process-steps grid grid-cols-1 md:grid-cols-5 gap-6">
+                @foreach([
+                    ['icon' => 'fa-comments', 'title' => __('تواصل وطلب'), 'text' => __('تخبرنا عن مشروعك وتطلب عرض سعر')],
+                    ['icon' => 'fa-map-location-dot', 'title' => __('زيارة الموقع'), 'text' => __('فريقنا يعاين الموقع ويحدد المطلوب')],
+                    ['icon' => 'fa-file-signature', 'title' => __('عرض سعر وعقد'), 'text' => __('عرض واضح بالبنود ثم عقد بالدفعات')],
+                    ['icon' => 'fa-helmet-safety', 'title' => __('التنفيذ'), 'text' => __('ننفذ على مراحل وتتابع التقدم أولا بأول')],
+                    ['icon' => 'fa-key', 'title' => __('التسليم'), 'text' => __('فحص واستلام نهائي للمشروع')],
+                ] as $i => $step)
+                    <li class="reveal process-step text-center">
+                        <span class="process-num">{{ $i + 1 }}</span>
+                        <span class="process-icon"><i class="fas {{ $step['icon'] }}"></i></span>
+                        <h3 class="font-bold text-heading text-lg mt-4 mb-1">{{ $step['title'] }}</h3>
+                        <p class="text-sm text-muted">{{ $step['text'] }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        </div>
+    </div>
+    @endif
     <!-- CTA Section -->
-    <div class="hero-bg py-20">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    @if($sectionOn('cta'))
+    <div class="hero-bg py-20 relative overflow-hidden" style="order:{{ $orderOf('cta') }}">
+        <div class="absolute inset-0 hero-blueprint" aria-hidden="true"></div>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
             <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
-                {{ __('facilities.show.ready_to_start') }}
+                {{ $siteText('cta_title', __('facilities.show.ready_to_start')) }}
             </h2>
             <p class="text-xl text-gray-100 mb-10 max-w-2xl mx-auto">
-                {{ __('facilities.show.contact_us_today') }}
+                {{ $siteText('cta_subtitle', __('facilities.show.contact_us_today')) }}
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
                 <a href="{{ route('public.facilities.appointment.form', $facility) }}"
@@ -813,25 +967,28 @@
         </div>
     </div>
 
+    @endif
+
     <!-- Contact Section -->
-    <div id="contact" class="section-bg-alt py-20">
+    @if($sectionOn('contact'))
+    <div id="contact" class="section-bg-alt py-20" style="order:{{ $orderOf('contact') }}">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16">
-                <h2 class="text-4xl md:text-5xl font-bold text-heading mb-6">{{ __('facilities.show.get_in_touch') }}</h2>
-                <p class="text-xl text-muted">{{ __('facilities.show.contact_description') }}</p>
+                <h2 class="text-4xl md:text-5xl font-bold text-heading mb-6">{{ $siteText('contact_title', __('facilities.show.get_in_touch')) }}</h2>
+                <p class="text-xl text-muted">{{ $siteText('contact_subtitle', __('facilities.show.contact_description')) }}</p>
                     </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
                 <!-- Contact Info -->
                 <div class="space-y-8">
                     @if($facility->phone)
-                        <div class="contact-card flex items-center p-6 section-bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
-                            <div class="bg-primary-100 p-4 rounded-2xl mr-6">
+                        <div class="reveal contact-card flex items-center gap-5 p-6 section-bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
+                            <div class="contact-icon">
                                 <i class="fas fa-phone text-2xl text-primary"></i>
                             </div>
                             <div>
                                 <h3 class="text-xl font-bold text-heading mb-2">{{ __('facilities.show.call_us') }}</h3>
-                                <a href="tel:{{ $facility->phone }}" class="text-muted hover:text-primary transition-colors text-lg">
+                                <a href="tel:{{ $facility->phone }}" dir="ltr" class="contact-value hover:text-primary transition-colors text-lg">
                                     {{ $facility->phone }}
                         </a>
                     </div>
@@ -839,13 +996,13 @@
                     @endif
 
                     @if($facility->email)
-                        <div class="contact-card flex items-center p-6 section-bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
-                            <div class="bg-primary-100 p-4 rounded-2xl mr-6">
+                        <div class="reveal contact-card flex items-center gap-5 p-6 section-bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
+                            <div class="contact-icon">
                                 <i class="fas fa-envelope text-2xl text-primary"></i>
                             </div>
                             <div>
                                 <h3 class="text-xl font-bold text-heading mb-2">{{ __('facilities.show.email_us') }}</h3>
-                                <a href="mailto:{{ $facility->email }}" class="text-muted hover:text-primary transition-colors text-lg">
+                                <a href="mailto:{{ $facility->email }}" dir="ltr" class="contact-value hover:text-primary transition-colors text-lg break-all">
                                     {{ $facility->email }}
                                 </a>
                             </div>
@@ -853,53 +1010,42 @@
                     @endif
 
                     @if($facility->address)
-                        <div class="contact-card flex items-center p-6 section-bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
-                            <div class="bg-accent p-4 rounded-2xl mr-6">
-                                <i class="fas fa-map-marker-alt text-2xl text-white"></i>
+                        <div class="reveal contact-card flex items-center gap-5 p-6 section-bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
+                            <div class="contact-icon">
+                                <i class="fas fa-map-marker-alt text-2xl text-primary"></i>
                             </div>
                             <div>
                                 <h3 class="text-xl font-bold text-heading mb-2">{{ __('facilities.show.visit_us') }}</h3>
-                                <p class="text-muted text-lg">{{ $facility->address }}</p>
+                                <p class="contact-value text-lg">{{ $facility->address }}</p>
                             </div>
                         </div>
                     @endif
 
-                    <!-- Stats -->
-                    <div class="stats-card section-bg-white rounded-2xl p-8 shadow-lg">
-                        <h3 class="text-2xl font-bold text-heading mb-6">{{ __('facilities.show.our_numbers') }}</h3>
-                        <div class="grid grid-cols-2 gap-6">
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-primary mb-2">{{ $executionRequestsCount ?? 0 }}</div>
-                                <div class="text-muted">طلبات التنفيذ</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-primary mb-2">{{ $facility->rating ?? 0 }}/5</div>
-                                <div class="text-muted">{{ __('facilities.show.rating') }}</div>
-                            </div>
+                    {{-- Map: exact pin when the company saved coordinates, otherwise its address --}}
+                    @if($facility->latitude && $facility->longitude || $facility->address)
+                        <div class="reveal map-card rounded-2xl overflow-hidden shadow-lg section-bg-white">
+                            <iframe title="{{ __('موقعنا على الخريطة') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                                src="https://maps.google.com/maps?q={{ urlencode($facility->latitude && $facility->longitude ? $facility->latitude . ',' . $facility->longitude : $facility->address) }}&z=15&hl={{ app()->getLocale() }}&output=embed"></iframe>
+                            <a href="{{ $facility->google_maps_url ?: ('https://www.google.com/maps/search/?api=1&query=' . urlencode($facility->latitude && $facility->longitude ? $facility->latitude . ',' . $facility->longitude : $facility->address)) }}" target="_blank" rel="noopener" class="map-link"><i class="fas fa-diamond-turn-right"></i>{{ __('الاتجاهات') }}</a>
                         </div>
-                    </div>
+                    @endif
+
                 </div>
 
                 <!-- Quick Actions -->
                 <div class="space-y-6">
                     <div class="action-card section-bg-white rounded-2xl p-8 shadow-lg">
                         <h3 class="text-2xl font-bold text-heading mb-6">{{ __('facilities.show.quick_actions') }}</h3>
-                        <div class="space-y-4">
-                            <a href="{{ route('public.facilities.appointment.form', $facility) }}"
-                               class="w-full btn-primary text-white py-4 font-bold text-lg text-center block">
-                                <i class="fas fa-calendar-plus ml-2"></i>
-                                {{ __('facilities.show.book_appointment') }}
+                        <div class="space-y-3">
+                            <a href="{{ route('public.facilities.quote.form', $facility) }}" class="cta-main">
+                                <i class="fas fa-file-invoice-dollar"></i>{{ __('facilities.show.get_quote') }}
                             </a>
-                            <a href="{{ route('public.facilities.quote.form', $facility) }}"
-                               class="btn-primary w-full border-2 border-primary-600 text-white py-4 font-bold text-lg text-center block hover:bg-primary-600 hover:text-white transition-colors">
-                                <i class="fas fa-calculator ml-2"></i>
-                                {{ __('facilities.show.get_quote') }}
+                            <a href="{{ route('public.facilities.appointment.form', $facility) }}" class="cta-outline">
+                                <i class="fas fa-calendar-plus"></i>{{ __('facilities.show.book_appointment') }}
                             </a>
-                            @if($facility->website)
-                                <a href="{{ $facility->website }}" target="_blank"
-                                   class="btn-primary w-full border-2 border-primary-300 text-muted py-4 font-bold text-lg text-center block hover:bg-primary-50 transition-colors">
-                                    <i class="fas fa-globe ml-2"></i>
-                                    {{ __('facilities.show.visit_website') }}
+                            @if($facility->phone)
+                                <a href="https://wa.me/{{ preg_replace('/\D/', '', (string) $facility->phone) }}" target="_blank" rel="noopener" class="cta-outline">
+                                    <i class="fab fa-whatsapp"></i>{{ __('تواصل عبر واتساب') }}
                                 </a>
                             @endif
                         </div>
@@ -929,13 +1075,17 @@
     </div>
 </div>
 
+    @endif
+
+    </div>{{-- /site-sections --}}
+
     <!-- Footer -->
     <footer class="bg-gray-900 text-white py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div>
                     <div class="flex items-center mb-4">
-                        <img src="{{ $facility->logo ?? asset('images/logo.png') }}" alt="{{ $facility->name }}" class="h-8 w-auto">
+                        <img src="{{ $facility->logo ?? asset('images/madar-negotiation-logo.svg') }}" alt="{{ $facility->name }}" class="h-8 w-auto">
                         <span class="ml-3 text-xl font-bold">{{ $facility->name }}</span>
                     </div>
                     <p class="text-gray-300 mb-6">
@@ -974,7 +1124,8 @@
                     <h3 class="text-lg font-semibold mb-4 text-white">{{ __('facilities.show.quick_links') }}</h3>
                     <ul class="space-y-2">
                         <li><a href="#about" class="text-gray-300 hover:text-white transition-colors">{{ __('facilities.show.about') }}</a></li>
-                        <li><a href="#execution-requests" class="text-gray-300 hover:text-white transition-colors">طلبات التنفيذ</a></li>
+                        <li><a href="#services" class="text-gray-300 hover:text-white transition-colors">{{ __('خدماتنا') }}</a></li>
+                        <li><a href="#process" class="text-gray-300 hover:text-white transition-colors">{{ __('كيف نعمل') }}</a></li>
                         <li><a href="#contact" class="text-gray-300 hover:text-white transition-colors">{{ __('facilities.show.contact') }}</a></li>
                         <li><a href="{{ route('public.facilities.appointment.form', $facility) }}" class="text-gray-300 hover:text-white transition-colors">{{ __('facilities.show.appointments') }}</a></li>
                     </ul>
@@ -1048,6 +1199,27 @@
                 }
             });
         });
+
+        // Reveal sections as they scroll into view (staggered inside each grid)
+        (function () {
+            var els = document.querySelectorAll('.reveal');
+            var animate = @json((bool) ($facility->enable_animations ?? true));
+            if (!animate || !('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('is-visible'); }); return; }
+            els.forEach(function (e) {
+                var sibs = e.parentElement ? Array.prototype.filter.call(e.parentElement.children, function (c) { return c.classList.contains('reveal'); }) : [e];
+                e.style.transitionDelay = (Math.min(sibs.indexOf(e), 6) * 80) + 'ms';
+            });
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } });
+            }, { rootMargin: '0px 0px -8% 0px' });
+            els.forEach(function (e) { io.observe(e); });
+        })();
+        (function () {
+            var nav = document.querySelector('.main-navigation');
+            if (!nav) return;
+            var on = function () { nav.classList.toggle('is-scrolled', window.scrollY > 20); };
+            window.addEventListener('scroll', on, { passive: true }); on();
+        })();
 
         // Add animation on scroll
         function animateOnScroll() {

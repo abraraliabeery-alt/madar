@@ -78,7 +78,7 @@ class FacilityBookingController extends Controller
 
         $products = $facility->products()->where('is_active', true)->get();
         $statuses = collect();
-        $users = User::whereHas('roles', fn ($q) => $q->where('name', 'client'))->orderBy('name')->get(['id', 'name']);
+        $users = $this->customerAccounts($facility->id);
         $lead = $request->filled('lead_id') ? $facility->leads()->find($request->lead_id) : null;
 
         return view('facility.bookings.create', compact('products', 'statuses', 'users', 'lead'));
@@ -100,7 +100,7 @@ class FacilityBookingController extends Controller
             'lead_id' => 'nullable|integer',
             'product_id' => 'required|exists:products,id',
             'status' => 'required|in:pending,confirmed,cancelled,reserved',
-            'total_amount' => 'required|numeric|min:0',
+            'total_amount' => 'nullable|numeric|min:0',
             'name' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:30',
             'preferred_date' => 'nullable|date',
@@ -131,7 +131,7 @@ class FacilityBookingController extends Controller
             'preferred_date' => $request->preferred_date,
             'preferred_time' => $request->preferred_time,
             'message' => $request->message,
-            'total_amount' => $request->total_amount,
+            'total_amount' => (float) ($request->total_amount ?? 0),
             'payment_method' => $request->payment_method,
             'status' => $request->status,
             'is_confirmed' => $request->boolean('is_confirmed'),
@@ -153,7 +153,7 @@ class FacilityBookingController extends Controller
     {
         $facility = Auth::user()->facilities()->first();
 
-        if (!$facility || $booking->product->facility_id !== $facility->id) {
+        if (!$facility || $booking->product?->facility_id !== $facility->id) {
             return redirect()->route('facility.bookings.index')
                 ->with('error', __('غير مصرح لك بتعديل هذا الحجز'));
         }
@@ -161,8 +161,21 @@ class FacilityBookingController extends Controller
         $booking->load(['user', 'product']);
         $products = $facility->products()->where('is_active', true)->get();
         $statuses = Status::all();
+        $users = $this->customerAccounts($facility->id);
 
-        return view('facility.bookings.edit', compact('booking', 'products', 'statuses'));
+        return view('facility.bookings.edit', compact('booking', 'products', 'statuses', 'users'));
+    }
+
+    /**
+     * Client accounts the company may pick: its own customers (who booked or signed with it), never every
+     * client of the platform. A lead without an account is booked by name and phone.
+     */
+    private function customerAccounts(int $facilityId)
+    {
+        return User::whereHas('roles', fn ($q) => $q->where('name', 'client'))
+            ->where(fn ($q) => $q->whereIn('id', Booking::where('facility_id', $facilityId)->whereNotNull('user_id')->select('user_id'))
+                ->orWhereIn('id', \App\Models\Contract::where('facility_id', $facilityId)->whereNotNull('user_id')->select('user_id')))
+            ->orderBy('name')->get(['id', 'name']);
     }
 
     /**
@@ -172,16 +185,16 @@ class FacilityBookingController extends Controller
     {
         $facility = Auth::user()->facilities()->first();
 
-        if (!$facility || $booking->product->facility_id !== $facility->id) {
+        if (!$facility || $booking->product?->facility_id !== $facility->id) {
             return redirect()->route('facility.bookings.index')
                 ->with('error', __('غير مصرح لك بتعديل هذا الحجز'));
         }
 
         $request->validate([
-            'user_id' => 'required|exists:users,id',
+            'user_id' => 'nullable|exists:users,id',
             'product_id' => 'required|exists:products,id',
             'status' => 'required|string',
-            'total_amount' => 'required|numeric|min:0',
+            'total_amount' => 'nullable|numeric|min:0',
             'payment_method' => 'nullable|string',
             'notes' => 'nullable|string',
             'is_confirmed' => 'boolean',
@@ -196,7 +209,7 @@ class FacilityBookingController extends Controller
                 ->withInput();
         }
 
-        $booking->update($request->all());
+        $booking->update(['total_amount' => (float) ($request->total_amount ?? 0)] + $request->except('total_amount'));
 
         return redirect()->route('facility.bookings.index')
             ->with('success', __('تم تحديث الحجز بنجاح'));
@@ -209,7 +222,7 @@ class FacilityBookingController extends Controller
     {
         $facility = Auth::user()->facilities()->first();
 
-        if (!$facility || $booking->product->facility_id !== $facility->id) {
+        if (!$facility || $booking->product?->facility_id !== $facility->id) {
             return redirect()->route('facility.bookings.index')
                 ->with('error', __('غير مصرح لك بحذف هذا الحجز'));
         }
@@ -227,7 +240,7 @@ class FacilityBookingController extends Controller
     {
         $facility = Auth::user()->facilities()->first();
 
-        if (!$facility || $booking->product->facility_id !== $facility->id) {
+        if (!$facility || $booking->product?->facility_id !== $facility->id) {
             return redirect()->route('facility.bookings.index')
                 ->with('error', __('غير مصرح لك بتعديل هذا الحجز'));
         }
@@ -244,7 +257,7 @@ class FacilityBookingController extends Controller
     {
         $facility = Auth::user()->facilities()->first();
 
-        if (!$facility || $booking->product->facility_id !== $facility->id) {
+        if (!$facility || $booking->product?->facility_id !== $facility->id) {
             return redirect()->route('facility.bookings.index')
                 ->with('error', __('غير مصرح لك بتعديل هذا الحجز'));
         }
@@ -261,14 +274,14 @@ class FacilityBookingController extends Controller
     {
         $facility = Auth::user()->facilities()->first();
 
-        if (!$facility || $booking->product->facility_id !== $facility->id) {
+        if (!$facility || $booking->product?->facility_id !== $facility->id) {
             return redirect()->route('facility.bookings.index')
                 ->with('error', __('غير مصرح لك بتعديل هذا الحجز'));
         }
 
         $booking->update(['is_paid' => !$booking->is_paid]);
 
-        $status = $booking->is_paid ? 'دفع' : 'إلغاء دفع';
+        $status = $booking->is_paid ? __('دفع') : __('إلغاء دفع');
         return redirect()->back()->with('success', "تم {$status} الحجز بنجاح");
     }
 
@@ -279,7 +292,7 @@ class FacilityBookingController extends Controller
     {
         $facility = Auth::user()->facilities()->first();
 
-        if (!$facility || $booking->product->facility_id !== $facility->id) {
+        if (!$facility || $booking->product?->facility_id !== $facility->id) {
             return redirect()->route('facility.bookings.index')
                 ->with('error', __('غير مصرح لك بعرض هذا الحجز'));
         }

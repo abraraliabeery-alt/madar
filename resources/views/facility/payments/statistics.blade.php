@@ -1,6 +1,6 @@
 @extends('facility.layouts.app')
 
-@section('title', 'إحصائيات المدفوعات')
+@section('title', __('إحصائيات المدفوعات'))
 
 @section('content')
 <div class="container mx-auto px-4 my-10">
@@ -9,10 +9,10 @@
             <div class="bg-white rounded-lg shadow-lg">
                 <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 rounded-t-lg">
                     <div class="flex justify-between items-center">
-                        <h4 class="text-lg font-semibold text-gray-800 mb-0">إحصائيات المدفوعات</h4>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-0">{{ __('إحصائيات المدفوعات') }}</h4>
                         <a href="{{ route('facility.payments.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                             <i class="fas fa-arrow-left"></i>
-                            <span>العودة للقائمة</span>
+                            <span>{{ __('العودة للقائمة') }}</span>
                         </a>
                     </div>
                 </div>
@@ -26,7 +26,7 @@
                                     <i class="fas fa-credit-card text-2xl text-blue-600"></i>
                                 </div>
                                 <div class="mr-4 rtl:ml-4">
-                                    <p class="text-sm font-medium text-blue-600">إجمالي المدفوعات</p>
+                                    <p class="text-sm font-medium text-blue-600">{{ __('إجمالي المدفوعات') }}</p>
                                     <p class="text-2xl font-bold text-blue-900">{{ $stats['total_payments'] }}</p>
                                 </div>
                             </div>
@@ -38,7 +38,7 @@
                                     <i class="fas fa-check-circle text-2xl text-green-600"></i>
                                 </div>
                                 <div class="mr-4 rtl:ml-4">
-                                    <p class="text-sm font-medium text-green-600">مدفوعات مؤكدة</p>
+                                    <p class="text-sm font-medium text-green-600">{{ __('مدفوعات مؤكدة') }}</p>
                                     <p class="text-2xl font-bold text-green-900">{{ $stats['confirmed_payments'] }}</p>
                                 </div>
                             </div>
@@ -50,7 +50,7 @@
                                     <i class="fas fa-clock text-2xl text-yellow-600"></i>
                                 </div>
                                 <div class="mr-4 rtl:ml-4">
-                                    <p class="text-sm font-medium text-yellow-600">مدفوعات معلقة</p>
+                                    <p class="text-sm font-medium text-yellow-600">{{ __('مدفوعات معلقة') }}</p>
                                     <p class="text-2xl font-bold text-yellow-900">{{ $stats['pending_payments'] }}</p>
                                 </div>
                             </div>
@@ -62,7 +62,7 @@
                                     <i class="fas fa-times-circle text-2xl text-red-600"></i>
                                 </div>
                                 <div class="mr-4 rtl:ml-4">
-                                    <p class="text-sm font-medium text-red-600">مدفوعات فاشلة</p>
+                                    <p class="text-sm font-medium text-red-600">{{ __('مدفوعات فاشلة') }}</p>
                                     <p class="text-2xl font-bold text-red-900">{{ $stats['failed_payments'] }}</p>
                                 </div>
                             </div>
@@ -73,20 +73,20 @@
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
                         <div class="bg-white border border-gray-200 rounded-lg">
                             <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 rounded-t-lg">
-                                <h5 class="text-lg font-semibold text-gray-800 mb-0">الإحصائيات المالية</h5>
+                                <h5 class="text-lg font-semibold text-gray-800 mb-0">{{ __('الإحصائيات المالية') }}</h5>
                             </div>
                             <div class="p-6">
                                 <div class="space-y-4">
                                     <div class="flex justify-between items-center">
-                                        <span class="text-sm font-medium text-gray-600">إجمالي المبلغ المؤكد</span>
-                                        <span class="text-lg font-bold text-green-600">{{ number_format($stats['total_amount'], 2) }} ر.س</span>
+                                        <span class="text-sm font-medium text-gray-600">{{ __('إجمالي المبلغ المؤكد') }}</span>
+                                        <span class="text-lg font-bold text-green-600">{{ number_format($stats['total_amount'], 2) }} {{ __('ر.س') }}</span>
                                     </div>
                                     <div class="flex justify-between items-center">
-                                        <span class="text-sm font-medium text-gray-600">إجمالي الرسوم</span>
-                                        <span class="text-lg font-bold text-orange-600">{{ number_format($stats['total_processing_fees'], 2) }} ر.س</span>
+                                        <span class="text-sm font-medium text-gray-600">{{ __('إجمالي الرسوم') }}</span>
+                                        <span class="text-lg font-bold text-orange-600">{{ number_format($stats['total_processing_fees'], 2) }} {{ __('ر.س') }}</span>
                                     </div>
                                     <div class="flex justify-between items-center">
-                                        <span class="text-sm font-medium text-gray-600">المدفوعات المستردة</span>
+                                        <span class="text-sm font-medium text-gray-600">{{ __('المدفوعات المستردة') }}</span>
                                         <span class="text-lg font-bold text-red-600">{{ $stats['refunded_payments'] }}</span>
                                     </div>
                                 </div>
@@ -95,7 +95,7 @@
 
                         <div class="bg-white border border-gray-200 rounded-lg">
                             <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 rounded-t-lg">
-                                <h5 class="text-lg font-semibold text-gray-800 mb-0">توزيع المدفوعات</h5>
+                                <h5 class="text-lg font-semibold text-gray-800 mb-0">{{ __('توزيع المدفوعات') }}</h5>
                             </div>
                             <div class="p-6">
                                 <div class="space-y-4">
@@ -109,7 +109,7 @@
                                     
                                     <div>
                                         <div class="flex justify-between text-sm mb-1">
-                                            <span class="text-green-600">مؤكدة</span>
+                                            <span class="text-green-600">{{ __('مؤكدة') }}</span>
                                             <span class="text-gray-600">{{ number_format($confirmedPercentage, 1) }}%</span>
                                         </div>
                                         <div class="w-full bg-gray-200 rounded-full h-2">
@@ -119,7 +119,7 @@
 
                                     <div>
                                         <div class="flex justify-between text-sm mb-1">
-                                            <span class="text-yellow-600">معلقة</span>
+                                            <span class="text-yellow-600">{{ __('معلقة') }}</span>
                                             <span class="text-gray-600">{{ number_format($pendingPercentage, 1) }}%</span>
                                         </div>
                                         <div class="w-full bg-gray-200 rounded-full h-2">
@@ -129,7 +129,7 @@
 
                                     <div>
                                         <div class="flex justify-between text-sm mb-1">
-                                            <span class="text-red-600">فاشلة</span>
+                                            <span class="text-red-600">{{ __('فاشلة') }}</span>
                                             <span class="text-gray-600">{{ number_format($failedPercentage, 1) }}%</span>
                                         </div>
                                         <div class="w-full bg-gray-200 rounded-full h-2">
@@ -139,7 +139,7 @@
 
                                     <div>
                                         <div class="flex justify-between text-sm mb-1">
-                                            <span class="text-gray-600">مستردة</span>
+                                            <span class="text-gray-600">{{ __('مستردة') }}</span>
                                             <span class="text-gray-600">{{ number_format($refundedPercentage, 1) }}%</span>
                                         </div>
                                         <div class="w-full bg-gray-200 rounded-full h-2">
@@ -154,7 +154,7 @@
                     <!-- ملخص الأداء -->
                     <div class="bg-white border border-gray-200 rounded-lg">
                         <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 rounded-t-lg">
-                            <h5 class="text-lg font-semibold text-gray-800 mb-0">ملخص الأداء</h5>
+                            <h5 class="text-lg font-semibold text-gray-800 mb-0">{{ __('ملخص الأداء') }}</h5>
                         </div>
                         <div class="p-6">
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -162,19 +162,19 @@
                                     <div class="text-3xl font-bold text-blue-600 mb-2">
                                         {{ $total > 0 ? number_format(($stats['confirmed_payments'] / $total) * 100, 1) : 0 }}%
                                     </div>
-                                    <div class="text-sm text-gray-600">معدل النجاح</div>
+                                    <div class="text-sm text-gray-600">{{ __('معدل النجاح') }}</div>
                                 </div>
                                 <div class="text-center">
                                     <div class="text-3xl font-bold text-green-600 mb-2">
-                                        {{ number_format($stats['total_amount'] - $stats['total_processing_fees'], 2) }} ر.س
+                                        {{ number_format($stats['total_amount'] - $stats['total_processing_fees'], 2) }} {{ __('ر.س') }}
                                     </div>
-                                    <div class="text-sm text-gray-600">صافي الإيرادات</div>
+                                    <div class="text-sm text-gray-600">{{ __('صافي الإيرادات') }}</div>
                                 </div>
                                 <div class="text-center">
                                     <div class="text-3xl font-bold text-orange-600 mb-2">
                                         {{ $stats['total_processing_fees'] > 0 ? number_format(($stats['total_processing_fees'] / $stats['total_amount']) * 100, 2) : 0 }}%
                                     </div>
-                                    <div class="text-sm text-gray-600">نسبة الرسوم</div>
+                                    <div class="text-sm text-gray-600">{{ __('نسبة الرسوم') }}</div>
                                 </div>
                             </div>
                         </div>

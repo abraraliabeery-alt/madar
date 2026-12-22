@@ -1,17 +1,17 @@
 @extends('facility.layouts.app')
 
-@section('title', 'إضافة دفعة جديدة')
+@section('title', __('إضافة دفعة جديدة'))
 
 @section('breadcrumbs')
-    <li class="breadcrumb-item"><a href="{{ route('facility.payments.index') }}">المدفوعات</a></li>
-    <li class="breadcrumb-item active">إضافة دفعة جديدة</li>
+    <li class="breadcrumb-item"><a href="{{ route('facility.payments.index') }}">{{ __('المدفوعات') }}</a></li>
+    <li class="breadcrumb-item active">{{ __('إضافة دفعة جديدة') }}</li>
 @endsection
 
 @section('content')
 <div class="w-full px-4 my-6">
     <div class="bg-white rounded-lg shadow-lg">
         <div class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 py-4 rounded-t-lg">
-            <h3 class="text-xl font-semibold">إضافة دفعة جديدة</h3>
+            <h3 class="text-xl font-semibold">{{ __('إضافة دفعة جديدة') }}</h3>
         </div>
 
         <form method="POST" action="{{ route('facility.payments.store') }}" id="paymentForm" class="p-6">
@@ -21,25 +21,25 @@
                 <div>
                     <h5 class="text-lg font-semibold text-gray-800 mb-6 flex items-center">
                         <i class="fas fa-info-circle text-primary-600 mr-2"></i>
-                        المعلومات الأساسية
+                        {{ __('المعلومات الأساسية') }}
                     </h5>
                     
                     <!-- الفاتورة -->
                     <div class="mb-6">
                         <label for="invoice_id" class="block text-sm font-medium text-gray-700 mb-2">
-                            الفاتورة <span class="text-red-500">*</span>
+                            {{ __('الفاتورة') }} <span class="text-red-500">*</span>
                         </label>
                         <select name="invoice_id" id="invoice_id" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('invoice_id') border-red-500 @enderror" required>
-                            <option value="">اختر الفاتورة</option>
+                            <option value="">{{ __('اختر الفاتورة') }}</option>
                             @foreach($invoices as $invoice)
                                 <option value="{{ $invoice->id }}" 
                                         data-contract="{{ $invoice->contract_id }}"
                                         data-amount="{{ $invoice->remaining_amount }}"
                                         data-currency="SAR"
-                                        {{ old('invoice_id') == $invoice->id ? 'selected' : '' }}>
+                                        {{ old('invoice_id', request('invoice_id')) == $invoice->id ? 'selected' : '' }}>
                                     {{ $invoice->invoice_number ?: 'INV-' . $invoice->id }} - 
-                                    {{ $invoice->contract->product->getTranslatedTitle() }} - 
-                                    {{ number_format($invoice->remaining_amount, 2) }} SAR
+                                    {{ $invoice->contract?->product?->getTranslatedTitle() ?? $invoice->notes }} — {{ $invoice->contract?->client_display_name }} - 
+                                    {{ number_format($invoice->remaining_amount, 2) }} {{ __('ر.س') }}
                                 </option>
                             @endforeach
                         </select>
@@ -50,15 +50,15 @@
 
                     <!-- العقد -->
                     <div class="mb-6">
-                        <label for="contract_id" class="block text-sm font-medium text-gray-700 mb-2">العقد</label>
+                        <label for="contract_id" class="block text-sm font-medium text-gray-700 mb-2">{{ __('العقد') }}</label>
                         <select name="contract_id" id="contract_id" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('contract_id') border-red-500 @enderror">
-                            <option value="">اختر العقد</option>
+                            <option value="">{{ __('اختر العقد') }}</option>
                             @foreach($contracts as $contract)
                                 <option value="{{ $contract->id }}" 
-                                        data-product="{{ $contract->product->getTranslatedTitle() }}"
+                                        data-product="{{ $contract->product?->getTranslatedTitle() }}"
                                         {{ old('contract_id') == $contract->id ? 'selected' : '' }}>
                                     {{ $contract->contract_number ?: 'CON-' . $contract->id }} - 
-                                    {{ $contract->product->getTranslatedTitle() }}
+                                    {{ $contract->product?->getTranslatedTitle() }} — {{ $contract->client_display_name }}
                                 </option>
                             @endforeach
                         </select>
@@ -70,10 +70,10 @@
                     <!-- طريقة الدفع -->
                     <div class="mb-6">
                         <label for="payment_method" class="block text-sm font-medium text-gray-700 mb-2">
-                            طريقة الدفع <span class="text-red-500">*</span>
+                            {{ __('طريقة الدفع') }} <span class="text-red-500">*</span>
                         </label>
                         <select name="payment_method" id="payment_method" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('payment_method') border-red-500 @enderror" required>
-                            <option value="">اختر طريقة الدفع</option>
+                            <option value="">{{ __('اختر طريقة الدفع') }}</option>
                             @foreach($paymentMethods as $key => $value)
                                 <option value="{{ $key }}" {{ old('payment_method') == $key ? 'selected' : '' }}>
                                     {{ $value }}
@@ -88,7 +88,7 @@
                     <!-- المبلغ -->
                     <div class="mb-6">
                         <label for="amount" class="block text-sm font-medium text-gray-700 mb-2">
-                            المبلغ <span class="text-red-500">*</span>
+                            {{ __('المبلغ') }} <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
                             <input type="number" 
@@ -100,7 +100,7 @@
                                    min="0" 
                                    required>
                             <span class="absolute left-3 top-2 text-gray-500 flex items-center" id="currency_display">
-                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-4 h-4 mr-1">
+                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="16" height="16" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                                 SAR
                             </span>
                         </div>
@@ -113,7 +113,7 @@
                     <!-- تاريخ الدفع -->
                     <div class="mb-6">
                         <label for="payment_date" class="block text-sm font-medium text-gray-700 mb-2">
-                            تاريخ الدفع <span class="text-red-500">*</span>
+                            {{ __('تاريخ الدفع') }} <span class="text-red-500">*</span>
                         </label>
                         <input type="date" 
                                name="payment_date" 
@@ -131,18 +131,18 @@
                 <div>
                     <h5 class="text-lg font-semibold text-gray-800 mb-6 flex items-center">
                         <i class="fas fa-cog text-primary-600 mr-2"></i>
-                        التفاصيل الإضافية
+                        {{ __('التفاصيل الإضافية') }}
                     </h5>
 
                     <!-- رقم المرجع -->
                     <div class="mb-6">
-                        <label for="reference_number" class="block text-sm font-medium text-gray-700 mb-2">رقم المرجع</label>
+                        <label for="reference_number" class="block text-sm font-medium text-gray-700 mb-2">{{ __('رقم المرجع') }}</label>
                         <input type="text" 
                                name="reference_number" 
                                id="reference_number" 
                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('reference_number') border-red-500 @enderror" 
                                value="{{ old('reference_number') }}" 
-                               placeholder="سيتم إنشاؤه تلقائياً إذا لم يتم إدخاله">
+                               placeholder="{{ __('سيتم إنشاؤه تلقائيا إذا لم يتم إدخاله') }}">
                         @error('reference_number')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
@@ -150,13 +150,13 @@
 
                     <!-- مرجع الدفع -->
                     <div class="mb-6">
-                        <label for="payment_reference" class="block text-sm font-medium text-gray-700 mb-2">مرجع الدفع</label>
+                        <label for="payment_reference" class="block text-sm font-medium text-gray-700 mb-2">{{ __('مرجع الدفع') }}</label>
                         <input type="text" 
                                name="payment_reference" 
                                id="payment_reference" 
                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('payment_reference') border-red-500 @enderror" 
                                value="{{ old('payment_reference') }}" 
-                               placeholder="رقم المعاملة أو المرجع من البنك">
+                               placeholder="{{ __('رقم المعاملة أو المرجع من البنك') }}">
                         @error('payment_reference')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
@@ -164,7 +164,7 @@
 
                     <!-- اسم البنك -->
                     <div class="mb-6" id="bank_name_field" style="display: none;">
-                        <label for="bank_name" class="block text-sm font-medium text-gray-700 mb-2">اسم البنك</label>
+                        <label for="bank_name" class="block text-sm font-medium text-gray-700 mb-2">{{ __('اسم البنك') }}</label>
                         <input type="text" 
                                name="bank_name" 
                                id="bank_name" 
@@ -177,7 +177,7 @@
 
                     <!-- رقم الشيك -->
                     <div class="mb-6" id="check_number_field" style="display: none;">
-                        <label for="check_number" class="block text-sm font-medium text-gray-700 mb-2">رقم الشيك</label>
+                        <label for="check_number" class="block text-sm font-medium text-gray-700 mb-2">{{ __('رقم الشيك') }}</label>
                         <input type="text" 
                                name="check_number" 
                                id="check_number" 
@@ -190,7 +190,7 @@
 
                     <!-- رقم القسط -->
                     <div class="mb-6">
-                        <label for="installment_number" class="block text-sm font-medium text-gray-700 mb-2">رقم القسط</label>
+                        <label for="installment_number" class="block text-sm font-medium text-gray-700 mb-2">{{ __('رقم القسط') }}</label>
                         <input type="number" 
                                name="installment_number" 
                                id="installment_number" 
@@ -204,7 +204,7 @@
 
                     <!-- رسوم المعالجة -->
                     <div class="mb-6">
-                        <label for="processing_fee" class="block text-sm font-medium text-gray-700 mb-2">رسوم المعالجة</label>
+                        <label for="processing_fee" class="block text-sm font-medium text-gray-700 mb-2">{{ __('رسوم المعالجة') }}</label>
                         <div class="relative">
                             <input type="number" 
                                    name="processing_fee" 
@@ -214,7 +214,7 @@
                                    step="0.01" 
                                    min="0">
                             <span class="absolute left-3 top-2 text-gray-500 flex items-center" id="processing_fee_currency">
-                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-4 h-4 mr-1">
+                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="16" height="16" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                                 SAR
                             </span>
                         </div>
@@ -225,7 +225,7 @@
 
                     <!-- الخصم المطبق -->
                     <div class="mb-6">
-                        <label for="discount_applied" class="block text-sm font-medium text-gray-700 mb-2">الخصم المطبق</label>
+                        <label for="discount_applied" class="block text-sm font-medium text-gray-700 mb-2">{{ __('الخصم المطبق') }}</label>
                         <div class="relative">
                             <input type="number" 
                                    name="discount_applied" 
@@ -235,7 +235,7 @@
                                    step="0.01" 
                                    min="0">
                             <span class="absolute left-3 top-2 text-gray-500 flex items-center" id="discount_currency">
-                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-4 h-4 mr-1">
+                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="16" height="16" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                                 SAR
                             </span>
                         </div>
@@ -246,7 +246,7 @@
 
                     <!-- رسوم التأخير -->
                     <div class="mb-6">
-                        <label for="late_fee_paid" class="block text-sm font-medium text-gray-700 mb-2">رسوم التأخير المدفوعة</label>
+                        <label for="late_fee_paid" class="block text-sm font-medium text-gray-700 mb-2">{{ __('رسوم التأخير المدفوعة') }}</label>
                         <div class="relative">
                             <input type="number" 
                                    name="late_fee_paid" 
@@ -256,7 +256,7 @@
                                    step="0.01" 
                                    min="0">
                             <span class="absolute left-3 top-2 text-gray-500 flex items-center" id="late_fee_currency">
-                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-4 h-4 mr-1">
+                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="16" height="16" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                                 SAR
                             </span>
                         </div>
@@ -265,14 +265,23 @@
                         @enderror
                     </div>
 
+                    <div class="mb-6">
+                        <label class="inline-flex items-center gap-2 text-sm cursor-pointer">
+                            <input type="hidden" name="received_now" value="0">
+                            <input type="checkbox" name="received_now" value="1" @checked(old('received_now', '1') == '1') style="accent-color:var(--brand-brown)">
+                            {{ __('تم استلام المبلغ فعلا (يتأكد ويصدر سند القبض مباشرة)') }}
+                        </label>
+                        <p class="text-xs text-gray-500 mt-1">{{ __('شيلها لو الشيك مؤجل أو ما وصل المبلغ للحين — تبقى الدفعة معلقة لين تأكدها.') }}</p>
+                    </div>
+
                     <!-- الملاحظات -->
                     <div class="mb-6">
-                        <label for="notes" class="block text-sm font-medium text-gray-700 mb-2">ملاحظات</label>
+                        <label for="notes" class="block text-sm font-medium text-gray-700 mb-2">{{ __('ملاحظات') }}</label>
                         <textarea name="notes" 
                                   id="notes" 
                                   class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('notes') border-red-500 @enderror" 
                                   rows="3" 
-                                  placeholder="أي ملاحظات إضافية حول الدفعة">{{ old('notes') }}</textarea>
+                                  placeholder="{{ __('أي ملاحظات إضافية حول الدفعة') }}">{{ old('notes') }}</textarea>
                         @error('notes')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
@@ -284,23 +293,23 @@
             <div class="bg-gray-50 rounded-lg p-6 mt-8">
                 <h6 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
                     <i class="fas fa-calculator text-primary-600 mr-2"></i>
-                    ملخص الدفعة
+                    {{ __('ملخص الدفعة') }}
                 </h6>
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                     <div class="text-center">
-                        <h6 class="text-sm text-gray-600 mb-2">المبلغ الأساسي</h6>
+                        <h6 class="text-sm text-gray-600 mb-2">{{ __('المبلغ الأساسي') }}</h6>
                         <h4 class="text-2xl font-bold text-primary-600" id="summary_amount">0.00 SAR</h4>
                     </div>
                     <div class="text-center">
-                        <h6 class="text-sm text-gray-600 mb-2">رسوم المعالجة</h6>
+                        <h6 class="text-sm text-gray-600 mb-2">{{ __('رسوم المعالجة') }}</h6>
                         <h4 class="text-2xl font-bold text-yellow-600" id="summary_processing_fee">0.00 SAR</h4>
                     </div>
                     <div class="text-center">
-                        <h6 class="text-sm text-gray-600 mb-2">الخصم</h6>
+                        <h6 class="text-sm text-gray-600 mb-2">{{ __('الخصم') }}</h6>
                         <h4 class="text-2xl font-bold text-green-600" id="summary_discount">0.00 SAR</h4>
                     </div>
                     <div class="text-center">
-                        <h6 class="text-sm text-gray-600 mb-2">المبلغ الإجمالي</h6>
+                        <h6 class="text-sm text-gray-600 mb-2">{{ __('المبلغ الإجمالي') }}</h6>
                         <h4 class="text-2xl font-bold text-gray-800" id="summary_total">0.00 SAR</h4>
                     </div>
                 </div>
@@ -310,11 +319,11 @@
             <div class="flex justify-between items-center mt-8 pt-6 border-t border-gray-200">
                 <a href="{{ route('facility.payments.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg flex items-center space-x-2 space-x-reverse transition-colors">
                     <i class="fas fa-arrow-right"></i>
-                    <span>إلغاء</span>
+                    <span>{{ __('إلغاء') }}</span>
                 </a>
                 <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg flex items-center space-x-2 space-x-reverse transition-colors">
                     <i class="fas fa-save"></i>
-                    <span>حفظ الدفعة</span>
+                    <span>{{ __('حفظ الدفعة') }}</span>
                 </button>
             </div>
         </form>
@@ -356,6 +365,11 @@ $(document).ready(function() {
         }
     });
 
+    // جاي من زر "تسجيل دفعة" في الفاتورة أو العقد: عبي المبلغ والعقد تلقائيا
+    if ($('#invoice_id').val() && !$('#amount').val()) {
+        $('#invoice_id').trigger('change');
+    }
+
     // إظهار/إخفاء الحقول حسب طريقة الدفع
     $('#payment_method').on('change', function() {
         const method = $(this).val();
@@ -374,7 +388,7 @@ $(document).ready(function() {
     // تحديث الملخص عند تغيير أي قيمة
     $('#amount, #processing_fee, #discount_applied, #late_fee_paid').on('input', updateSummary);
 
-    // إنشاء رقم المرجع تلقائياً
+    // إنشاء رقم المرجع تلقائيا
     $('#reference_number').on('blur', function() {
         if (!$(this).val()) {
             const today = new Date();
@@ -397,14 +411,14 @@ $(document).ready(function() {
             
             if (amount > invoiceAmount) {
                 e.preventDefault();
-                alert('المبلغ المدخل أكبر من المبلغ المتبقي في الفاتورة');
+                alert(@js(__('المبلغ المدخل أكبر من المبلغ المتبقي في الفاتورة')));
                 return false;
             }
         }
         
         if (amount <= 0) {
             e.preventDefault();
-            alert('يرجى إدخال مبلغ صحيح');
+            alert(@js(__('يرجى إدخال مبلغ صحيح')));
             return false;
         }
     });

@@ -1,13 +1,13 @@
 @extends('facility.layouts.app')
 
-@section('title', 'الجدول الزمني للعقود')
+@section('title', __('الجدول الزمني للعقود'))
 
 @section('content')
 <div class="container-fluid">
     <div class="mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div>
-            <h1 class="h4 fw-bold mb-1">الجدول الزمني للعقود</h1>
-            <span class="text-muted small">توقّع الإشغال والفراغات للأشهر القادمة</span>
+            <h1 class="h4 fw-bold mb-1">{{ __('الجدول الزمني للعقود') }}</h1>
+            <span class="text-muted small">{{ __('توقع الإشغال والفراغات للأشهر القادمة') }}</span>
         </div>
         <form method="GET" class="d-flex gap-2">
             <select name="parent_id" class="form-select form-select-sm" style="min-width:220px" onchange="this.form.submit()">
@@ -21,10 +21,10 @@
     </div>
 
     <div class="d-flex gap-3 mb-3 flex-wrap small">
-        <span><span class="badge bg-success">&nbsp;</span> عقد نشط</span>
-        <span><span class="badge bg-warning">&nbsp;</span> ينتهي خلال 60 يوم</span>
-        <span><span class="badge" style="background:repeating-linear-gradient(45deg,#dc3545,#dc3545 6px,#f8d7da 6px,#f8d7da 12px)">&nbsp;</span> فراغ (بدون عقد)</span>
-        <span class="text-muted">| النافذة: {{ $windowStart->format('m/Y') }} ← {{ $windowEnd->format('m/Y') }}</span>
+        <span><span class="badge bg-success">&nbsp;</span> {{ __('عقد نشط') }}</span>
+        <span><span class="badge bg-warning">&nbsp;</span> {{ __('ينتهي خلال 60 يوم') }}</span>
+        <span><span class="badge" style="background:repeating-linear-gradient(45deg,var(--brand-brown),var(--brand-brown) 6px,rgba(var(--brand-brown-rgb),.10) 6px,rgba(var(--brand-brown-rgb),.10) 12px)">&nbsp;</span> {{ __('فراغ (بدون عقد)') }}</span>
+        <span class="text-muted">{{ __('| النافذة:') }} {{ $windowStart->format('m/Y') }} ← {{ $windowEnd->format('m/Y') }}</span>
     </div>
 
     @if($selected)
@@ -54,22 +54,22 @@
                                          style="width:{{ $seg->width }}%;font-size:.65rem;overflow:hidden;white-space:nowrap"
                                          title="{{ ($seg->contract->tenant?->getTranslatedName() ?? $seg->contract->user?->name ?? '') }} — {{ $seg->contract->start_date->format('Y-m-d') }} ← {{ $seg->contract->end_date->format('Y-m-d') }}">
                                         @if($seg->width > 8)
-                                            <span class="text-truncate px-1">{{ $seg->contract->tenant?->getTranslatedName() ?? $seg->contract->user?->name ?? 'عقد' }}</span>
+                                            <span class="text-truncate px-1">{{ $seg->contract->tenant?->getTranslatedName() ?? $seg->contract->user?->name ?? __('عقد') }}</span>
                                         @endif
                                     </div>
                                 @else
-                                    <div style="width:{{ $seg->width }}%;background:repeating-linear-gradient(45deg,#dc3545,#dc3545 6px,#f8d7da 6px,#f8d7da 12px);opacity:.6" title="فراغ"></div>
+                                    <div style="width:{{ $seg->width }}%;background:repeating-linear-gradient(45deg,var(--brand-brown),var(--brand-brown) 6px,rgba(var(--brand-brown-rgb),.10) 6px,rgba(var(--brand-brown-rgb),.10) 12px);opacity:.6" title="{{ __('فراغ') }}"></div>
                                 @endif
                             @endforeach
                         </div>
                     </div>
                 @empty
-                    <div class="text-muted text-center py-5">هذا الأصل لا يحتوي وحدات</div>
+                    <div class="text-muted text-center py-5">{{ __('هذا الأصل لا يحتوي وحدات') }}</div>
                 @endforelse
             </div>
         </div>
     @else
-        <div class="alert alert-info">لا توجد أصول بوحدات بعد.</div>
+        <div class="alert alert-info">{{ __('لا توجد أصول بوحدات بعد.') }}</div>
     @endif
 </div>
 @endsection

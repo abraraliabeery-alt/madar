@@ -124,25 +124,25 @@
                         </div>
                         <div class="card-body">
                             <div class="d-flex align-items-center mb-3">
-                                @if($booking->user->avatar)
-                                    <img src="{{ asset($booking->user->avatar) }}" alt="avatar" class="rounded-circle me-3" width="60">
+                                @if($booking->user?->avatar)
+                                    <img src="{{ asset($booking->user?->avatar) }}" alt="avatar" class="rounded-circle me-3" width="60">
                                 @else
                                     <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
-                                        {{ substr($booking->user->name, 0, 1) }}
+                                        {{ mb_substr((string) $booking->user?->name, 0, 1) }}
                                     </div>
                                 @endif
                                 <div>
-                                    <h5 class="mb-1">{{ $booking->user->name }}</h5>
-                                    <p class="text-muted mb-0">{{ $booking->user->email }}</p>
+                                    <h5 class="mb-1">{{ $booking->user?->name }}</h5>
+                                    <p class="text-muted mb-0">{{ $booking->user?->email }}</p>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-12 mb-2">
                                     <label class="form-label text-muted">رقم الهاتف</label>
-                                    <p>{{ $booking->user->phone_number }}</p>
+                                    <p>{{ $booking->user?->phone_number }}</p>
                                 </div>
                                 <div class="col-12">
-                                    <a href="{{ route('admin.users.show', $booking->user) }}" class="btn btn-sm btn-primary">
+                                    <a href="{{ $booking->user ? route('admin.users.show', $booking->user) : '#' }}" class="btn btn-sm btn-primary">
                                         <i class="fas fa-user me-2"></i>عرض الملف الشخصي
                                     </a>
                                 </div>
@@ -159,16 +159,16 @@
                         </div>
                         <div class="card-body">
                             <div class="d-flex align-items-center mb-3">
-                                @if($booking->product->main_image)
-                                    <img src="{{ asset($booking->product->main_image) }}" alt="عقار" class="rounded me-3" width="80">
+                                @if($booking->product?->main_image)
+                                    <img src="{{ asset($booking->product?->main_image) }}" alt="عقار" class="rounded me-3" width="80">
                                 @else
                                     <div class="rounded bg-light d-flex align-items-center justify-content-center me-3" style="width: 80px; height: 80px;">
                                         <i class="fas fa-box fa-2x text-muted"></i>
                                     </div>
                                 @endif
                                 <div>
-                                    <h5 class="mb-1">{{ $booking->product->name }}</h5>
-                                    <p class="text-muted mb-0">{{ number_format($booking->product->price, 2) }} {!! \App\Helpers\LanguageHelper::getSaudiRiyalSymbol() !!}</p>
+                                    <h5 class="mb-1">{{ $booking->product?->name }}</h5>
+                                    <p class="text-muted mb-0">{{ number_format((float) $booking->product?->price, 2) }} {!! \App\Helpers\LanguageHelper::getSaudiRiyalSymbol() !!}</p>
                                 </div>
                             </div>
                             <div class="row">
@@ -178,7 +178,7 @@
                                 </div>
                                 <div class="col-12">
                                     <div class="btn-group">
-                                        <a href="{{ route('admin.products.show', $booking->product) }}" class="btn btn-sm btn-primary">
+                                        <a href="{{ $booking->product ? route('admin.products.show', $booking->product) : '#' }}" class="btn btn-sm btn-primary">
                                             <i class="fas fa-box me-2"></i>عرض العقار
                                         </a>
                                         @if($booking->facility)

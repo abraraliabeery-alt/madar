@@ -26,6 +26,10 @@ class HomeController extends Controller
     {
         $user = Auth::user();
 
+        if ($user->primary_role === 'facility_user' && \App\Support\FacilityAccess::isTeamMember($user) && $request->get('panel') !== 'client') {
+            return redirect()->route('facility.dashboard');
+        }
+
         // Direct panel switch via query string
         $panel = $request->get('panel');
         if ($panel === 'admin' && $user->hasRole('admin')) {

@@ -22,7 +22,7 @@
     </div>
   @endif
 
-  <form action="{{ route('facilities.site.settings.update', $facility) }}" method="POST" enctype="multipart/form-data" class="card shadow-sm">
+  <form action="{{ route('admin.facilities.site.settings.update', $facility) }}" method="POST" enctype="multipart/form-data" class="card shadow-sm">
     @csrf
     @method('PUT')
     <div class="card-header">
@@ -69,7 +69,7 @@
               @endif
             </div>
             <div class="col-md-6">
-              <label class="form-label">Favicon</label>
+              <label class="form-label">{{ __('أيقونة الموقع') }}</label>
               <input type="file" name="favicon" class="form-control">
               @if(!empty($setting->favicon_path))
                 <div class="mt-2"><img src="{{ asset('storage/'.$setting->favicon_path) }}" height="24" alt="favicon"></div>
@@ -81,23 +81,23 @@
         <div class="tab-pane fade" id="tab-social" role="tabpanel">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label">Facebook</label>
+              <label class="form-label">{{ __('فيسبوك') }}</label>
               <input type="text" name="facebook" class="form-control" value="{{ old('facebook', data_get($setting->social_links,'facebook')) }}">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Twitter (X)</label>
+              <label class="form-label">{{ __('إكس (تويتر)') }}</label>
               <input type="text" name="twitter" class="form-control" value="{{ old('twitter', data_get($setting->social_links,'twitter')) }}">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Instagram</label>
+              <label class="form-label">{{ __('إنستغرام') }}</label>
               <input type="text" name="instagram" class="form-control" value="{{ old('instagram', data_get($setting->social_links,'instagram')) }}">
             </div>
             <div class="col-md-6">
-              <label class="form-label">LinkedIn</label>
+              <label class="form-label">{{ __('لينكدإن') }}</label>
               <input type="text" name="linkedin" class="form-control" value="{{ old('linkedin', data_get($setting->social_links,'linkedin')) }}">
             </div>
             <div class="col-md-6">
-              <label class="form-label">WhatsApp</label>
+              <label class="form-label">{{ __('واتساب') }}</label>
               <input type="text" name="whatsapp" class="form-control" value="{{ old('whatsapp', data_get($setting->social_links,'whatsapp')) }}" placeholder="https://wa.me/966...">
             </div>
           </div>
@@ -106,11 +106,11 @@
         <div class="tab-pane fade" id="tab-seo" role="tabpanel">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label">SEO Title</label>
+              <label class="form-label">{{ __('عنوان الصفحة في محركات البحث') }}</label>
               <input type="text" name="seo_title" class="form-control" value="{{ old('seo_title', $setting->seo_title) }}">
             </div>
             <div class="col-md-12">
-              <label class="form-label">SEO Description</label>
+              <label class="form-label">{{ __('وصف الصفحة في محركات البحث') }}</label>
               <textarea name="seo_description" class="form-control" rows="3">{{ old('seo_description', $setting->seo_description) }}</textarea>
             </div>
           </div>
@@ -119,7 +119,7 @@
         <div class="tab-pane fade" id="tab-landing" role="tabpanel">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label">صورة الهيرو</label>
+              <label class="form-label">{{ __('صورة الواجهة الرئيسية') }}</label>
               <input type="file" name="hero_image" class="form-control">
               @php($hero = data_get($setting->options,'hero_image'))
               @if($hero)
@@ -127,11 +127,11 @@
               @endif
             </div>
             <div class="col-md-6">
-              <label class="form-label">CTA Title</label>
+              <label class="form-label">{{ __('عنوان زر الدعوة') }}</label>
               <input type="text" name="cta_title" class="form-control" value="{{ old('cta_title', data_get($setting->options,'cta_title')) }}">
             </div>
             <div class="col-md-12">
-              <label class="form-label">CTA Subtitle</label>
+              <label class="form-label">{{ __('النص تحت زر الدعوة') }}</label>
               <input type="text" name="cta_subtitle" class="form-control" value="{{ old('cta_subtitle', data_get($setting->options,'cta_subtitle')) }}">
             </div>
             <div class="col-md-3 form-check mt-2">

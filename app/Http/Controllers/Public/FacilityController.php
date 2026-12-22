@@ -172,7 +172,7 @@ class FacilityController extends Controller
             abort(404);
         }
 
-        // يمكن لاحقاً جلب الطلبات السابقة للمستخدم/المنشأة
+        // يمكن لاحقا جلب الطلبات السابقة للمستخدم/المنشأة
         return view('public.facilities.quote', compact('facility'));
     }
 
@@ -359,10 +359,10 @@ class FacilityController extends Controller
         ]);
 
         // هنا يمكن إرسال طلب عرض السعر عبر البريد الإلكتروني
-        // سيتم تنفيذ هذا لاحقاً
+        // سيتم تنفيذ هذا لاحقا
 
         return redirect()->back()
-            ->with('success', __('تم إرسال طلب عرض السعر بنجاح. سنتواصل معك قريباً.'));
+            ->with('success', __('تم إرسال طلب عرض السعر بنجاح. سنتواصل معك قريبا.'));
     }
 
     /**
@@ -380,9 +380,9 @@ class FacilityController extends Controller
         ]);
 
         // هنا يمكن إنشاء موعد
-        // سيتم تنفيذ هذا لاحقاً
+        // سيتم تنفيذ هذا لاحقا
 
         return redirect()->back()
-            ->with('success', __('تم حجز الموعد بنجاح. سنتواصل معك قريباً لتأكيد الموعد.'));
+            ->with('success', __('تم حجز الموعد بنجاح. سنتواصل معك قريبا لتأكيد الموعد.'));
     }
 }

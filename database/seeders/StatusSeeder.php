@@ -39,7 +39,7 @@ class StatusSeeder extends Seeder
             ],
             [
                 'name' => 'under_maintenance',
-                'display_name' => 'موقوف مؤقتاً',
+                'display_name' => 'موقوف مؤقتا',
                 'color' => 'info',
                 'icon' => 'fas fa-tools',
                 'is_active' => true,

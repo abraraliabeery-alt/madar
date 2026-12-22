@@ -22,7 +22,8 @@
                         <div class="card-body text-center">
                             <div class="mb-3">
                                 @if($contract->status)
-                                    <span class="badge bg-{{ $contract->status->color }} fs-5 px-4 py-2">{{ $contract->status->getTranslatedName('ar') }}</span>
+                                    @php $__st = ['draft' => ['secondary', 'مسودة'], 'active' => ['success', 'نشط'], 'completed' => ['primary', 'مكتمل'], 'cancelled' => ['danger', 'ملغي']][(string) $contract->status] ?? ['secondary', (string) $contract->status]; @endphp
+                                    <span class="badge bg-{{ $__st[0] }} fs-5 px-4 py-2">{{ $__st[1] }}</span>
                                 @else
                                     <span class="badge bg-secondary fs-5 px-4 py-2">لا توجد حالة</span>
                                 @endif
@@ -130,28 +131,30 @@
                         </div>
                         <div class="card-body">
                             <div class="d-flex align-items-center mb-3">
-                                @if($contract->user->avatar)
-                                    <img src="{{ asset($contract->user->avatar) }}" alt="avatar" class="rounded-circle me-3" width="60">
+                                @if($contract->user?->avatar)
+                                    <img src="{{ asset($contract->user?->avatar) }}" alt="avatar" class="rounded-circle me-3" width="60">
                                 @else
                                     <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
-                                        {{ substr($contract->user->name, 0, 1) }}
+                                        {{ mb_substr($contract->client_display_name, 0, 1) }}
                                     </div>
                                 @endif
                                 <div>
-                                    <h5 class="mb-1">{{ $contract->user->name }}</h5>
-                                    <p class="text-muted mb-0">{{ $contract->user->email }}</p>
+                                    <h5 class="mb-1">{{ $contract->client_display_name }}</h5>
+                                    <p class="text-muted mb-0">{{ $contract->client_display_contact }}</p>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-12 mb-2">
-                                    <label class="form-label text-muted">رقم الهاتف</label>
-                                    <p>{{ $contract->user->phone_number }}</p>
+                                    <label class="form-label text-muted">{{ __('رقم الهاتف') }}</label>
+                                    <p>{{ $contract->user?->phone_number ?: '—' }}</p>
                                 </div>
+                                @if($contract->user)
                                 <div class="col-12">
                                     <a href="{{ route('admin.users.show', $contract->user) }}" class="btn btn-sm btn-primary">
-                                        <i class="fas fa-user me-2"></i>عرض الملف الشخصي
+                                        <i class="fas fa-user me-2"></i>{{ __('عرض الملف الشخصي') }}
                                     </a>
                                 </div>
+                                @endif
                             </div>
                         </div>
                     </div>

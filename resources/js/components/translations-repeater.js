@@ -150,6 +150,19 @@ function initTranslationsRepeater(root) {
             });
         });
 
+        // an extra language that was picked must carry its main text
+        items.forEach((item, idx) => {
+            if (idx === 0) return;
+            const loc = (item.querySelector('select[name$="[locale]"]')?.value || '').trim();
+            const main = item.querySelector('input[data-tr-required-first="1"], textarea[data-tr-required-first="1"]')
+                || item.querySelector('input[name$="[name]"], input[name$="[title]"], input:not([type=hidden]):not([name$="[locale]"])');
+            if (loc && main && !(main.value || '').trim()) {
+                const m = (main.getAttribute('name') || '').match(/\[([^\]]+)\]$/);
+                setInvalid(main.closest('.col-12') || item, m ? m[1] : 'name', 'هذا الحقل مطلوب للغة المختارة');
+                ok = false;
+            }
+        });
+
         return ok;
     }
 
@@ -221,13 +234,16 @@ function initTranslationsRepeater(root) {
             const rm = item.querySelector('[data-tr-remove]');
             if (!rm) return;
             rm.classList.toggle('d-none', idx === 0 && minItems >= 1);
+            rm.style.setProperty('display', (idx === 0 && minItems >= 1) ? 'none' : '', (idx === 0 && minItems >= 1) ? 'important' : '');
             rm.disabled = items.length <= minItems;
         });
 
         if (addBtn) {
             const noLocales = remainingLocalesCount() <= 0;
             const maxReached = (maxItems !== null && items.length >= maxItems);
-            addBtn.disabled = noLocales || maxReached;
+            // a card whose language is still unchosen already takes the next free language
+            const blankCard = getLocaleSelects().some((s) => !(s.value || '').trim());
+            addBtn.disabled = noLocales || maxReached || blankCard;
         }
     }
 
@@ -319,4 +335,28 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initAll);
 } else {
     initAll();
+}
+
+// حقول النص الطويل تتمدد تلقائياً مع الكتابة
+function growTextarea(ta) {
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 400) + 'px';
+}
+
+document.addEventListener('input', (e) => {
+    if (e.target.matches && e.target.matches('textarea[data-autogrow]')) {
+        growTextarea(e.target);
+    }
+});
+
+function initAutogrow() {
+    document.querySelectorAll('textarea[data-autogrow]').forEach((ta) => {
+        if (ta.value) growTextarea(ta);
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAutogrow);
+} else {
+    initAutogrow();
 }

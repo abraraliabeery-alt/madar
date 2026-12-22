@@ -222,7 +222,7 @@
         <div class="col-lg-6">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="card-title mb-0">أكثر المستخدمين نشاطاً</h5>
+                    <h5 class="card-title mb-0">أكثر المستخدمين نشاطا</h5>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -240,7 +240,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="avatar-sm me-2">
                                                 <span class="avatar-title bg-light text-primary rounded">
-                                                    {{ substr($user->user->name ?? 'U', 0, 1) }}
+                                                    {{ mb_substr($user->user->name ?? 'U', 0, 1) }}
                                                 </span>
                                             </div>
                                             <div>
@@ -326,7 +326,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="avatar-sm me-2">
                                                 <span class="avatar-title bg-light text-primary rounded">
-                                                    {{ substr($activity->user->name ?? 'U', 0, 1) }}
+                                                    {{ mb_substr($activity->user->name ?? 'U', 0, 1) }}
                                                 </span>
                                             </div>
                                             <div>

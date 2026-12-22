@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
     'navigation' => [
         'home' => '首页',
         'categories' => '分类',
@@ -34,6 +34,8 @@ return [
         'search_placeholder' => '搜索用户、设施、产品、预订…',
         'search_no_results' => '没有找到结果',
         'quick_create' => 'Quick Create',
+        'mark_all_read' => '全部标为已读',
+        'new_notification' => '新通知',
     ],
 
     'notifications' => [
@@ -59,6 +61,7 @@ return [
         'logout' => '退出登录',
         'login' => '登录',
         'create_account' => '创建账户',
+        'settings' => '设置',
     ],
 
     'footer' => [
@@ -72,4 +75,17 @@ return [
         'contact_us' => '联系我们',
         'all_rights_reserved' => '版权所有。',
     ],
-];
+  'fl_group_dashboard' => '集团仪表板',
+  'fl_execution_projects' => '施工项目',
+  'fl_visits_reps' => '现场访问与业务代表',
+  'fl_procurement_suppliers' => '采购与供应商',
+  'fl_search_contractor' => '搜索：项目、合同、进度款、供应商、客户...',
+  'fl_search_real_estate' => '搜索：房产、合同、租户、业主、客户...',
+  'fl_search_min_chars' => '请至少输入两个字符',
+  'fl_search_no_results' => '无结果',
+], [
+    'dashboard_nav' => [
+        'no_notifications' => '没有通知',
+        'quick_create' => '快速创建',
+    ],
+]);

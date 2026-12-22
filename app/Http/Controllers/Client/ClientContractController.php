@@ -132,7 +132,7 @@ class ClientContractController extends Controller
         if (!Auth::check()) {
             return response()->json([
                 'success' => false,
-                'message' => __('يجب تسجيل الدخول أولاً')
+                'message' => __('يجب تسجيل الدخول أولا')
             ], 401);
         }
 
@@ -222,7 +222,7 @@ class ClientContractController extends Controller
 
         // هنا يمكن إضافة منطق إنشاء PDF للعقد
         return response()->json([
-            'message' => __('سيتم إضافة ميزة تحميل العقد قريباً')
+            'message' => __('سيتم إضافة ميزة تحميل العقد قريبا')
         ]);
     }
 
@@ -259,7 +259,7 @@ class ClientContractController extends Controller
         $data['facility_id'] = $contract->facility_id;
         $data['created_by'] = Auth::id();
 
-        $payment = $this->contractService->recordPayment($data);
+        $payment = $this->contractService->recordPayment($data, false);
 
         return response()->json([
             'success' => true,

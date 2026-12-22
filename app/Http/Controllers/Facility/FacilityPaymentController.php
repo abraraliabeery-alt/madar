@@ -23,7 +23,15 @@ class FacilityPaymentController extends Controller
             return redirect()->route('facility.create');
         }
 
-        $query = $facility->payments()->with(['invoice', 'contract', 'contract.product']);
+        $query = \App\Support\FacilityAccess::scopeByContract($facility->payments(), 'payments.contract_id')->with(['invoice', 'contract', 'contract.product']);
+
+        // Receipts from clients vs payments to suppliers
+        $purchase = \App\Services\FinancialStatsService::PURCHASE_TYPE;
+        if ($request->input('direction') === 'in') {
+            $query->where(fn ($q) => $q->whereDoesntHave('invoice')->orWhereHas('invoice', fn ($i) => $i->where('invoice_type', '!=', $purchase)));
+        } elseif ($request->input('direction') === 'out') {
+            $query->whereHas('invoice', fn ($i) => $i->where('invoice_type', $purchase));
+        }
 
         // فلترة حسب الطريقة
         if ($request->filled('method')) {
@@ -49,7 +57,7 @@ class FacilityPaymentController extends Controller
 
         $payments = $query->orderBy('created_at', 'desc')->paginate(15);
 
-        return view('facility.payments.index', compact('payments'));
+        return view('facility.payments.index', compact('payments', 'facility'));
     }
 
     /**
@@ -65,6 +73,8 @@ class FacilityPaymentController extends Controller
 
         $invoices = $facility->invoices()
             ->whereIn('status', ['sent', 'overdue'])
+            // Customer receipts only: supplier bills are paid from the purchase order
+            ->where('invoice_type', '!=', \App\Services\FinancialStatsService::PURCHASE_TYPE)
             ->with(['contract', 'contract.product'])
             ->get();
 
@@ -74,11 +84,11 @@ class FacilityPaymentController extends Controller
             ->get();
 
         $paymentMethods = [
-            'cash' => 'نقداً',
-            'bank_transfer' => 'تحويل بنكي',
-            'credit_card' => 'بطاقة ائتمان',
-            'check' => 'شيك',
-            'online' => 'دفع إلكتروني',
+            'cash' => __('نقدا'),
+            'bank_transfer' => __('تحويل بنكي'),
+            'credit_card' => __('بطاقة ائتمان'),
+            'check' => __('شيك'),
+            'online' => __('دفع إلكتروني'),
         ];
 
         return view('facility.payments.create', compact('invoices', 'contracts', 'paymentMethods'));
@@ -115,17 +125,30 @@ class FacilityPaymentController extends Controller
             'discount_applied' => 'nullable|numeric|min:0',
         ]);
 
+        if ($error = $this->checkTargets($request, $facility)) {
+            return redirect()->back()->with('error', $error)->withInput();
+        }
+
         DB::beginTransaction();
         try {
-            $data = $request->all();
+            $data = $request->only((new Payment)->getFillable());
             $data['facility_id'] = $facility->id;
             $data['created_by'] = Auth::id();
             $data['status'] = 'pending';
+            // The contract follows the invoice, so a receipt always lands on the right project
+            if (!empty($data['invoice_id'])) {
+                $data['contract_id'] = Invoice::whereKey($data['invoice_id'])->value('contract_id') ?? ($data['contract_id'] ?? null);
+            }
 
             $payment = Payment::create($data);
 
-            // إنشاء الحسابات المزدوجة
-            $payment->createAccountingEntries();
+            // "Received now" (default) records and confirms in one step: invoice settled, entries posted,
+            // receipt voucher issued. Unticked (e.g. a post-dated cheque) it waits as pending.
+            if ($request->boolean('received_now', true)) {
+                $payment->confirm();
+                $payment->updateContractPaymentStatus();
+                $payment->createAccountingEntries();
+            }
 
             DB::commit();
 
@@ -138,6 +161,39 @@ class FacilityPaymentController extends Controller
                 ->with('error', __('حدث خطأ أثناء إنشاء الدفعة: ') . $e->getMessage())
                 ->withInput();
         }
+    }
+
+    /**
+     * The invoice/contract must belong to this company, and a receipt can't exceed what is
+     * still owed on the invoice (an excess is recorded on its own, without an invoice, as an advance).
+     */
+    private function checkTargets(Request $request, $facility, ?Payment $existing = null): ?string
+    {
+        $invoice = null;
+        if ($request->filled('invoice_id')) {
+            $invoice = $facility->invoices()->whereKey($request->invoice_id)->first();
+            if (!$invoice) {
+                return __('الفاتورة المختارة لا تتبع منشأتك');
+            }
+            if (in_array($invoice->status, ['draft', 'cancelled'], true)) {
+                return __('لا يمكن تسجيل دفعة على فاتورة مسودة أو ملغاة');
+            }
+        }
+        if ($request->filled('contract_id') && !$facility->contracts()->whereKey($request->contract_id)->exists()) {
+            return __('العقد المختار لا يتبع منشأتك');
+        }
+        if ($invoice) {
+            $owed = round((float) $invoice->remaining_amount + ($existing && $existing->invoice_id == $invoice->id && $existing->rawStatus() === 'confirmed' ? (float) $existing->amount : 0), 2);
+            if ((float) $request->amount - $owed > 0.009) {
+                return __('المبلغ أكبر من المتبقي على الفاتورة') . ' (' . number_format($owed, 2) . '). '
+                    . __('سجل الزيادة كدفعة مستقلة بدون فاتورة (دفعة مقدمة) حتى لا يختل رصيد العميل.');
+            }
+        }
+        if ((float) $request->amount <= 0) {
+            return __('المبلغ يجب أن يكون أكبر من صفر');
+        }
+
+        return null;
     }
 
     /**
@@ -160,24 +216,31 @@ class FacilityPaymentController extends Controller
         $this->authorize('update', $payment);
         
         $facility = Auth::user()->facilities()->first();
+        // include the payment's current invoice/contract even if their status changed
         $invoices = $facility->invoices()
-            ->whereIn('status', ['sent', 'overdue'])
+            ->where(function ($q) use ($payment) {
+                $q->whereIn('status', ['sent', 'overdue'])
+                  ->orWhere('invoices.id', $payment->invoice_id);
+            })
             ->with(['contract', 'contract.product'])
             ->get();
 
         $contracts = $facility->contracts()
-            ->where('status', 'active')
+            ->where(function ($q) use ($payment) {
+                $q->where('status', 'active')
+                  ->orWhere('contracts.id', $payment->contract_id);
+            })
             ->with(['product', 'user'])
             ->get();
 
         $paymentMethods = [
-            'cash' => 'نقداً',
-            'bank_transfer' => 'تحويل بنكي',
-            'credit_card' => 'بطاقة ائتمان',
-            'check' => 'شيك',
-            'online' => 'دفع إلكتروني',
+            'cash' => __('نقدا'),
+            'bank_transfer' => __('تحويل بنكي'),
+            'credit_card' => __('بطاقة ائتمان'),
+            'check' => __('شيك'),
+            'online' => __('دفع إلكتروني'),
         ];
-        
+
         return view('facility.payments.edit', compact('payment', 'invoices', 'contracts', 'paymentMethods'));
     }
 
@@ -208,9 +271,29 @@ class FacilityPaymentController extends Controller
             'discount_applied' => 'nullable|numeric|min:0',
         ]);
 
+        $facility = Auth::user()->facilities()->first();
+        if ($error = $this->checkTargets($request, $facility, $payment)) {
+            return redirect()->back()->with('error', $error)->withInput();
+        }
+
+        $data = $request->only((new Payment)->getFillable());
+        unset($data['status'], $data['facility_id'], $data['created_by']);
+
+        // A confirmed receipt is already in the ledger and on a voucher: only descriptive fields may change.
+        // To correct the money, record it as bounced/refunded and enter it again.
+        if ($payment->rawStatus() === 'confirmed') {
+            $money = ['amount', 'invoice_id', 'contract_id', 'payment_method', 'payment_date', 'processing_fee', 'discount_applied', 'late_fee_paid'];
+            foreach ($money as $field) {
+                if (array_key_exists($field, $data) && (string) $data[$field] !== '' && $this->differs($payment, $field, $data[$field])) {
+                    return redirect()->back()->withInput()->with('error', __('الدفعة مؤكدة ومقيدة. لتصحيح المبلغ أو التاريخ أو الفاتورة: سجلها كمرتجعة ثم أدخلها من جديد.'));
+                }
+                unset($data[$field]);
+            }
+        }
+
         DB::beginTransaction();
         try {
-            $payment->update($request->all());
+            $payment->update($data);
 
             DB::commit();
 
@@ -231,7 +314,11 @@ class FacilityPaymentController extends Controller
     public function destroy(Payment $payment)
     {
         $this->authorize('delete', $payment);
-        
+
+        if ($payment->rawStatus() === 'confirmed') {
+            return redirect()->back()->with('error', __('الدفعة مؤكدة ومقيدة في الدفاتر ولا تحذف. استخدم "شيك مرتجع/رفض" أو "استرداد" ليعكس قيدها.'));
+        }
+
         $payment->delete();
 
         return redirect()->route('facility.payments.index')
@@ -252,6 +339,9 @@ class FacilityPaymentController extends Controller
             // تحديث حالة العقد
             $payment->updateContractPaymentStatus();
 
+            // The money is in now: post it (once)
+            $payment->createAccountingEntries();
+
             DB::commit();
 
             return redirect()->back()->with('success', __('تم تأكيد الدفعة بنجاح'));
@@ -268,10 +358,30 @@ class FacilityPaymentController extends Controller
     public function fail(Payment $payment)
     {
         $this->authorize('update', $payment);
-        
-        $payment->fail();
 
-        return redirect()->back()->with('success', __('تم إلغاء الدفعة'));
+        try {
+            $wasConfirmed = $payment->rawStatus() === 'confirmed';
+            $payment->fail();
+        } catch (\DomainException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->back()->with('success', $wasConfirmed
+            ? __('تم تسجيل الدفعة كمرتجعة: عكس قيدها وعاد المبلغ مستحقا على الفاتورة')
+            : __('تم إلغاء الدفعة'));
+    }
+
+    private function differs(Payment $payment, string $field, $value): bool
+    {
+        $current = $payment->getAttributes()[$field] ?? null;
+        if (in_array($field, ['amount', 'processing_fee', 'discount_applied', 'late_fee_paid'], true)) {
+            return abs((float) $current - (float) $value) > 0.004;
+        }
+        if ($field === 'payment_date') {
+            return \Carbon\Carbon::parse($current)->toDateString() !== \Carbon\Carbon::parse($value)->toDateString();
+        }
+
+        return (string) $current !== (string) $value;
     }
 
     /**
@@ -283,10 +393,8 @@ class FacilityPaymentController extends Controller
         
         DB::beginTransaction();
         try {
+            // refund() reverses the ledger lines itself
             $payment->refund();
-
-            // عكس الحسابات المزدوجة
-            $payment->reverseAccountingEntries();
 
             DB::commit();
 
@@ -327,7 +435,7 @@ class FacilityPaymentController extends Controller
         $filters = $request->only(['method', 'status']);
         $filters['facility_id'] = $facility->id;
         
-        $payments = $facility->payments()
+        $payments = \App\Support\FacilityAccess::scopeByContract($facility->payments(), 'payments.contract_id')
             ->with(['invoice', 'contract', 'contract.product'])
             ->when($request->method, function($q) use ($request) {
                 $q->where('payment_method', $request->method);

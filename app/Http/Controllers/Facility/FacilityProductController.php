@@ -43,7 +43,7 @@ class FacilityProductController extends Controller
             return $request->filled($key);
         });
 
-        // إذا لم تُرسل أي بارامترات في الطلب الحالي، وحُفظت فلاتر سابقاً، نعيد التوجيه مع الفلاتر المحفوظة
+        // إذا لم ترسل أي بارامترات في الطلب الحالي، وحفظت فلاتر سابقا، نعيد التوجيه مع الفلاتر المحفوظة
         if (!$hasAnyFilterInRequest && empty($request->query())) {
             $savedFilters = $request->session()->get('facility.products.filters');
             if (is_array($savedFilters) && !empty($savedFilters)) {
@@ -60,7 +60,7 @@ class FacilityProductController extends Controller
             ->with(['category', 'statuses', 'features', 'attributes', 'seller', 'owner'])
             ->withCount(['bookings', 'saleOffers']);
 
-        // (تمت إزالة فلترة السعر لأن حقل price لم يعد موجوداً على المنتجات)
+        // (تمت إزالة فلترة السعر لأن حقل price لم يعد موجودا على المنتجات)
 
         // فلترة حسب الفئة
         if ($request->has('category_id') && $request->category_id) {
@@ -132,7 +132,7 @@ class FacilityProductController extends Controller
         }
 
         // الترتيب
-        // تمت إزالة خيارات الترتيب حسب السعر لأن حقل price لم يعد موجوداً.
+        // تمت إزالة خيارات الترتيب حسب السعر لأن حقل price لم يعد موجودا.
         $sort = $request->get('sort', 'recent');
         switch ($sort) {
             case 'oldest':
@@ -248,8 +248,7 @@ class FacilityProductController extends Controller
             'street_id' => 'nullable|exists:streets,id',
             'status_id' => 'required|exists:statuses,id',
             'package_id' => 'nullable|exists:packages,id',
-            'translations' => 'nullable|array',
-            'translations.*.locale' => 'nullable|string|distinct',
+            ...\App\Support\Translations::rules(['title', 'description']),
             'main_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'image_gallery' => 'nullable|array',
             'image_gallery.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
@@ -263,7 +262,7 @@ class FacilityProductController extends Controller
             'features' => 'array',
             'features.*' => 'exists:features,id',
             'attributes' => 'array',
-            'attributes.*.attribute_id' => 'exists:attributes,id',
+            'attributes.*.attribute_id' => [\Illuminate\Validation\Rule::exists('attributes', 'id')->where(fn ($q) => $q->where('entity_type', 'product')->where(fn ($w) => $w->whereNull('facility_id')->orWhere('facility_id', $facility->id)))],
             'attributes.*.value' => 'nullable',
             // Offer availability flags
             'available_for_sale' => 'boolean',
@@ -281,20 +280,20 @@ class FacilityProductController extends Controller
         // Custom validation for required attributes only
         if ($request->has('attributes')) {
             $requiredAttributeModels = \App\Models\Attribute::where('required', true)
-                ->whereIn('id', collect($request->attributes)->pluck('attribute_id'))
+                ->whereIn('id', collect($request->input('attributes', []))->pluck('attribute_id'))
                 ->with('translations')
                 ->get()
                 ->keyBy('id');
             $requiredAttributeIds = $requiredAttributeModels->keys()->toArray();
 
-            foreach ($request->attributes as $index => $attribute) {
+            foreach ($request->input('attributes', []) as $index => $attribute) {
                 $attributeId = $attribute['attribute_id'];
                 $value = $attribute['value'];
 
                 // Check if required attribute has value
                 if (in_array($attributeId, $requiredAttributeIds)) {
                     if (is_null($value) || $value === '') {
-                        $attributeName = $requiredAttributeModels->get($attributeId)?->getTranslatedName() ?? 'الخاصية';
+                        $attributeName = $requiredAttributeModels->get($attributeId)?->getTranslatedName() ?? __('الخاصية');
                         return redirect()->back()
                             ->withErrors(["attributes.{$index}.value" => "{$attributeName} مطلوب."])
                             ->withInput();
@@ -303,7 +302,8 @@ class FacilityProductController extends Controller
             }
         }
 
-        $productData = $request->except(['main_image', 'image_gallery', 'video', 'video_url', 'features', 'attributes']);
+        $productData = $request->except(['main_image', 'image_gallery', 'video', 'video_url', 'features', 'attributes', 'translations', 'parent_id', 'level_id']);
+        $productData = array_merge($productData, $this->placement($request, $facility));
         $productData['facility_id'] = $facility->id;
 
         // معالجة الصورة الرئيسية
@@ -329,8 +329,9 @@ class FacilityProductController extends Controller
         }
 
         $product = Product::create($productData);
+        \App\Support\Translations::syncFromRequest($product, $request, ['title', 'description'], 'title');
 
-        // مزامنة سجلّ الحالات اختيارياً
+        // مزامنة سجل الحالات اختياريا
         if (env('PRODUCT_STATUS_SYNC_ENABLED', true) && isset($productData['status_id'])) {
             try {
                 $product->statuses()->attach($productData['status_id'], [
@@ -347,14 +348,9 @@ class FacilityProductController extends Controller
             $product->features()->attach($request->features);
         }
 
-        // ربط الخصائص
+        // ربط الخصائص (تحفظ بنوعها في attribute_values)
         if ($request->has('attributes')) {
-            foreach ($request->attributes as $attribute) {
-                $product->attributes()->create([
-                    'attribute_id' => $attribute['attribute_id'],
-                    'value' => $attribute['value'],
-                ]);
-            }
+            \App\Support\ProductAttributes::setFromRows($product, $request->input('attributes', []));
         }
 
         $this->syncLegacyAttributes($request, $product);
@@ -397,6 +393,28 @@ class FacilityProductController extends Controller
     }
 
     /**
+     * Where the product sits in the company's project tree: parent and level, both of this facility, and the level
+     * allowed under the parent's level. Products without a level keep working as before.
+     */
+    private function placement(Request $request, Facility $facility, ?Product $product = null): array
+    {
+        $request->validate([
+            'parent_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('products', 'id')->where('facility_id', $facility->id)->whereNull('deleted_at')],
+            'level_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('node_levels', 'id')->where('facility_id', $facility->id)],
+        ]);
+        $parent = $request->filled('parent_id') ? Product::where('facility_id', $facility->id)->find($request->integer('parent_id')) : null;
+        $level = $request->filled('level_id') ? \App\Models\NodeLevel::forFacility($facility->id)->find($request->integer('level_id')) : null;
+        if ($level || $product?->level_id) {
+            \App\Support\NodeLevels::assertPlacement($facility->id, $parent, $level ?? $product?->level, $product);
+        } elseif ($parent && $product && $product->isSelfOrDescendant($parent->id)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['parent_id' => __('ما يصير العنصر يكون تحت نفسه أو تحت أحد فروعه')]);
+        }
+
+        return array_filter(['parent_id' => $parent?->id, 'level_id' => $level?->id ?? $product?->level_id], fn ($v) => $v !== null)
+            + ['parent_id' => null];
+    }
+
+    /**
      * عرض صفحة تعديل المنتج
      */
     public function edit(Product $product)
@@ -411,21 +429,20 @@ class FacilityProductController extends Controller
         $product->load(['category', 'city', 'statuses', 'features', 'attributes']);
         $categories = Category::with('translations')->get();
         $statuses = Status::all();
-        $attributes = Attribute::all();
+        $attributes = Attribute::visibleTo($facility->id)->get();
         $cities = City::where('is_active', true)->orderBy('name')->get();
         
         // Get attribute values directly from the pivot table
-        $attributeValues = \App\Models\ProductAttributeValue::where('product_id', $product->id)
-            ->pluck('value', 'attribute_id')
-            ->toArray();
+        $attributeValues = \App\Support\ProductAttributes::formValues($product);
 
            
-        // Get attributes grouped by category for JavaScript - only those used in product_attribute_values
-        $attributesByCategory = Attribute::with('translations')
+        // Get attributes grouped by category for JavaScript - only those that hold product values
+        $attributesByCategory = Attribute::visibleTo($facility->id)->with('translations')
             ->whereNotNull('category_id')
             ->whereIn('id', function($query) {
                 $query->select('attribute_id')
-                      ->from('product_attribute_values')
+                      ->from('attribute_values')
+                      ->where('entity_type', 'product')
                       ->distinct();
             })
             ->get()
@@ -514,8 +531,7 @@ class FacilityProductController extends Controller
             'street_id' => 'nullable|exists:streets,id',
             'status_id' => 'required|exists:statuses,id',
             'package_id' => 'nullable|exists:packages,id',
-            'translations' => 'nullable|array',
-            'translations.*.locale' => 'nullable|string|distinct',
+            ...\App\Support\Translations::rules(['title', 'description']),
             'main_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'image_gallery' => 'nullable|array',
             'image_gallery.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
@@ -529,7 +545,7 @@ class FacilityProductController extends Controller
             'features' => 'array',
             'features.*' => 'exists:features,id',
             'attributes' => 'array',
-            'attributes.*.attribute_id' => 'exists:attributes,id',
+            'attributes.*.attribute_id' => [\Illuminate\Validation\Rule::exists('attributes', 'id')->where(fn ($q) => $q->where('entity_type', 'product')->where(fn ($w) => $w->whereNull('facility_id')->orWhere('facility_id', $facility->id)))],
             'attributes.*.value' => 'nullable',
             // Offer availability flags
             'available_for_sale' => 'boolean',
@@ -545,20 +561,20 @@ class FacilityProductController extends Controller
         // Custom validation for required attributes only
         if ($request->has('attributes')) {
             $requiredAttributeModels = \App\Models\Attribute::where('required', true)
-                ->whereIn('id', collect($request->attributes)->pluck('attribute_id'))
+                ->whereIn('id', collect($request->input('attributes', []))->pluck('attribute_id'))
                 ->with('translations')
                 ->get()
                 ->keyBy('id');
             $requiredAttributeIds = $requiredAttributeModels->keys()->toArray();
 
-            foreach ($request->attributes as $index => $attribute) {
+            foreach ($request->input('attributes', []) as $index => $attribute) {
                 $attributeId = $attribute['attribute_id'];
                 $value = $attribute['value'];
 
                 // Check if required attribute has value
                 if (in_array($attributeId, $requiredAttributeIds)) {
                     if (is_null($value) || $value === '') {
-                        $attributeName = $requiredAttributeModels->get($attributeId)?->getTranslatedName() ?? 'الخاصية';
+                        $attributeName = $requiredAttributeModels->get($attributeId)?->getTranslatedName() ?? __('الخاصية');
                         return redirect()->back()
                             ->withErrors(["attributes.{$index}.value" => "{$attributeName} مطلوب."])
                             ->withInput();
@@ -567,7 +583,14 @@ class FacilityProductController extends Controller
             }
         }
 
-        $productData = $request->except(['main_image', 'image_gallery', 'video', 'features', 'attributes']);
+        $productData = $request->except(['main_image', 'image_gallery', 'video', 'features', 'attributes', 'translations', 'parent_id', 'level_id']);
+        if (is_array($product->additional_info)) {
+            // structured data (the project's stage fields) is kept; the free-text box never replaces it
+            unset($productData['additional_info']);
+        }
+        if ($request->hasAny(['parent_id', 'level_id'])) {
+            $productData = array_merge($productData, $this->placement($request, $facility, $product));
+        }
 
         // معالجة الصورة الرئيسية
         if ($request->hasFile('main_image')) {
@@ -580,8 +603,9 @@ class FacilityProductController extends Controller
         }
 
         $product->update($productData);
+        \App\Support\Translations::syncFromRequest($product, $request, ['title', 'description'], 'title');
 
-        // مزامنة سجلّ الحالات اختيارياً
+        // مزامنة سجل الحالات اختياريا
         if (env('PRODUCT_STATUS_SYNC_ENABLED', true) && isset($productData['status_id'])) {
             try {
                 $product->statuses()->attach($productData['status_id'], [
@@ -602,13 +626,7 @@ class FacilityProductController extends Controller
 
         // تحديث الخصائص
         if ($request->has('attributes')) {
-            $product->attributes()->delete();
-            foreach ($request->attributes as $attribute) {
-                $product->attributes()->create([
-                    'attribute_id' => $attribute['attribute_id'],
-                    'value' => $attribute['value'],
-                ]);
-            }
+            \App\Support\ProductAttributes::setFromRows($product, $request->input('attributes', []), true);
         }
 
         $this->syncLegacyAttributes($request, $product);
@@ -677,7 +695,7 @@ class FacilityProductController extends Controller
 
         $product->update(['is_active' => !$product->is_active]);
 
-        $status = $product->is_active ? 'تفعيل' : 'إلغاء تفعيل';
+        $status = $product->is_active ? __('تفعيل') : __('إلغاء تفعيل');
         return redirect()->back()->with('success', "تم {$status} المنتج بنجاح");
     }
 
@@ -695,13 +713,137 @@ class FacilityProductController extends Controller
 
         $product->update(['is_featured' => !$product->is_featured]);
 
-        $status = $product->is_featured ? 'إضافة' : 'إزالة من';
+        $status = $product->is_featured ? __('إضافة') : __('إزالة من');
         return redirect()->back()->with('success', "تم {$status} المميزات بنجاح");
     }
 
     /**
      * عرض تفاصيل المنتج
      */
+    private function ownedProduct(Product $product): Facility
+    {
+        $facility = Auth::user()->mainFacility();
+        abort_unless($facility && $facility->id === $product->facility_id, 404);
+        return $facility;
+    }
+
+    public function manage(Product $product)
+    {
+        $facility = $this->ownedProduct($product);
+        $product->load(['children' => fn ($query) => $query->where('facility_id', $facility->id)]);
+        $ancestors = collect();
+        $seen = [$product->id];
+        $parent = $product;
+        while ($parent->parent_id && !in_array($parent->parent_id, $seen)) {
+            $parent = $facility->products()->find($parent->parent_id);
+            if (!$parent) {
+                break;
+            }
+            $ancestors->prepend($parent);
+            $seen[] = $parent->id;
+        }
+        $ids = [$product->id];
+        $level = $product->children->modelKeys();
+        while ($level) {
+            $ids = array_merge($ids, $level);
+            $level = $facility->products()->whereIn('parent_id', $level)->whereNotIn('id', $ids)->pluck('id')->all();
+        }
+        $contracts = $facility->contracts()->whereIn('product_id', $ids)->latest()->get();
+        $active = $contracts->where('status', 'active');
+        $childContracts = $active->keyBy('product_id');
+        // a lease only occupies the unit once it has started
+        $occupiedProductIds = $active->where('contract_type', 'rent')->filter(fn ($c) => !$c->start_date || $c->start_date->lte(today()))->pluck('product_id')->unique();
+        $expiringContracts = $active->filter(fn ($c) => $c->end_date?->between(now()->startOfDay(), now()->addMonth()));
+        $overdueContracts = $active->filter(fn ($c) => $c->next_payment_date?->isBefore(today()));
+        $payments = \App\Services\FinancialStatsService::arPayments($facility)->whereIn('contract_id', $contracts->modelKeys())->where('status', 'confirmed');
+        $maintenance = MaintenanceRequest::where('facility_id', $facility->id)->whereIn('product_id', $ids);
+        $recentPayments = (clone $payments)->latest('payment_date')->limit(10)->get();
+        $maintenanceRequests = (clone $maintenance)->latest()->limit(10)->get();
+        $units = $product->children->isEmpty() ? collect([$product->id]) : $product->children->pluck('id');
+        $stats = [
+            'children' => $product->children->count(), 'descendants' => count($ids) - 1,
+            'occupancy' => round(100 * $units->intersect($occupiedProductIds)->count() / $units->count()),
+            'active_contracts' => $active->count(), 'contracts_value' => $active->sum('total_amount'),
+            'collected' => $payments->sum('amount'), 'maintenance_cost' => $maintenance->sum('cost'),
+            'commissions' => $contracts->sum('commission_amount'),
+        ];
+        $stats['net_profit'] = $stats['collected'] - $stats['maintenance_cost'] - $stats['commissions'];
+        $marketIndex = \App\Models\MarketIndex::forCity($product->city_id);
+        $annualRent = $product->offers()->where('offer_type', 'rent_yearly')->where('is_active', true)->latest()->value('price');
+        $marketDiff = $annualRent && $marketIndex?->avg_rent_yearly > 0
+            ? round(($annualRent / $marketIndex->avg_rent_yearly - 1) * 100, 1) : null;
+        return view('facility.products.manage', compact('product','ancestors','contracts','childContracts','occupiedProductIds','expiringContracts','overdueContracts','recentPayments','maintenanceRequests','stats','marketIndex','marketDiff'));
+    }
+
+    public function gallery(Product $product)
+    {
+        $this->ownedProduct($product);
+        return view('facility.products.gallery', compact('product'));
+    }
+
+    public function storeGallery(Request $request, Product $product)
+    {
+        $this->ownedProduct($product);
+        $request->validate(['image_gallery' => 'required|array|min:1|max:20', 'image_gallery.*' => 'required|image|mimes:jpeg,jpg,png,webp,gif|max:2048']);
+        $paths = [];
+        try {
+            foreach ($request->file('image_gallery') as $image) {
+                $path = $image->store('uploads/products/gallery', 'public');
+                throw_if(!$path, \RuntimeException::class, 'Image upload failed');
+                $paths[] = $path;
+            }
+            \Illuminate\Support\Facades\DB::transaction(function () use ($product, $paths) {
+                $locked = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
+                $this->ownedProduct($locked);
+                $locked->update(['image_gallery' => array_merge($locked->image_gallery ?? [], $paths)]);
+            });
+        } catch (\Throwable $error) {
+            Storage::disk('public')->delete($paths);
+            throw $error;
+        }
+        return redirect()->route('facility.products.gallery', $product);
+    }
+
+    public function deleteGallery(Product $product, string $image)
+    {
+        $this->ownedProduct($product);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($product, $image) {
+            $locked = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
+            $this->ownedProduct($locked);
+            $paths = collect($locked->image_gallery);
+            $path = $paths->first(fn ($path) => hash('sha256', $path) === $image);
+            abort_if(!$path, 404);
+            $locked->update(['image_gallery' => $paths->reject(fn ($value) => $value === $path)->values()->all()]);
+            if (str_starts_with($path, 'uploads/products/gallery/')) {
+                \Illuminate\Support\Facades\DB::afterCommit(fn () => Storage::disk('public')->delete($path));
+            }
+        });
+        return back();
+    }
+
+    public function comments(Product $product)
+    {
+        $this->ownedProduct($product);
+        $comments = $product->comments()->whereNull('parent_comment_id')->with('replies')->latest()->paginate(20);
+        return view('facility.products.comments', compact('product', 'comments'));
+    }
+
+    public function replyComment(Request $request, Product $product, string $comment)
+    {
+        $this->ownedProduct($product);
+        $parent = $product->comments()->whereNull('parent_comment_id')->findOrFail($comment);
+        $data = $request->validate(['comment' => 'required|string|max:3000']);
+        $parent->replies()->create($data + ['user_id' => $request->user()->id, 'product_id' => $product->id]);
+        return back();
+    }
+
+    public function deleteComment(Product $product, string $comment)
+    {
+        $this->ownedProduct($product);
+        $product->comments()->findOrFail($comment)->delete();
+        return back();
+    }
+
     public function show(Product $product)
     {
         $facility = Auth::user()->mainFacility();
@@ -713,7 +855,17 @@ class FacilityProductController extends Controller
 
         $product->load(['category', 'statuses', 'features', 'attributes.translations']);
 
-        return view('facility.products.show', compact('product'));
+        // Hierarchy box on the page: direct children, all descendants and the active contracts on this node and below
+        $treeIds = array_merge([$product->id], $product->descendantIds());
+        $activeContracts = \App\Models\Contract::whereIn('product_id', $treeIds)->where('status', 'active');
+        $hierarchyStats = [
+            'children' => $product->children()->count(),
+            'descendants' => count($treeIds) - 1,
+            'active_contracts' => (clone $activeContracts)->count(),
+            'contracts_value' => (float) (clone $activeContracts)->sum('total_amount'),
+        ];
+
+        return view('facility.products.show', compact('product', 'hierarchyStats'));
     }
 
     /**
@@ -766,7 +918,7 @@ class FacilityProductController extends Controller
     }
 
     /**
-     * عرض منتجات تصنيف معيّن في صفحة خاصة (جدول + شبكة) مع فلاتر حسب خصائص التصنيف
+     * عرض منتجات تصنيف معين في صفحة خاصة (جدول + شبكة) مع فلاتر حسب خصائص التصنيف
      */
     public function categoryProducts(Request $request, Category $category)
     {
@@ -816,10 +968,7 @@ class FacilityProductController extends Controller
                     continue;
                 }
 
-                $query->whereHas('attributes', function ($q) use ($attributeId, $value) {
-                    $q->where('attributes.id', $attributeId)
-                      ->where('product_attribute_values.value', 'like', "%{$value}%");
-                });
+                \App\Support\ProductAttributes::whereValue($query, (int) $attributeId, 'like', $value);
             }
         }
 
@@ -841,17 +990,12 @@ class FacilityProductController extends Controller
                     continue;
                 }
 
-                $query->whereHas('attributes', function ($q) use ($attributeId, $min, $max) {
-                    $q->where('attributes.id', $attributeId);
-
-                    if ($min !== null && $min !== '') {
-                        $q->where('product_attribute_values.value', '>=', $min);
-                    }
-
-                    if ($max !== null && $max !== '') {
-                        $q->where('product_attribute_values.value', '<=', $max);
-                    }
-                });
+                if ($min !== null && $min !== '') {
+                    \App\Support\ProductAttributes::whereValue($query, (int) $attributeId, '>=', $min);
+                }
+                if ($max !== null && $max !== '') {
+                    \App\Support\ProductAttributes::whereValue($query, (int) $attributeId, '<=', $max);
+                }
             }
         }
 
@@ -863,15 +1007,12 @@ class FacilityProductController extends Controller
                     continue;
                 }
 
-                $query->whereHas('attributes', function ($q) use ($attributeId, $value) {
-                    $q->where('attributes.id', $attributeId)
-                      ->where('product_attribute_values.value', (string) $value);
-                });
+                \App\Support\ProductAttributes::whereValue($query, (int) $attributeId, '=', (string) $value);
             }
         }
 
         // خصائص هذا التصنيف لاستخدامها في الفلاتر
-        $categoryAttributes = Attribute::with('translations')
+        $categoryAttributes = Attribute::visibleTo($facility->id)->with('translations')
             ->where(function ($q) use ($category) {
                 $q->where('category_id', $category->id)
                   ->orWhereNull('category_id');
@@ -918,10 +1059,7 @@ class FacilityProductController extends Controller
                 ->first();
 
             if ($attribute) {
-                \DB::table('product_attribute_values')->updateOrInsert(
-                    ['product_id' => $product->id, 'attribute_id' => $attribute->id],
-                    ['value' => $request->input($field), 'updated_at' => now()]
-                );
+                \App\Support\ProductAttributes::set($product, [$attribute->id => $request->input($field)]);
             }
         }
     }
@@ -957,7 +1095,16 @@ class FacilityProductController extends Controller
         $facility = Auth::user()->facilities()->firstOrFail();
 
         $units = $this->facilityUnits($facility);
-        $occupiedIds = $this->activeContractsFor($facility, $units->pluck('id'))->keys();
+        // A project without sub-units is not a vacant unit, and a flat sold or reserved off-plan has a buyer
+        $projectIds = $units->isEmpty() ? collect() : Product::whereIn('id', $units->pluck('id'))->projects()->pluck('id');
+        $soldIds = \Illuminate\Support\Facades\Schema::hasTable('re_sales')
+            ? \Illuminate\Support\Facades\DB::table('re_sales')->where('facility_id', $facility->id)->where('status', '!=', 'cancelled')->pluck('unit_product_id')
+            : collect();
+        $units = $units->reject(fn ($u) => $projectIds->contains($u->id) || $soldIds->contains($u->id))->values();
+        // A unit with a signed lease starting later is taken too: it is no longer free to market
+        $occupiedIds = $this->activeContractsFor($facility, $units->pluck('id'))->keys()
+            ->merge(\App\Models\Contract::where('facility_id', $facility->id)->where('status', 'active')
+                ->whereIn('product_id', $units->pluck('id'))->whereDate('start_date', '>', now()->toDateString())->pluck('product_id'));
 
         $vacant = Product::with(['translations', 'parent.translations', 'parent.parent.translations', 'category'])
             ->whereIn('id', $units->pluck('id')->diff($occupiedIds))
@@ -970,7 +1117,7 @@ class FacilityProductController extends Controller
     }
 
     /**
-     * خارطة الإشغال لوحدات أصل معيّن
+     * خارطة الإشغال لوحدات أصل معين
      */
     public function occupancyMap(Request $request)
     {
@@ -986,6 +1133,15 @@ class FacilityProductController extends Controller
         if ($selected) {
             $units = $all->where('parent_id', $selected->id)->values();
             $contracts = $this->activeContractsFor($facility, $units->pluck('id'));
+            // units with a signed lease that starts later show as reserved, not vacant
+            $upcoming = \App\Models\Contract::where('facility_id', $facility->id)->where('status', 'active')->where('contract_type', 'rent')
+                ->whereIn('product_id', $units->pluck('id')->diff($contracts->keys()))
+                ->whereDate('start_date', '>', now()->toDateString())->with(['tenant', 'user'])->orderBy('start_date')->get()->unique('product_id')->keyBy('product_id');
+            $contracts = $contracts->union($upcoming);
+            // a unit sold through the development register is no longer for rent
+            $soldUnitIds = \Illuminate\Support\Facades\Schema::hasTable('re_sales')
+                ? \Illuminate\Support\Facades\DB::table('re_sales')->where('facility_id', $facility->id)->where('status', '!=', 'cancelled')->pluck('unit_product_id')
+                : collect();
             $maintenanceUnitIds = MaintenanceRequest::where('facility_id', $facility->id)
                 ->whereIn('product_id', $units->pluck('id'))
                 ->whereNotIn('status', ['completed', 'cancelled'])
@@ -994,12 +1150,15 @@ class FacilityProductController extends Controller
             $arrearsContractIds = Invoice::where('facility_id', $facility->id)
                 ->where('due_date', '<', now()->toDateString())
                 ->where('remaining_amount', '>', 0)
-                ->whereNotIn('status', ['paid', 'cancelled'])
+                ->whereNotIn('status', ['draft', 'paid', 'cancelled'])
                 ->pluck('contract_id')->unique();
 
-            $tiles = $units->map(function ($unit) use ($contracts, $maintenanceUnitIds, $arrearsContractIds) {
+            $tiles = $units->map(function ($unit) use ($contracts, $maintenanceUnitIds, $arrearsContractIds, $soldUnitIds) {
                 $contract = $contracts->get($unit->id);
-                $state = $contract ? ($arrearsContractIds->contains($contract->id) ? 'overdue' : 'occupied') : 'vacant';
+                $state = $soldUnitIds->contains($unit->id) ? 'sold' : (!$contract ? 'vacant'
+                    : ($arrearsContractIds->contains($contract->id) ? 'overdue'
+                    // a lease that has not started yet reserves the unit but does not occupy it
+                    : ($contract->contract_type === 'rent' && $contract->start_date && $contract->start_date->gt(today()) ? 'reserved' : 'occupied')));
                 return (object) [
                     'unit' => $unit,
                     'state' => $state,
@@ -1013,7 +1172,7 @@ class FacilityProductController extends Controller
     }
 
     /**
-     * الجدول الزمني لإشغال وحدات أصل معيّن — 12 شهراً
+     * الجدول الزمني لإشغال وحدات أصل معين — 12 شهرا
      */
     public function timeline(Request $request)
     {
@@ -1034,6 +1193,7 @@ class FacilityProductController extends Controller
             $units = $all->where('parent_id', $selected->id)->values();
             $contracts = \App\Models\Contract::where('facility_id', $facility->id)
                 ->whereIn('product_id', $units->pluck('id'))
+                ->whereNotIn('status', ['cancelled', 'draft'])
                 ->whereDate('start_date', '<=', $windowEnd)
                 ->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', $windowStart))
                 ->with(['tenant', 'user'])

@@ -60,7 +60,7 @@
                                         <option value="">اختر الحالة</option>
                                         @foreach($statuses as $status)
                                             <option value="{{ $status->id }}" {{ old('status_id', $booking->status_id) == $status->id ? 'selected' : '' }}>
-                                                {{ $status->name }}
+                                                {{ $status instanceof \App\Models\Status ? ($status->getTranslatedName() ?: $status->name) : $status->name }}
                                             </option>
                                         @endforeach
                                     </select>

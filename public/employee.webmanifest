@@ -1,0 +1,26 @@
+{
+  "name": "مدار التفاوض",
+  "short_name": "مدار",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "./facility/",
+  "start_url": "./facility/notifications",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#4f46e5",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    { "name": "الميدان", "short_name": "الميدان", "url": "./facility/field" },
+    { "name": "زياراتي", "short_name": "زياراتي", "url": "./facility/my-visits" },
+    { "name": "اعتماد المواد", "short_name": "اعتماد المواد", "url": "./facility/submittals" },
+    { "name": "الإشعارات", "short_name": "الإشعارات", "url": "./facility/notifications" }
+  ]
+}

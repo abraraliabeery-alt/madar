@@ -17,7 +17,7 @@
     <div class="wrap">
         <div class="card">
             <div class="title">الموقع تحت الصيانة</div>
-            <div class="desc">نقوم حاليًا بأعمال تحديث وتحسين. الرجاء المحاولة لاحقًا.</div>
+            <div class="desc">نقوم حاليا بأعمال تحديث وتحسين. الرجاء المحاولة لاحقا.</div>
         </div>
     </div>
 </body>

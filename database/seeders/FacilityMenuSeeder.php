@@ -17,6 +17,7 @@ class FacilityMenuSeeder extends Seeder
             // Main
             ['key' => 'dashboard', 'label_key' => 'facility.dashboard.title', 'route_name' => 'facility.dashboard', 'icon' => 'fas fa-home', 'sort_order' => 10, 'group' => 'main', 'modes' => $all],
             ['key' => 'profile', 'label_key' => 'facility.sidebar.profile', 'route_name' => 'facility.profile', 'icon' => 'fas fa-user', 'sort_order' => 15, 'group' => 'main', 'modes' => $all],
+            ['key' => 'clients', 'label_key' => 'العملاء', 'route_name' => 'facility.clients.index', 'icon' => 'fas fa-handshake', 'sort_order' => 17, 'group' => 'main', 'modes' => $all],
 
             // Real Estate
             ['key' => 'products', 'label_key' => 'facility.sidebar.products', 'route_name' => 'facility.products.index', 'icon' => 'fas fa-box', 'sort_order' => 20, 'group' => 'real_estate', 'modes' => $re],
@@ -34,11 +35,27 @@ class FacilityMenuSeeder extends Seeder
             ['key' => 'offers_statistics', 'label_key' => 'facility.sidebar.offers_statistics', 'route_name' => 'facility.offers.statistics', 'icon' => 'fas fa-chart-line', 'sort_order' => 31, 'group' => 'real_estate', 'modes' => $re],
 
             // Contracting
-            ['key' => 'products', 'label_key' => 'facility.sidebar.products', 'route_name' => 'facility.products.index', 'icon' => 'fas fa-box', 'sort_order' => 40, 'group' => 'contracting', 'modes' => $co],
+            ['key' => 'products_contracting', 'label_key' => 'facility.sidebar.projects', 'route_name' => 'facility.projects.index', 'icon' => 'fas fa-building-shield', 'sort_order' => 40, 'group' => 'contracting', 'modes' => $co],
             ['key' => 'execution_requests', 'label_key' => 'facility.execution_requests.title', 'route_name' => 'facility.execution-requests.workspace', 'icon' => 'fas fa-gavel', 'sort_order' => 45, 'group' => 'contracting', 'modes' => $co],
             ['key' => 'execution_requests_list', 'label_key' => 'facility.sidebar.execution_requests_list', 'route_name' => 'facility.execution-requests.index', 'icon' => 'fas fa-list', 'sort_order' => 47, 'group' => 'contracting', 'modes' => $co],
             ['key' => 'quotes', 'label_key' => 'facility.quotes.title', 'route_name' => 'facility.quotes.index', 'icon' => 'fas fa-file-invoice-dollar', 'sort_order' => 50, 'group' => 'contracting', 'modes' => $co],
             ['key' => 'tenders', 'label_key' => 'facility.tenders.title', 'route_name' => 'facility.tenders.index', 'icon' => 'fas fa-magnifying-glass-chart', 'sort_order' => 55, 'group' => 'contracting', 'modes' => $co],
+            ['key' => 'procurement', 'label_key' => 'facility.sidebar.procurement', 'route_name' => 'facility.procurement.index', 'icon' => 'fas fa-cart-shopping', 'sort_order' => 58, 'group' => 'contracting', 'modes' => $co],
+            ['key' => 'visits', 'label_key' => 'facility.sidebar.visits', 'route_name' => 'facility.visits.index', 'icon' => 'fas fa-person-digging', 'sort_order' => 60, 'group' => 'contracting', 'modes' => $co],
+
+            // Manufacturing — يظهر فقط لمن فعل نشاط التصنيع (يفلتره MenuService عبر وسيط activity:)
+            ['key' => 'samples', 'label_key' => 'طلبات العينات', 'route_name' => 'facility.samples.index', 'icon' => 'fas fa-vial', 'sort_order' => 62, 'group' => 'manufacturing', 'modes' => $all],
+            ['key' => 'workorders', 'label_key' => 'أوامر العمل', 'route_name' => 'facility.workorders.index', 'icon' => 'fas fa-industry', 'sort_order' => 64, 'group' => 'manufacturing', 'modes' => $all],
+            ['key' => 'recipes', 'label_key' => 'وصفات الإنتاج', 'route_name' => 'facility.recipes.index', 'icon' => 'fas fa-flask', 'sort_order' => 65, 'group' => 'manufacturing', 'modes' => $all],
+            ['key' => 'production_log', 'label_key' => 'سجل الإنتاج', 'route_name' => 'facility.workorders.log', 'icon' => 'fas fa-clipboard-list', 'sort_order' => 65.5, 'group' => 'manufacturing', 'modes' => $all],
+            ['key' => 'deliveries', 'label_key' => 'إذونات التسليم', 'route_name' => 'facility.deliveries.index', 'icon' => 'fas fa-truck', 'sort_order' => 66, 'group' => 'manufacturing', 'modes' => $all],
+            ['key' => 'installations', 'label_key' => 'أوامر التركيب', 'route_name' => 'facility.installations.index', 'icon' => 'fas fa-screwdriver-wrench', 'sort_order' => 68, 'group' => 'manufacturing', 'modes' => $all],
+            ['key' => 'external_orders', 'label_key' => 'التصنيع الخارجي', 'route_name' => 'facility.external-orders.index', 'icon' => 'fas fa-warehouse', 'sort_order' => 69, 'group' => 'manufacturing', 'modes' => $all],
+
+            // HR — قسم محايد قطاعيا: الرواتب والحضور لكل منشأة
+            ['key' => 'hr_employees', 'label_key' => 'facility.sidebar.employees', 'route_name' => 'facility.hr.employees.index', 'icon' => 'fas fa-id-card', 'sort_order' => 70, 'group' => 'hr', 'modes' => $all],
+            ['key' => 'hr_attendance', 'label_key' => 'facility.sidebar.attendance', 'route_name' => 'facility.hr.attendance', 'icon' => 'fas fa-calendar-check', 'sort_order' => 72, 'group' => 'hr', 'modes' => $all],
+            ['key' => 'hr_payroll', 'label_key' => 'facility.sidebar.payroll', 'route_name' => 'facility.hr.payroll.index', 'icon' => 'fas fa-money-check-dollar', 'sort_order' => 74, 'group' => 'hr', 'modes' => $all],
 
             // Financial
             ['key' => 'financial', 'label_key' => 'facility.financial.title', 'route_name' => 'facility.financial.dashboard', 'icon' => 'fas fa-coins', 'sort_order' => 80, 'group' => 'financial', 'modes' => $all],
@@ -83,7 +100,9 @@ class FacilityMenuSeeder extends Seeder
             ['key' => 'appointments', 'label_key' => 'facility.sidebar.appointments', 'route_name' => 'facility.appointments.index', 'icon' => 'fas fa-calendar', 'sort_order' => 133, 'group' => 'administration', 'modes' => $all],
             ['key' => 'statistics', 'label_key' => 'facility.sidebar.statistics', 'route_name' => 'facility.statistics', 'icon' => 'fas fa-chart-pie', 'sort_order' => 135, 'group' => 'administration', 'modes' => $all],
             ['key' => 'smart_broker', 'label_key' => 'facility.sidebar.smart_broker', 'route_name' => 'facility.smart-broker.index', 'icon' => 'fas fa-robot', 'sort_order' => 137, 'group' => 'administration', 'modes' => $all],
+            ['key' => 'audit', 'label_key' => 'سجل التدقيق', 'route_name' => 'facility.audit.index', 'icon' => 'fas fa-clock-rotate-left', 'sort_order' => 138, 'group' => 'administration', 'modes' => $all],
             ['key' => 'customization', 'label_key' => 'facility.sidebar.customization', 'route_name' => 'facility.customization.edit', 'icon' => 'fas fa-palette', 'sort_order' => 139, 'group' => 'administration', 'modes' => $all],
+            ['key' => 'activities', 'label_key' => 'أنشطة الشركة', 'route_name' => 'facility.activities.index', 'icon' => 'fas fa-puzzle-piece', 'sort_order' => 142, 'group' => 'administration', 'modes' => $all],
             ['key' => 'settings', 'label_key' => 'facility.settings.title', 'route_name' => 'facility.settings', 'icon' => 'fas fa-cog', 'sort_order' => 141, 'group' => 'administration', 'modes' => $all],
             ['key' => 'notifications', 'label_key' => 'facility.sidebar.notifications', 'route_name' => 'facility.notifications', 'icon' => 'fas fa-bell', 'sort_order' => 143, 'group' => 'administration', 'modes' => $all],
             ['key' => 'change_password', 'label_key' => 'facility.sidebar.change_password', 'route_name' => 'facility.change-password', 'icon' => 'fas fa-lock', 'sort_order' => 145, 'group' => 'administration', 'modes' => $all],

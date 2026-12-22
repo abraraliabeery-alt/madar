@@ -46,40 +46,33 @@ class MarketingProductRequestController extends Controller
             'status' => 'new',
         ]);
 
+        \App\Services\NotificationService::notifyAdmins(
+            'marketing_request',
+            __('طلب تسويق جديد من') . ': ' . $requestRecord->name,
+            route('admin.marketing-product-requests.show', $requestRecord)
+        );
+
         $matches = $this->findMatches($extracted);
 
         return response()->json([
             'request' => $requestRecord,
             'matches' => $matches,
-            'message' => __('تم استلام طلب التسويق بنجاح، وسنتواصل معك قريباً.'),
+            'message' => __('تم استلام طلب التسويق بنجاح، وسنتواصل معك قريبا.'),
         ]);
     }
 
     private function extractWithAi(string $description): array
     {
-        $apiKey = config('ai_chat.providers.openai.api_key');
-        $base = rtrim(config('ai_chat.providers.openai.base_url', 'https://api.openai.com/v1'), '/');
-        $model = config('ai_chat.providers.openai.model');
-
-        if (!$apiKey || !$model) {
+        if (!\App\Services\AI\AiGateway::available()) {
             return $this->fallbackExtract($description);
         }
 
         try {
-            $response = Http::withToken($apiKey)
-                ->timeout(120)
-                ->post($base.'/chat/completions', [
-                    'model' => $model,
-                    'messages' => [
-                        ['role' => 'system', 'content' => $this->extractionPrompt()],
-                        ['role' => 'user', 'content' => $description],
-                    ],
-                    'response_format' => ['type' => 'json_object'],
-                ]);
-
-            $json = $response->json();
-            $content = $json['choices'][0]['message']['content'] ?? '';
-            $parsed = json_decode($content, true);
+            // المزود يحدد من الأدمن (OpenAI / Claude / Gemini) مع التحويل التلقائي
+            $content = (new \App\Services\AI\AiGateway)->chat($this->extractionPrompt(), [
+                ['role' => 'user', 'content' => $description],
+            ], ['json' => true, 'timeout' => 120]);
+            $parsed = \App\Services\AI\AiGateway::decodeJson($content);
 
             return is_array($parsed) ? $parsed : $this->fallbackExtract($description);
         } catch (\Throwable $e) {

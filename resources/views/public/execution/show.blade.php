@@ -57,6 +57,22 @@
 
         $isLockedBid = $myBid && in_array($myBid->status, ['accepted', 'rejected'], true);
         $isFinalSubmitted = $myBid && !empty($myBid->data['submitted_at']);
+
+        // Bids are sealed: only the requesting facility and admins see the full list; drafts never count.
+        $visibleBids = $executionRequest->bids->where('status', '!=', 'draft')->values();
+        $visibleBidsCount = $visibleBids->count();
+        $canSeeAllBids = false;
+        if (auth()->check()) {
+            $viewer = auth()->user();
+            $canSeeAllBids = $viewer->hasRole('admin')
+                || ($executionRequest->facility_id && $viewer->facilities()->whereKey($executionRequest->facility_id)->exists());
+        }
+        $statusLabels = [
+            'open' => 'مفتوح', 'awarded' => 'تمت الترسية', 'closed' => 'مغلق', 'cancelled' => 'ملغي',
+            'pending' => 'قيد المراجعة', 'submitted' => 'مرسل', 'accepted' => 'مقبول', 'rejected' => 'مرفوض',
+            'draft' => 'مسودة',
+        ];
+        $statusLabel = fn ($s) => $statusLabels[$s] ?? $s;
     @endphp
 
     <main class="flex-1 bg-gray-50 dark:bg-secondary-900/60">
@@ -84,7 +100,7 @@
                     <div class="text-xs text-gray-700 dark:text-gray-200 bg-white/70 dark:bg-secondary-800/60 border border-gray-200 dark:border-secondary-800 rounded-xl p-3 min-w-[180px]">
                         <div class="flex items-center justify-between mb-1">
                             <span>العروض المستلمة</span>
-                            <span class="font-semibold text-gray-900 dark:text-white"><i class="fas fa-gavel ml-1 text-primary-600"></i> {{ $executionRequest->bids->count() }}</span>
+                            <span class="font-semibold text-gray-900 dark:text-white"><i class="fas fa-gavel ml-1 text-primary-600"></i> {{ $visibleBidsCount }}</span>
                         </div>
                         <div class="flex flex-col gap-1">
                             @if($budgetRange)
@@ -92,7 +108,7 @@
                             @else
                                 <span class="text-gray-500 dark:text-gray-300"><i class="fas fa-wallet ml-1 text-gray-400"></i> الميزانية غير محددة</span>
                             @endif
-                            <span class="text-gray-600 dark:text-gray-300"><i class="fas fa-signal ml-1 text-gray-400"></i> الحالة: {{ $executionRequest->status }}</span>
+                            <span class="text-gray-600 dark:text-gray-300"><i class="fas fa-signal ml-1 text-gray-400"></i> الحالة: {{ $statusLabel($executionRequest->status) }}</span>
                         </div>
                     </div>
                 </div>
@@ -116,12 +132,12 @@
                         </div>
                         <span class="h-px w-6 bg-gray-200 dark:bg-secondary-800"></span>
                         <div class="flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full {{ $executionRequest->bids->count() ? 'bg-primary-900' : 'bg-gray-300 dark:bg-secondary-800' }}"></span>
+                            <span class="w-2 h-2 rounded-full {{ $visibleBidsCount ? 'bg-primary-900' : 'bg-gray-300 dark:bg-secondary-800' }}"></span>
                             <span>
-                                @if($executionRequest->bids->count())
-                                    استلام {{ $executionRequest->bids->count() }} عرض/عروض
+                                @if($visibleBidsCount)
+                                    استلام {{ $visibleBidsCount }} عرض/عروض
                                 @else
-                                    بانتظار أول عرض من المنفِّذين
+                                    بانتظار أول عرض من المنفذين
                                 @endif
                             </span>
                         </div>
@@ -133,7 +149,7 @@
                             <span class="w-2 h-2 rounded-full {{ $isClosed ? 'bg-primary-900' : 'bg-gray-300 dark:bg-secondary-800' }}"></span>
                             <span>
                                 @if($isClosed)
-                                    الطلب منتهٍ بالحالة: {{ $executionRequest->status }}
+                                    الطلب منته بالحالة: {{ $statusLabel($executionRequest->status) }}
                                 @else
                                     الطلب ما زال قيد المتابعة
                                 @endif
@@ -148,19 +164,31 @@
                     <div class="bg-white/70 backdrop-blur rounded-2xl shadow-sm border border-gray-200 dark:bg-secondary-900/60 dark:border-secondary-800 p-4">
                         <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
                             <i class="fas fa-gavel text-primary-600"></i>
-                            العروض المقدَّمة
+                            العروض المقدمة
                         </h2>
                         <div class="space-y-3 text-xs">
-                            @forelse($executionRequest->bids as $bid)
+                            @if(!$canSeeAllBids)
+                                <p class="text-gray-700 dark:text-gray-200 text-xs">عدد العروض المستلمة: {{ $visibleBidsCount }}. تفاصيل العروض سرية ولا يراها إلا صاحب الطلب.</p>
+                                @if($myBid)
+                                    <div class="border border-gray-200 dark:border-secondary-800 rounded-xl bg-white/60 dark:bg-secondary-900/40 p-3 space-y-1">
+                                        <div class="text-gray-900 dark:text-white font-semibold">عرضك</div>
+                                        <div class="text-gray-700 dark:text-gray-200 flex flex-wrap gap-3">
+                                            <span><i class="fas fa-wallet ml-1 text-gray-700 dark:text-gray-200"></i> {{ $myBid->price_total ? number_format($myBid->price_total) . ' ' . ($myBid->currency ?? 'SAR') : 'لم يحدد السعر' }}</span>
+                                            <span><i class="fas fa-signal ml-1 text-gray-400"></i> الحالة: {{ $statusLabel($myBid->status) }}</span>
+                                        </div>
+                                    </div>
+                                @endif
+                            @else
+                            @forelse($visibleBids as $bid)
                                 <div class="border border-gray-200 dark:border-secondary-800 rounded-xl bg-white/60 dark:bg-secondary-900/40 p-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                                     <div class="space-y-1">
                                         <div class="text-gray-900 dark:text-white font-semibold">
-                                            {{ optional($bid->executorUser)->name ?? 'منفِّذ غير معرّف' }}
+                                            {{ optional($bid->executorUser)->name ?? 'منفذ غير معرف' }}
                                         </div>
                                         <div class="text-gray-700 dark:text-gray-200 flex flex-wrap gap-3">
                                             <span><i class="fas fa-wallet ml-1 text-gray-700 dark:text-gray-200"></i> {{ $bid->price_total ? number_format($bid->price_total) . ' ' . ($bid->currency ?? 'SAR') : 'لم يحدد السعر' }}</span>
                                             <span><i class="fas fa-calendar-day ml-1 text-primary-600"></i> {{ $bid->duration_days ? $bid->duration_days . ' يوم' : 'مدة غير محددة' }}</span>
-                                            <span><i class="fas fa-shield-halved ml-1 text-gray-500 dark:text-gray-300"></i> {{ $bid->warranty_months ? $bid->warranty_months . ' شهر ضمان' : 'بدون ضمان معلَن' }}</span>
+                                            <span><i class="fas fa-shield-halved ml-1 text-gray-500 dark:text-gray-300"></i> {{ $bid->warranty_months ? $bid->warranty_months . ' شهر ضمان' : 'بدون ضمان معلن' }}</span>
                                         </div>
                                         @if(isset($bid->data['notes']) && $bid->data['notes'])
                                             <p class="text-gray-700 dark:text-gray-200 mt-1 whitespace-pre-line">{{ $bid->data['notes'] }}</p>
@@ -171,7 +199,7 @@
                                             @if($bid->status === 'accepted') bg-primary-50 dark:bg-secondary-800 text-primary-700 dark:text-primary-200
                                             @elseif($bid->status === 'rejected') bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-200
                                             @else bg-gray-100 dark:bg-secondary-800 text-gray-700 dark:text-gray-200 @endif">
-                                            {{ $bid->status }}
+                                            {{ $statusLabel($bid->status) }}
                                         </span>
                                         <span class="text-gray-400">{{ $bid->created_at->diffForHumans() }}</span>
                                     </div>
@@ -179,6 +207,7 @@
                             @empty
                                 <p class="text-gray-500 dark:text-gray-300 text-xs">لا توجد عروض حتى الآن على هذا الطلب.</p>
                             @endforelse
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -187,7 +216,7 @@
                     <div class="bg-white/70 backdrop-blur rounded-2xl shadow-sm border border-gray-200 dark:bg-secondary-900/60 dark:border-secondary-800 p-4">
                         <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
                             <i class="fas fa-handshake text-gray-700 dark:text-gray-200"></i>
-                            قدّم عرضك على هذا الطلب
+                            قدم عرضك على هذا الطلب
                         </h2>
 
                         @auth
@@ -395,7 +424,7 @@
                                     <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
                                         <div class="flex items-start justify-between gap-2">
                                             <div>
-                                                <div class="text-[11px] font-semibold text-slate-800">بيانات المنشأة (تُستخدم تلقائيًا)</div>
+                                                <div class="text-[11px] font-semibold text-slate-800">بيانات المنشأة (تستخدم تلقائيا)</div>
                                                 <div class="text-[11px] text-slate-500 mt-0.5">لن تحتاج لإعادة تعبئة أو رفع مستندات المنشأة الثابتة إلا عند الحاجة.</div>
                                             </div>
                                             <div class="text-[11px] text-slate-500">{{ $myFacility->name ?? '' }}</div>
@@ -446,7 +475,7 @@
                                             <div class="text-[11px] font-semibold text-slate-800">قائمة التحقق قبل الإرسال النهائي</div>
                                             <div class="text-[11px] text-slate-500 mt-0.5">هذه قائمة متابعة وليست حقول إدخال. لن يسمح النظام بالإرسال النهائي حتى تكتمل العناصر المطلوبة.</div>
                                         </div>
-                                        <div class="text-[11px] text-slate-500" x-show="saving">جارٍ حفظ المسودة...</div>
+                                        <div class="text-[11px] text-slate-500" x-show="saving">جار حفظ المسودة...</div>
                                     </div>
 
                                     <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
@@ -804,7 +833,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="mt-2 text-[11px] text-slate-600">يمكنك أيضًا معاينة PDF من الأزرار أدناه.</div>
+                                        <div class="mt-2 text-[11px] text-slate-600">يمكنك أيضا معاينة PDF من الأزرار أدناه.</div>
                                     </div>
 
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">

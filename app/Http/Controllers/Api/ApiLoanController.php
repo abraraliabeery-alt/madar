@@ -42,7 +42,7 @@ class ApiLoanController extends Controller
     // مطالبة/حجز الطلب (Claim) لمدة 30 دقيقة
     public function claim(Request $request, LoanRequest $loanRequest)
     {
-        // تحقق صلاحية دور الموظف البنكي يمكن وضع Middleware لاحقًا
+        // تحقق صلاحية دور الموظف البنكي يمكن وضع Middleware لاحقا
         $user = Auth::user();
 
         // إن كان هناك Claim نشط غير منتهي، نرفض
@@ -53,7 +53,7 @@ class ApiLoanController extends Controller
             })
             ->first();
         if ($activeClaim) {
-            return response()->json(['message' => __('الطلب محجوز حاليًا')], 409);
+            return response()->json(['message' => __('الطلب محجوز حاليا')], 409);
         }
 
         $claim = $loanRequest->claims()->create([

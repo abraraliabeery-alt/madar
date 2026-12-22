@@ -131,7 +131,7 @@ class ApiClientContractController extends Controller
             if ($existingActiveContract) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('العقار غير متاح حالياً - يوجد عقد نشط')
+                    'message' => __('العقار غير متاح حاليا - يوجد عقد نشط')
                 ], 409);
             }
 

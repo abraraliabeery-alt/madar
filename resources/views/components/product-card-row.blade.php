@@ -59,7 +59,7 @@
                             {{ $product->area ? number_format($product->area) : '--' }}
                         </span>
                     </div>
-                    <div class="text-[10px] md:text-xs text-gray-500 dark:text-gray-300">م²</div>
+                    <div class="text-[10px] md:text-xs text-gray-500 dark:text-gray-300">{{ __('م²') }}</div>
                 </div>
             </div>
         </div>

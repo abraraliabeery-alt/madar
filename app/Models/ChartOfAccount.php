@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ChartOfAccount extends Model
 {
+    use \App\Models\Concerns\Auditable;
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
@@ -26,6 +27,8 @@ class ChartOfAccount extends Model
         'current_balance',
         'facility_id',
         'created_by',
+        'is_intercompany',
+        'counterparty_facility_id',
     ];
 
     protected $casts = [
@@ -136,29 +139,14 @@ class ChartOfAccount extends Model
 
     public function getBalanceForPeriod($startDate, $endDate)
     {
-        $entries = $this->accountingEntries()
+        // Summed in SQL (same result as walking every line, without loading them)
+        $normal = $this->normal_balance === 'debit' ? 'debit' : 'credit';
+        $movement = (float) $this->accountingEntries()->toBase()
             ->whereBetween('entry_date', [$startDate, $endDate])
-            ->get();
+            ->selectRaw('COALESCE(SUM(CASE WHEN entry_type = ? THEN amount ELSE -amount END), 0) AS m', [$normal])
+            ->value('m');
 
-        $balance = $this->opening_balance;
-
-        foreach ($entries as $entry) {
-            if ($this->normal_balance === 'debit') {
-                if ($entry->entry_type === 'debit') {
-                    $balance += $entry->amount;
-                } else {
-                    $balance -= $entry->amount;
-                }
-            } else {
-                if ($entry->entry_type === 'credit') {
-                    $balance += $entry->amount;
-                } else {
-                    $balance -= $entry->amount;
-                }
-            }
-        }
-
-        return $balance;
+        return $this->opening_balance + $movement;
     }
 
     public function canBeDeleted()
@@ -172,30 +160,96 @@ class ChartOfAccount extends Model
     public static function getAccountTypes()
     {
         return [
-            'asset' => 'الأصول',
-            'liability' => 'الخصوم',
-            'equity' => 'حقوق الملكية',
-            'revenue' => 'الإيرادات',
-            'expense' => 'المصروفات',
-            'cost_of_sales' => 'تكلفة المبيعات',
+            'asset' => __('الأصول'),
+            'liability' => __('الخصوم'),
+            'equity' => __('حقوق الملكية'),
+            'revenue' => __('الإيرادات'),
+            'expense' => __('المصروفات'),
+            'cost_of_sales' => __('تكلفة المبيعات'),
         ];
     }
 
     public static function getAccountCategories()
     {
         return [
-            'current_asset' => 'الأصول المتداولة',
-            'fixed_asset' => 'الأصول الثابتة',
-            'current_liability' => 'الخصوم المتداولة',
-            'long_term_liability' => 'الخصوم طويلة الأجل',
-            'equity' => 'حقوق الملكية',
-            'operating_revenue' => 'إيرادات التشغيل',
-            'other_revenue' => 'إيرادات أخرى',
-            'operating_expense' => 'مصروفات التشغيل',
-            'administrative_expense' => 'مصروفات إدارية',
-            'financial_expense' => 'مصروفات مالية',
-            'cost_of_sales' => 'تكلفة المبيعات',
+            'current_asset' => __('الأصول المتداولة'),
+            'fixed_asset' => __('الأصول الثابتة'),
+            'current_liability' => __('الخصوم المتداولة'),
+            'long_term_liability' => __('الخصوم طويلة الأجل'),
+            'equity' => __('حقوق الملكية'),
+            'operating_revenue' => __('إيرادات التشغيل'),
+            'other_revenue' => __('إيرادات أخرى'),
+            'operating_expense' => __('مصروفات التشغيل'),
+            'administrative_expense' => __('مصروفات إدارية'),
+            'financial_expense' => __('مصروفات مالية'),
+            'cost_of_sales' => __('تكلفة المبيعات'),
         ];
+    }
+
+    /**
+     * Is this the company's inventory account? Inventory is a current asset whatever its code,
+     * so the "15xx = fixed assets" fallback of the statements must never catch it.
+     */
+    public static function isInventoryAccount(?string $category, string $code, int $facilityId): bool
+    {
+        return $category === 'inventory'
+            || $code === \App\Support\PostingAccounts::code($facilityId, \App\Support\PostingAccounts::defaultCode('inventory'));
+    }
+
+    /**
+     * The account an automatic posting with this default code goes to: the company's mapped
+     * account (ربط الحسابات) when it set one, otherwise the account with that code.
+     */
+    public static function forCode(int $facilityId, string $code): ?self
+    {
+        return \App\Support\PostingAccounts::mappedAccount($facilityId, $code)
+            ?? static::where('facility_id', $facilityId)->where('account_code', $code)->first();
+    }
+
+    public static function forCodeOrFail(int $facilityId, string $code): self
+    {
+        return static::forCode($facilityId, $code)
+            ?? throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(static::class, [$code]);
+    }
+
+    /** System accounts and accounts used by automatic postings keep their code, type and side. */
+    public function isPostingProtected(): bool
+    {
+        if ($this->is_system) {
+            return true;
+        }
+        $facilityId = (int) $this->facility_id;
+
+        return in_array((int) $this->id, array_values(\App\Support\PostingAccounts::mapFor($facilityId)), true)
+            || in_array((int) $this->id, \App\Support\PostingAccounts::cashAccountIds($facilityId) ?? [], true)
+            || (\App\Support\PostingAccounts::purposeForCode((string) $this->account_code) !== null && $this->accountingEntries()->exists());
+    }
+
+    /** Find (or add under its root) an account the app posts to automatically, e.g. retention accounts. */
+    public static function ensure(int $facilityId, string $code, string $nameAr, string $nameEn, string $type, string $category, string $normal): self
+    {
+        $existing = static::forCode($facilityId, $code);
+        if ($existing) {
+            return $existing;
+        }
+        $root = static::where('facility_id', $facilityId)->where('account_code', substr($code, 0, 1) . '000')->first();
+
+        return static::create([
+            'facility_id' => $facilityId,
+            'account_code' => $code,
+            'account_name_ar' => $nameAr,
+            'account_name_en' => $nameEn,
+            'account_type' => $type,
+            'account_category' => $category,
+            'normal_balance' => $normal,
+            'parent_account_id' => $root?->id,
+            'level' => 2,
+            'is_active' => true,
+            'is_system' => true,
+            'opening_balance' => 0,
+            'current_balance' => 0,
+            'created_by' => \Illuminate\Support\Facades\Auth::id() ?? Facility::whereKey($facilityId)->value('owner_user_id'),
+        ]);
     }
 
     public static function createDefaultAccounts($facilityId, $createdBy)
@@ -245,6 +299,17 @@ class ChartOfAccount extends Model
                 'level' => 2,
                 'is_system' => true,
             ],
+            [
+                'account_code' => '1140',
+                'account_name_ar' => 'ضريبة مدخلات مستردة',
+                'account_name_en' => 'Input VAT Recoverable',
+                'account_type' => 'asset',
+                'account_category' => 'current_asset',
+                'normal_balance' => 'debit',
+                'parent_account_id' => null,
+                'level' => 2,
+                'is_system' => true,
+            ],
             // الخصوم
             [
                 'account_code' => '2000',
@@ -267,6 +332,28 @@ class ChartOfAccount extends Model
                 'level' => 2,
                 'is_system' => true,
             ],
+            [
+                'account_code' => '2110',
+                'account_name_ar' => 'ضريبة مخرجات مستحقة',
+                'account_name_en' => 'Output VAT Payable',
+                'account_type' => 'liability',
+                'account_category' => 'current_liability',
+                'normal_balance' => 'credit',
+                'parent_account_id' => null,
+                'level' => 2,
+                'is_system' => true,
+            ],
+            [
+                'account_code' => '2210',
+                'account_name_ar' => 'رواتب مستحقة',
+                'account_name_en' => 'Salaries Payable',
+                'account_type' => 'liability',
+                'account_category' => 'current_liability',
+                'normal_balance' => 'credit',
+                'parent_account_id' => null,
+                'level' => 2,
+                'is_system' => true,
+            ],
             // حقوق الملكية
             [
                 'account_code' => '3000',
@@ -282,6 +369,28 @@ class ChartOfAccount extends Model
                 'account_code' => '3100',
                 'account_name_ar' => 'رأس المال',
                 'account_name_en' => 'Capital',
+                'account_type' => 'equity',
+                'account_category' => 'equity',
+                'normal_balance' => 'credit',
+                'parent_account_id' => null,
+                'level' => 2,
+                'is_system' => true,
+            ],
+            [
+                'account_code' => '3200',
+                'account_name_ar' => 'الأرباح المبقاة (المرحلة)',
+                'account_name_en' => 'Retained earnings',
+                'account_type' => 'equity',
+                'account_category' => 'equity',
+                'normal_balance' => 'credit',
+                'parent_account_id' => null,
+                'level' => 2,
+                'is_system' => true,
+            ],
+            [
+                'account_code' => '3300',
+                'account_name_ar' => 'أرباح (خسائر) العام الحالي — ملخص الدخل',
+                'account_name_en' => 'Current year earnings (income summary)',
                 'account_type' => 'equity',
                 'account_category' => 'equity',
                 'normal_balance' => 'credit',
@@ -337,6 +446,17 @@ class ChartOfAccount extends Model
                 'account_code' => '5100',
                 'account_name_ar' => 'مصروفات التشغيل',
                 'account_name_en' => 'Operating Expenses',
+                'account_type' => 'expense',
+                'account_category' => 'operating_expense',
+                'normal_balance' => 'debit',
+                'parent_account_id' => null,
+                'level' => 2,
+                'is_system' => true,
+            ],
+            [
+                'account_code' => '5200',
+                'account_name_ar' => 'رواتب وأجور',
+                'account_name_en' => 'Salaries & Wages',
                 'account_type' => 'expense',
                 'account_category' => 'operating_expense',
                 'normal_balance' => 'debit',

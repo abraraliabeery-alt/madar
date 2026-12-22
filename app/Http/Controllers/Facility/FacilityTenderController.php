@@ -40,23 +40,30 @@ class FacilityTenderController extends Controller
         return view('facility.tenders.index', compact('tenders'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        $this->facility();
-        return view('facility.tenders.create');
+        $facility = $this->facility();
+        // Opened from a lead ("convert to tender"): prefill the name and link the tender back to the lead
+        $lead = $request->filled('lead_id')
+            ? \App\Models\Lead::where('facility_id', $facility->id)->find((int) $request->lead_id)
+            : null;
+
+        return view('facility.tenders.create', compact('lead'));
     }
 
     public function store(Request $request, TenderDocumentService $documents, TenderExtractionService $extraction)
     {
         $facility = $this->facility();
 
-        $data = $request->validate([
-            'title' => 'required|string|max:255',
+        $data = $request->validate(\App\Support\Translations::rules(['title']) + [
+            'title' => 'required_without:translations|nullable|string|max:255',
             'reference' => 'nullable|string|max:100',
             'content' => 'required_without:document|nullable|string',
             'document' => 'nullable|file|mimes:txt,docx,xlsx,xls,pdf|max:10240',
+            'lead_id' => ['nullable', \Illuminate\Validation\Rule::exists('leads', 'id')->where('facility_id', $facility->id)->whereNull('deleted_at')],
         ]);
 
+        $data['title'] ??= collect($data['translations'] ?? [])->pluck('title')->filter()->first();
         $content = $data['content'] ?? '';
         $filePath = null;
 
@@ -66,7 +73,7 @@ class FacilityTenderController extends Controller
             try {
                 $content = trim($content) !== '' ? $content : $documents->extractText($file);
             } catch (\Throwable $e) {
-                // يبقى المحتوى اليدوي إن تعذّر استخراج نص الملف
+                // يبقى المحتوى اليدوي إن تعذر استخراج نص الملف
             }
         }
 
@@ -90,6 +97,16 @@ class FacilityTenderController extends Controller
             'status' => $status,
             'data' => $tenderData,
         ]);
+        \App\Support\Translations::syncFromRequest($tender, $request, ['title'], 'title');
+
+        if (!empty($data['lead_id'])) {
+            $lead = \App\Models\Lead::where('facility_id', $facility->id)->find($data['lead_id']);
+            $lead->update([
+                'facility_tender_id' => $tender->id,
+                'stage' => in_array($lead->stage, ['new', 'contacted', 'viewing'], true) ? 'negotiation' : $lead->stage,
+            ]);
+            \App\Models\LeadActivity::create(['lead_id' => $lead->id, 'user_id' => Auth::id(), 'type' => 'note', 'body' => __('تم التحويل إلى مناقصة') . ': ' . $tender->title]);
+        }
 
         return redirect()->route('facility.tenders.show', $tender)
             ->with('success', __('تم إنشاء المناقصة بنجاح'));
@@ -107,6 +124,36 @@ class FacilityTenderController extends Controller
         return view('facility.tenders.respond', compact('tender'));
     }
 
+    public function reanalyze(FacilityTender $tender, TenderExtractionService $extraction, TenderDocumentService $documents)
+    {
+        $this->checkAccess($tender);
+
+        $content = $tender->data['content'] ?? '';
+        if (trim($content) === '' && ($path = $tender->data['file_path'] ?? null)) {
+            $absPath = Storage::disk('public')->path($path);
+            if (is_file($absPath)) {
+                $content = $documents->extractText(new \Illuminate\Http\UploadedFile($absPath, basename($absPath), null, null, true));
+            }
+        }
+
+        if (trim((string) $content) === '') {
+            return back()->withErrors(['tender' => __('لا يوجد نص أو ملف لإعادة التحليل')]);
+        }
+
+        $data = $tender->data ?? [];
+        unset($data['extraction_error']);
+        try {
+            $data = array_merge($data, $extraction->analyze($content));
+            $data['content'] = $content;
+            $tender->update(['status' => 'analyzed', 'data' => $data]);
+            return back()->with('success', __('اكتمل تحليل المناقصة'));
+        } catch (\Throwable $e) {
+            $data['extraction_error'] = $e->getMessage();
+            $tender->update(['data' => $data]);
+            return back()->withErrors(['tender' => __('فشل التحليل: ') . $e->getMessage()]);
+        }
+    }
+
     /**
      * توليد الرد على المناقصة بالذكاء الاصطناعي
      */
@@ -115,7 +162,12 @@ class FacilityTenderController extends Controller
         $this->checkAccess($tender);
         $facility = $this->facility();
 
-        $response = $responses->generate($tender, $facility);
+        try {
+            $response = $responses->generate($tender, $facility);
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->withInput()->withErrors(['tender' => __('تعذر توليد الرد بالذكاء الاصطناعي حاليا، حاول مرة أخرى بعد قليل.')]);
+        }
 
         $tender->update(['data' => array_merge($tender->data ?? [], ['response' => $response])]);
 

@@ -107,7 +107,7 @@
                                                     <img src="{{ asset($user->avatar) }}" alt="avatar" class="rounded-circle" width="40">
                                                 @else
                                                     <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-                                                        {{ substr($user->name, 0, 1) }}
+                                                        {{ mb_substr($user->name, 0, 1) }}
                                                     </div>
                                                 @endif
                                             </td>

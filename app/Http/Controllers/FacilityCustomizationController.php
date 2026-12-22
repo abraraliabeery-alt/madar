@@ -46,10 +46,10 @@ class FacilityCustomizationController extends Controller
             'secondary_text_color' => ['nullable', 'regex:/^#[A-Fa-f0-9]{6}$/'],
 
             // Typography
-            'font_family' => ['nullable', Rule::in(['figtree', 'inter', 'poppins', 'roboto', 'open-sans', 'lato'])],
+            'font_family' => ['nullable', Rule::in(['tajawal', 'cairo', 'almarai', 'ibm-plex-arabic', 'readex', 'el-messiri', 'figtree', 'inter', 'poppins', 'roboto', 'open-sans', 'lato'])],
 
             // Logo
-            'logo' => ['nullable', 'image', 'max:2048', 'mimes:png,jpg,jpeg,svg'], // 2MB max
+            'logo' => ['nullable', 'image', 'max:2048', 'mimes:png,jpg,jpeg,webp'], // 2MB max — no SVG: it can carry scripts
             'remove_logo' => ['nullable', 'boolean'],
 
             // Hero Section
@@ -84,6 +84,15 @@ class FacilityCustomizationController extends Controller
             // SEO
             'meta_keywords' => ['nullable', 'string', 'max:500'],
             'meta_description' => ['nullable', 'string', 'max:160'],
+
+            // Editable section headings, per language (stored in facility_site_text_translations)
+            'site_texts' => ['nullable', 'array'],
+            'site_texts.*.locale' => ['required', 'string', Rule::in(array_keys(config('locales.available')))],
+            'site_texts.*.*' => ['nullable', 'string', 'max:500'],
+
+            // Order of the public site sections
+            'section_order' => ['nullable', 'array'],
+            'section_order.*' => ['string', Rule::in(self::SITE_SECTIONS)],
 
             // Facility site sections visibility
             'sections' => ['nullable', 'array'],
@@ -133,8 +142,8 @@ class FacilityCustomizationController extends Controller
 
                 // Delete old hero background if it exists and is an image
                 if ($facility->hero_background_type === 'image' && $facility->hero_background_value) {
-                    $oldImagePath = str_replace(asset('storage/'), '', $facility->hero_background_value);
-                    if (Storage::disk('public')->exists($oldImagePath)) {
+                    $oldImagePath = $facility->getRawOriginal('hero_background_value');
+                    if ($oldImagePath && Storage::disk('public')->exists($oldImagePath)) {
                         Storage::disk('public')->delete($oldImagePath);
                     }
                 }
@@ -153,7 +162,7 @@ class FacilityCustomizationController extends Controller
                 }
 
                 $validated['hero_background_type'] = 'image';
-                $validated['hero_background_value'] = asset($heroImagePath);
+                $validated['hero_background_value'] = $heroImagePath;
             } catch (\Exception $e) {
                 \Log::error('Hero background image upload failed', [
                     'error' => $e->getMessage(),
@@ -172,8 +181,8 @@ class FacilityCustomizationController extends Controller
                 // If changing to non-image type, remove the old image
                 if ($facility->hero_background_type === 'image' && $facility->hero_background_value) {
                     try {
-                        $oldImagePath = str_replace(asset('storage/'), '', $facility->hero_background_value);
-                        if (Storage::disk('public')->exists($oldImagePath)) {
+                        $oldImagePath = $facility->getRawOriginal('hero_background_value');
+                        if ($oldImagePath && Storage::disk('public')->exists($oldImagePath)) {
                             Storage::disk('public')->delete($oldImagePath);
                         }
                         // Clear the image value when changing to non-image type
@@ -215,8 +224,8 @@ class FacilityCustomizationController extends Controller
 
                 // Delete old logo if it exists
                 if ($facility->logo_path) {
-                    $oldLogoPath = $facility->logo_path;
-                    if (Storage::disk('public')->exists($oldLogoPath)) {
+                    $oldLogoPath = $facility->getRawOriginal('logo_path');
+                    if ($oldLogoPath && Storage::disk('public')->exists($oldLogoPath)) {
                         Storage::disk('public')->delete($oldLogoPath);
                     }
                 }
@@ -234,7 +243,7 @@ class FacilityCustomizationController extends Controller
                     throw new \Exception('Logo was not stored successfully');
                 }
 
-                $validated['logo_path'] =  asset($logoPath);
+                $validated['logo_path'] = $logoPath;
 
             } catch (\Exception $e) {
                 \Log::error('Logo upload failed', [
@@ -266,6 +275,10 @@ class FacilityCustomizationController extends Controller
             }
         }
 
+        $siteTexts = $validated['site_texts'] ?? null;
+        $sectionOrder = $validated['section_order'] ?? null;
+        unset($validated['site_texts'], $validated['section_order']);
+
         $sections = $validated['sections'] ?? null;
         $variants = $validated['variants'] ?? null;
         $content = $validated['content'] ?? null;
@@ -286,6 +299,17 @@ class FacilityCustomizationController extends Controller
 
             $customizationSettings['sections'] = array_merge($existingSections, $normalizedSections);
             $facility->customization_settings = $customizationSettings;
+            $facility->save();
+        }
+
+        if (is_array($siteTexts)) {
+            $this->saveSiteTexts($facility, $siteTexts);
+        }
+
+        if (is_array($sectionOrder)) {
+            $settings = $facility->customization_settings ?? [];
+            $settings['section_order'] = array_values(array_unique($sectionOrder));
+            $facility->customization_settings = $settings;
             $facility->save();
         }
 
@@ -328,64 +352,72 @@ class FacilityCustomizationController extends Controller
     {
         $this->authorize('view', $facility);
 
-        // Get current customization data
-        $customization = $facility->customization;
+        // Create temporary facility object with preview data — every scalar
+        // attribute the form exposes, so the preview matches the form exactly.
+        $scalarKeys = [
+            'primary_color', 'secondary_color', 'accent_color', 'background_color',
+            'text_color', 'secondary_text_color', 'font_family', 'layout_style',
+            'button_style', 'logo_position', 'navigation_style', 'content_layout',
+            'section_spacing', 'card_style', 'footer_style',
+            'hero_background_type', 'hero_overlay_opacity',
+            'custom_css', 'facebook_url', 'twitter_url', 'instagram_url', 'linkedin_url',
+        ];
 
-        // Override with preview data from request
-        if ($request->filled('primary_color')) {
-            $customization['colors']['primary'] = $request->primary_color;
+        $overrides = [];
+        foreach ($scalarKeys as $key) {
+            if ($request->filled($key)) {
+                $overrides[$key] = $request->input($key);
+            }
         }
-        if ($request->filled('secondary_color')) {
-            $customization['colors']['secondary'] = $request->secondary_color;
+        // unchecked checkboxes are absent from the query — treat absence as "keep current"
+        foreach (['enable_animations', 'enable_parallax'] as $flag) {
+            if ($request->has($flag)) {
+                $overrides[$flag] = (bool) $request->input($flag);
+            }
         }
-        if ($request->filled('accent_color')) {
-            $customization['colors']['accent'] = $request->accent_color;
-        }
-        if ($request->filled('background_color')) {
-            $customization['colors']['background'] = $request->background_color;
-        }
-        if ($request->filled('text_color')) {
-            $customization['colors']['text'] = $request->text_color;
-        }
-        if ($request->filled('secondary_text_color')) {
-            $customization['colors']['secondary_text'] = $request->secondary_text_color;
-        }
-        if ($request->filled('font_family')) {
-            $customization['typography']['font_family'] = $request->font_family;
-        }
-        if ($request->filled('layout_style')) {
-            $customization['layout']['style'] = $request->layout_style;
-        }
-        if ($request->filled('button_style')) {
-            $customization['layout']['button_style'] = $request->button_style;
+        // hero color value (only meaningful for type=color)
+        if ($request->filled('hero_background_value') && ($overrides['hero_background_type'] ?? $facility->hero_background_type) === 'color') {
+            $overrides['hero_background_value'] = $request->input('hero_background_value');
         }
 
-        // Create temporary facility object with preview data
         $previewFacility = $facility->replicate();
         $previewFacility->setRawAttributes(array_merge(
-            $facility->getRawOriginal(),
-            $request->only([
-                'primary_color',
-                'secondary_color',
-                'accent_color',
-                'background_color',
-                'text_color',
-                'secondary_text_color',
-                'font_family',
-                'layout_style',
-                'button_style',
-                'navigation_style',
-                'content_layout',
-                'section_spacing',
-                'card_style',
-                'footer_style',
-                'hero_background_type',
-                'hero_overlay_opacity',
-                'enable_animations',
-                'enable_parallax'
-            ])
+            $facility->getAttributes(),
+            $overrides
         ));
+        $previewFacility->exists = true;
+        $previewFacility->setRelations($facility->getRelations());
 
+        // Sections / variants / content live in the customization_settings JSON —
+        // merge the form's values so visibility toggles and variants preview too.
+        $settings = $facility->customization_settings ?? [];
+
+        if (is_array($sections = $request->input('sections'))) {
+            $existing = data_get($settings, 'sections', []);
+            $normalized = [];
+            foreach ($sections as $key => $value) {
+                $normalized[$key] = filter_var($value, FILTER_VALIDATE_BOOLEAN);
+            }
+            $settings['sections'] = array_merge($existing, $normalized);
+        }
+
+        if (is_array($variants = $request->input('variants'))) {
+            $existing = data_get($settings, 'variants', []);
+            $normalized = [];
+            foreach ($variants as $key => $value) {
+                if ($value === null || $value === '') {
+                    continue;
+                }
+                $normalized[$key] = max(1, min(4, (int) $value));
+            }
+            $settings['variants'] = array_merge($existing, $normalized);
+        }
+
+        if (is_array($content = $request->input('content'))) {
+            $settings['content'] = array_replace_recursive(data_get($settings, 'content', []), $content);
+        }
+
+        $previewFacility->customization_settings = $settings;
 
         return view('public.facilities.show', [
             'facility' => $previewFacility,
@@ -405,8 +437,8 @@ class FacilityCustomizationController extends Controller
 
         // Delete hero background image if exists
         if ($facility->hero_background_type === 'image' && $facility->hero_background_value) {
-            $oldImagePath = str_replace(asset('storage/'), '', $facility->hero_background_value);
-            if (Storage::disk('public')->exists($oldImagePath)) {
+            $oldImagePath = $facility->getRawOriginal('hero_background_value');
+            if ($oldImagePath && Storage::disk('public')->exists($oldImagePath)) {
                 Storage::disk('public')->delete($oldImagePath);
             }
         }
@@ -487,9 +519,45 @@ class FacilityCustomizationController extends Controller
     /**
      * Get available color presets
      */
+    /** Sections of the contracting site whose order the company can change. */
+    public const SITE_SECTIONS = ['works', 'services', 'process', 'cta', 'contact'];
+
+    private function saveSiteTexts(Facility $facility, array $items): void
+    {
+        foreach ($items as $item) {
+            $locale = $item['locale'] ?? null;
+            if (!$locale) {
+                continue;
+            }
+            $values = collect(\App\Models\FacilitySiteTextTranslation::FIELDS)
+                ->mapWithKeys(fn ($f) => [$f => filled($item[$f] ?? null) ? trim($item[$f]) : null])
+                ->all();
+            if (collect($values)->filter()->isEmpty()) {
+                $facility->siteTexts()->where('locale', $locale)->delete();
+                continue;
+            }
+            \App\Models\FacilitySiteTextTranslation::updateOrCreate(
+                ['facility_id' => $facility->id, 'locale' => $locale],
+                $values
+            );
+        }
+    }
+
     private function getColorPresets()
     {
         return [
+            // Same teal as the dashboard, so the public site can match the platform identity in one click
+            'platform' => [
+                'name' => __('هوية المنصة'),
+                'primary' => '#126b61',
+                'secondary' => '#0d4f48',
+                'accent' => '#f59e0b',
+            ],
+            // Construction-inspired palettes
+            'concrete' => ['name' => __('رمادي إسمنتي'), 'primary' => '#374151', 'secondary' => '#1f2937', 'accent' => '#f59e0b'],
+            'navy_gold' => ['name' => __('كحلي وذهبي'), 'primary' => '#1e3a5f', 'secondary' => '#0f2440', 'accent' => '#c9a227'],
+            'brick' => ['name' => __('طوبي'), 'primary' => '#9a3412', 'secondary' => '#7c2d12', 'accent' => '#f59e0b'],
+            'safety' => ['name' => __('أصفر السلامة'), 'primary' => '#b45309', 'secondary' => '#1f2937', 'accent' => '#facc15'],
             'blue' => [
                 'name' => __('facilities.customization.color_preset_names.blue'),
                 'primary' => '#2563eb',
@@ -547,6 +615,12 @@ class FacilityCustomizationController extends Controller
     private function getFontOptions()
     {
         return [
+            'tajawal' => __('تجوال — عصري وواضح'),
+            'cairo' => __('القاهرة — قوي للعناوين'),
+            'almarai' => __('المراعي — بسيط ومريح'),
+            'ibm-plex-arabic' => __('IBM Plex — رسمي ومؤسسي'),
+            'readex' => __('ريدكس — حديث وتقني'),
+            'el-messiri' => __('المسيري — فخم وكلاسيكي'),
             'figtree' => __('facilities.customization.fonts.figtree'),
             'inter' => __('facilities.customization.fonts.inter'),
             'poppins' => __('facilities.customization.fonts.poppins'),

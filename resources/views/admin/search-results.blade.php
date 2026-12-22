@@ -93,7 +93,7 @@
                                                         <img src="{{ asset($user->avatar) }}" alt="avatar" class="rounded-circle" width="40">
                                                     @else
                                                         <div class="avatar-placeholder rounded-circle">
-                                                            {{ substr($user->name, 0, 1) }}
+                                                            {{ mb_substr($user->name, 0, 1) }}
                                                         </div>
                                                     @endif
                                                 </div>

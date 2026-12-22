@@ -305,7 +305,7 @@
                             <td>
                                 <div class="d-flex align-items-center">
                                     <div class="avatar-sm bg-primary text-white rounded-circle me-2">
-                                        {{ substr($contract->client?->name ?? '—', 0, 1) }}
+                                        {{ mb_substr($contract->client?->name ?? '—', 0, 1) }}
                                     </div>
                                     <div>
                                         <div class="fw-semibold">{{ $contract->client?->name ?? '—' }}</div>
@@ -315,10 +315,10 @@
                             </td>
                             <td>
                                 @if($contract->offer?->product)
-                                    <div class="fw-semibold">{{ $contract->offer->product->name }}</div>
+                                    <div class="fw-semibold">{{ $contract->offer->product->getTranslatedTitle() }}</div>
                                     <small class="text-muted">{{ $contract->offer->product->location ?? '' }}</small>
                                 @elseif($contract->product)
-                                    <div class="fw-semibold">{{ $contract->product->name }}</div>
+                                    <div class="fw-semibold">{{ $contract->product->getTranslatedTitle() }}</div>
                                 @else
                                     <span class="text-muted">—</span>
                                 @endif
@@ -555,7 +555,7 @@ function bulkAction(action) {
         return;
     }
 
-    if (!confirm(`{{ __('facility_management.confirm_bulk_action') }} ${selectedCheckboxes.length} {{ __('facility_management.contracts') }}?`)) {
+    if (!confirm(`{{ __('facility_management.confirm_bulk_action') }} ${selectedCheckboxes.length} {{ __('facility_management.contracts_word') }}?`)) {
         return;
     }
 
@@ -664,12 +664,12 @@ document.addEventListener('DOMContentLoaded', function() {
 .stats-value {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #2c3e50;
+    color: var(--brand-fg);
 }
 
 .stats-label {
     font-size: 0.75rem;
-    color: #6c757d;
+    color: var(--brand-muted);
     margin-top: 0.25rem;
 }
 
@@ -691,7 +691,7 @@ document.addEventListener('DOMContentLoaded', function() {
 .table th {
     border-top: none;
     font-weight: 600;
-    color: #495057;
+    color: var(--brand-fg);
     font-size: 0.875rem;
 }
 
@@ -711,8 +711,8 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 .card-header {
-    background: #f8f9fa;
-    border-bottom: 1px solid #e9ecef;
+    background: rgba(var(--brand-brown-rgb),.06);
+    border-bottom: 1px solid rgba(var(--brand-brown-rgb),.06);
     border-radius: 10px 10px 0 0 !important;
 }
 

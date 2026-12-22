@@ -62,7 +62,7 @@ class GenerateRentalReminders extends Command
 
             foreach ($overdue as $contract) {
                 $sent += $this->notifyOnce($users, 'payment_overdue', $contract->id,
-                    "دفعة متأخرة على العقد " . ($contract->contract_number ?? $contract->id) . " — كان مستحقاً " . $contract->next_payment_date->format('Y-m-d'));
+                    "دفعة متأخرة على العقد " . ($contract->contract_number ?? $contract->id) . " — كان مستحقا " . $contract->next_payment_date->format('Y-m-d'));
 
                 // واتساب للمستأجر: تذكير سداد + رابط البوابة
                 if ($whatsapp->isConfigured() && $contract->tenant?->phone) {
@@ -93,6 +93,7 @@ class GenerateRentalReminders extends Command
                     ->where('facility_id', $facility->id)
                     ->whereNotIn('stage', ['won', 'lost']))
                 ->whereNotNull('follow_up_at')
+                ->whereNull('completed_at')
                 ->where('follow_up_at', '<=', now())
                 ->with('lead')
                 ->get();

@@ -43,12 +43,12 @@ class BookingStatusChanged extends Notification
     {
         return (new MailMessage)
             ->subject('تحديث حالة الحجز - ' . $this->booking->product->name)
-            ->greeting('مرحباً ' . $notifiable->name)
+            ->greeting('مرحبا ' . $notifiable->name)
             ->line('تم تحديث حالة حجزك للمشروع: ' . $this->booking->product->name)
             ->line('الحالة السابقة: ' . $this->oldStatus)
             ->line('الحالة الجديدة: ' . $this->newStatus)
             ->action('عرض التفاصيل', url('/bookings/' . $this->booking->id))
-            ->line('شكراً لاستخدام منصة مشاريع!');
+            ->line('شكرا لاستخدام منصة مشاريع!');
     }
 
     /**

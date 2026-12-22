@@ -41,12 +41,12 @@ class BookingCreated extends Notification
 
         return (new MailMessage)
             ->subject('حجز جديد - ' . $this->booking->product->name)
-            ->greeting('مرحباً ' . $notifiable->name)
+            ->greeting('مرحبا ' . $notifiable->name)
             ->line('تم إنشاء حجز جديد للمشروع: ' . $this->booking->product->name)
             ->line('تاريخ الحجز: ' . $bookingDate)
                             ->line('المبلغ: ' . $this->booking->total_amount . ' ' . \App\Helpers\LanguageHelper::getSaudiRiyalSymbol())
             ->action('عرض التفاصيل', url('/bookings/' . $this->booking->id))
-            ->line('شكراً لاستخدام منصة مشاريع!');
+            ->line('شكرا لاستخدام منصة مشاريع!');
     }
 
     /**

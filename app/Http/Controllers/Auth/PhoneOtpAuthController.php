@@ -127,6 +127,12 @@ class PhoneOtpAuthController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
+        // Anyone who already belongs to a company (owner or team member) goes to its dashboard:
+        // never turn a company employee into a "client" account by accident.
+        if ($user->facilities()->exists()) {
+            return redirect()->intended(route('facility.dashboard'));
+        }
+
         if ($loginIntent === 'facility') {
             if (method_exists($user, 'assignRole')) {
                 $user->assignRole('facility');
@@ -187,7 +193,7 @@ class PhoneOtpAuthController extends Controller
             $sendResult = $sms->send($phone, $message);
             if (!(bool) ($sendResult['ok'] ?? false)) {
                 return back()->withErrors([
-                    'phone_number' => __('تعذر إرسال رمز التحقق، حاول لاحقاً'),
+                    'phone_number' => __('تعذر إرسال رمز التحقق، حاول لاحقا'),
                 ])->withInput();
             }
         }
@@ -228,7 +234,7 @@ class PhoneOtpAuthController extends Controller
         $user = User::where('phone_number', $phone)->first();
         if (!$user) {
             return redirect()->route('phone.otp.login.form')->withErrors([
-                'phone_number' => __('رقم الجوال غير معروف، الرجاء طلب الكود أولاً'),
+                'phone_number' => __('رقم الجوال غير معروف، الرجاء طلب الكود أولا'),
             ]);
         }
 
@@ -274,6 +280,12 @@ class PhoneOtpAuthController extends Controller
 
         if (method_exists($user, 'hasRole') && $user->hasRole('admin')) {
             return redirect()->route('admin.dashboard');
+        }
+
+        // Anyone who already belongs to a company (owner or team member) goes to its dashboard:
+        // never turn a company employee into a "client" account by accident.
+        if ($user->facilities()->exists()) {
+            return redirect()->intended(route('facility.dashboard'));
         }
 
         if ($loginIntent === 'facility') {

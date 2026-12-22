@@ -153,6 +153,7 @@ class ExecutionMarketplaceController extends Controller
             ->get();
 
         $highlightRequest = ExecutionRequest::query()
+            ->where('status', 'open')
             ->with(['translations'])
             ->withCount('bids')
             ->latest()
@@ -208,7 +209,13 @@ class ExecutionMarketplaceController extends Controller
 
         if (!$facility || !$facility->isExecutionEligible()) {
             return back()->withErrors([
-                'execution' => __('حسابك غير مرتبط بمنشأة مصنَّفة كمنفِّذ، لذلك لا يمكنك تقديم عروض تنفيذ حالياً.')
+                'execution' => __('حسابك غير مرتبط بمنشأة مصنفة كمنفذ، لذلك لا يمكنك تقديم عروض تنفيذ حاليا.')
+            ]);
+        }
+
+        if ($executionRequest->facility_id === $facility->id) {
+            return back()->withErrors([
+                'execution' => __('لا يمكنك تقديم عرض على طلب صادر من منشأتك.')
             ]);
         }
 

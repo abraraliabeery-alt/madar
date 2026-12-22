@@ -22,8 +22,8 @@ class AdminCityController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
+        $validated = $request->validate(\App\Support\Translations::rules(['name', 'description']) + [
+            'name' => 'nullable|string|max:255',
             'slug' => 'nullable|string|max:255|unique:cities,slug',
             'description' => 'nullable|string',
             'image' => 'nullable|string|max:500',
@@ -43,7 +43,9 @@ class AdminCityController extends Controller
             $validated['image'] = $validated['image'] ?? null;
         }
 
-        City::create($validated);
+        $this->applyArabic($validated, $request);
+        $city = City::create($validated);
+        \App\Support\Translations::syncFromRequest($city, $request, ['name', 'description']);
 
         return redirect()->route('admin.cities.index')->with('success', __('admin.messages.city_created'));
     }
@@ -55,8 +57,8 @@ class AdminCityController extends Controller
 
     public function update(Request $request, City $city)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
+        $validated = $request->validate(\App\Support\Translations::rules(['name', 'description']) + [
+            'name' => 'nullable|string|max:255',
             'slug' => 'nullable|string|max:255|unique:cities,slug,' . $city->id,
             'description' => 'nullable|string',
             'image' => 'nullable|string|max:500',
@@ -79,9 +81,26 @@ class AdminCityController extends Controller
             $validated['image'] = $validated['image'] ?? $city->image;
         }
 
+        $this->applyArabic($validated, $request);
         $city->update($validated);
+        \App\Support\Translations::syncFromRequest($city, $request, ['name', 'description']);
 
         return redirect()->route('admin.cities.index')->with('success', __('admin.messages.city_updated'));
+    }
+
+    /** The city's own name and description columns hold the Arabic text (or the first language given). */
+    private function applyArabic(array &$validated, Request $request): void
+    {
+        unset($validated['translations']);
+        $rows = collect($request->input('translations', []));
+        $main = $rows->firstWhere('locale', 'ar') ?? $rows->first(fn ($r) => filled($r['name'] ?? null));
+        if ($main) {
+            $validated['name'] = $main['name'] ?? null;
+            $validated['description'] = $main['description'] ?? null;
+        }
+        if (blank($validated['name'] ?? null)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['translations' => __('أدخل الاسم في ترجمة واحدة على الأقل')]);
+        }
     }
 
     public function destroy(City $city)

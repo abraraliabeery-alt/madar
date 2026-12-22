@@ -23,7 +23,7 @@
             <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div class="rounded-xl border border-gray-200 dark:border-secondary-800 bg-gray-50 dark:bg-secondary-950 p-5">
                     <div class="text-sm text-gray-700 dark:text-gray-200 font-semibold">
-                        {{ app()->getLocale() === 'en' ? 'Soon' : 'قريبًا' }}
+                        {{ app()->getLocale() === 'en' ? 'Soon' : 'قريبا' }}
                     </div>
                     <div class="mt-2 text-sm text-gray-600 dark:text-gray-300">
                         {{ app()->getLocale() === 'en' ? 'Filter by category and region.' : 'تصفية حسب الفئة والمنطقة.' }}
@@ -31,7 +31,7 @@
                 </div>
                 <div class="rounded-xl border border-gray-200 dark:border-secondary-800 bg-gray-50 dark:bg-secondary-950 p-5">
                     <div class="text-sm text-gray-700 dark:text-gray-200 font-semibold">
-                        {{ app()->getLocale() === 'en' ? 'Soon' : 'قريبًا' }}
+                        {{ app()->getLocale() === 'en' ? 'Soon' : 'قريبا' }}
                     </div>
                     <div class="mt-2 text-sm text-gray-600 dark:text-gray-300">
                         {{ app()->getLocale() === 'en' ? 'Verified profiles and contacts.' : 'ملفات موثقة وبيانات تواصل.' }}
@@ -39,7 +39,7 @@
                 </div>
                 <div class="rounded-xl border border-gray-200 dark:border-secondary-800 bg-gray-50 dark:bg-secondary-950 p-5">
                     <div class="text-sm text-gray-700 dark:text-gray-200 font-semibold">
-                        {{ app()->getLocale() === 'en' ? 'Soon' : 'قريبًا' }}
+                        {{ app()->getLocale() === 'en' ? 'Soon' : 'قريبا' }}
                     </div>
                     <div class="mt-2 text-sm text-gray-600 dark:text-gray-300">
                         {{ app()->getLocale() === 'en' ? 'Request quotes from suppliers.' : 'طلب عروض أسعار من الموردين.' }}

@@ -3,20 +3,37 @@
 namespace App\Services;
 
 use App\Models\Quote;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\ChromePdf;
+use Illuminate\Http\Response;
 
 class QuotePdfService
 {
-    public function download(Quote $quote): StreamedResponse
+    public function download(Quote $quote): Response
     {
         $quote->load(['items', 'terms', 'discounts', 'facility']);
 
-        $facility = $quote->facility;
-        $setting = $facility->setting;
-        $customization = $facility->customization;
+        $html = view('facility.quotes.pdf', [
+            'quote' => $quote,
+            'facility' => $quote->facility,
+            'setting' => $quote->facility->setting,
+            'customization' => $quote->facility->customization,
+        ])->render();
 
-        return Pdf::loadView('facility.quotes.pdf', compact('quote', 'facility', 'setting', 'customization'))
-            ->stream("quote-{$quote->quote_number}.pdf");
+        $letterhead = \App\Support\FacilityLetterhead::for($quote->facility);
+
+        $binary = ChromePdf::fromHtml($html)
+            ->windowSize(1280, 960)
+            ->setOption('displayHeaderFooter', true)
+            ->setOption('headerTemplate', $letterhead->headerHtml(__('عرض سعر') . ' — ' . $quote->quote_number))
+            ->setOption('footerTemplate', $letterhead->footerHtml())
+            ->format('A4')
+            ->showBackground()
+            ->margins(30, 12, 18, 12)
+            ->pdf();
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="quote-'.$quote->quote_number.'.pdf"',
+        ]);
     }
 }

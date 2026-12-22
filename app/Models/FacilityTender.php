@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class FacilityTender extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Models\Concerns\TranslatesFields;
 
     protected $fillable = [
         'facility_id',
@@ -27,5 +27,10 @@ class FacilityTender extends Model
     public function facility()
     {
         return $this->belongsTo(Facility::class);
+    }
+
+    public function translations()
+    {
+        return $this->hasMany(FacilityTenderTranslation::class);
     }
 }

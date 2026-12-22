@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>التقرير التنفيذي — {{ $facility->name ?? '' }}</title>
+    <title>{{ __('التقرير التنفيذي —') }} {{ $facility->name ?? '' }}</title>
     <style>
         body { font-family: 'DejaVu Sans', sans-serif; direction: rtl; font-size: 11px; color: #333; }
         h1 { font-size: 18px; margin-bottom: 4px; }
@@ -19,19 +19,19 @@
     </style>
 </head>
 <body>
-    <h1>التقرير التنفيذي — {{ $facility->name ?? '' }}</h1>
-    <div class="meta">تاريخ التقرير: {{ now()->format('Y-m-d H:i') }}</div>
+    <h1>{{ __('التقرير التنفيذي —') }} {{ $facility->name ?? '' }}</h1>
+    <div class="meta">{{ __('تاريخ التقرير:') }} {{ now()->format('Y-m-d H:i') }}</div>
 
     <table class="kpis">
         <tr>
-            <td><div class="v">{{ $occupancyRate }}%</div><div class="l">نسبة الإشغال ({{ $occupiedUnits }}/{{ $totalUnits }})</div></td>
-            <td><div class="v">{{ $collectionRate }}%</div><div class="l">نسبة التحصيل</div></td>
-            <td><div class="v green">{{ number_format($totalCollected, 0) }}</div><div class="l">إجمالي التحصيل</div></td>
-            <td><div class="v red">{{ number_format($totalArrears, 0) }}</div><div class="l">المتأخرات</div></td>
+            <td><div class="v">{{ $occupancyRate }}%</div><div class="l">{{ __('نسبة الإشغال (') }}{{ $occupiedUnits }}/{{ $totalUnits }})</div></td>
+            <td><div class="v">{{ $collectionRate === null ? '—' : $collectionRate . '%' }}</div><div class="l">{{ __('نسبة التحصيل') }}</div></td>
+            <td><div class="v green">{{ number_format($totalCollected, 0) }}</div><div class="l">{{ __('إجمالي التحصيل') }}</div></td>
+            <td><div class="v red">{{ number_format($totalArrears, 0) }}</div><div class="l">{{ __('المتأخرات') }}</div></td>
         </tr>
     </table>
 
-    <h2>إيراد آخر 6 أشهر</h2>
+    <h2>{{ __('إيراد آخر 6 أشهر') }}</h2>
     <table>
         <tr>
             @foreach($months as $m)<th>{{ $m['label'] }}</th>@endforeach
@@ -41,9 +41,9 @@
         </tr>
     </table>
 
-    <h2>أعلى العقارات تحصيلاً</h2>
+    <h2>{{ __('أعلى العقارات تحصيلا') }}</h2>
     <table>
-        <thead><tr><th>العقار</th><th>إجمالي المحصّل</th></tr></thead>
+        <thead><tr><th>{{ __('العقار') }}</th><th>{{ __('إجمالي المحصل') }}</th></tr></thead>
         <tbody>
             @forelse($topProducts as $tp)
                 <tr>
@@ -51,14 +51,14 @@
                     <td>{{ number_format($tp->total, 0) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="2">لا بيانات</td></tr>
+                <tr><td colspan="2">{{ __('لا بيانات') }}</td></tr>
             @endforelse
         </tbody>
     </table>
 
-    <h2>عقود تنتهي خلال 60 يوم ({{ $expiringContracts->count() }})</h2>
+    <h2>{{ __('عقود تنتهي خلال 60 يوم (') }}{{ $expiringContracts->count() }})</h2>
     <table>
-        <thead><tr><th>العقد</th><th>العقار</th><th>المستأجر</th><th>تاريخ الانتهاء</th></tr></thead>
+        <thead><tr><th>{{ __('العقد') }}</th><th>{{ __('العقار') }}</th><th>{{ __('المستأجر') }}</th><th>{{ __('تاريخ الانتهاء') }}</th></tr></thead>
         <tbody>
             @forelse($expiringContracts as $c)
                 <tr>
@@ -68,19 +68,19 @@
                     <td>{{ $c->end_date?->format('Y-m-d') }}</td>
                 </tr>
             @empty
-                <tr><td colspan="4">لا عقود منتهية قريباً</td></tr>
+                <tr><td colspan="4">{{ __('لا عقود منتهية قريبا') }}</td></tr>
             @endforelse
         </tbody>
     </table>
 
-    <h2>رادار المخاطر</h2>
+    <h2>{{ __('رادار المخاطر') }}</h2>
     <table>
-        <thead><tr><th>المؤشر</th><th>العدد</th></tr></thead>
+        <thead><tr><th>{{ __('المؤشر') }}</th><th>{{ __('العدد') }}</th></tr></thead>
         <tbody>
-            <tr><td>وحدات شاغرة +60 يوم</td><td class="{{ $vacantLong ? 'red' : '' }}">{{ $vacantLong }}</td></tr>
-            <tr><td>صيانة مفتوحة +14 يوم</td><td class="{{ $agingMaintenance ? 'red' : '' }}">{{ $agingMaintenance }}</td></tr>
-            <tr><td>عقود متأخرة +15 يوم</td><td class="{{ $criticalContracts ? 'red' : '' }}">{{ $criticalContracts }}</td></tr>
-            <tr><td>صيانة مفتوحة حالياً</td><td>{{ $openMaintenance }}</td></tr>
+            <tr><td>{{ __('وحدات شاغرة +60 يوم') }}</td><td class="{{ $vacantLong ? 'red' : '' }}">{{ $vacantLong }}</td></tr>
+            <tr><td>{{ __('صيانة مفتوحة +14 يوم') }}</td><td class="{{ $agingMaintenance ? 'red' : '' }}">{{ $agingMaintenance }}</td></tr>
+            <tr><td>{{ __('عقود متأخرة +15 يوم') }}</td><td class="{{ $criticalContracts ? 'red' : '' }}">{{ $criticalContracts }}</td></tr>
+            <tr><td>{{ __('صيانة مفتوحة حاليا') }}</td><td>{{ $openMaintenance }}</td></tr>
         </tbody>
     </table>
 </body>

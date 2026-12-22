@@ -526,7 +526,7 @@
         return statuses[status] || status;
     }
 
-    // تطبيق الفلاتر تلقائياً
+    // تطبيق الفلاتر تلقائيا
     $(document).ready(function() {
         $('#filterForm select, #filterForm input').on('change', function() {
             // Auto-submit بعد تأخير قصير للإدخال النصي

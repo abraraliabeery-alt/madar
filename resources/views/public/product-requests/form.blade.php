@@ -9,7 +9,7 @@
                 ابحث عن عقارك بطريقة ذكية
             </h1>
             <p class="text-lg text-gray-600 dark:text-gray-300">
-                اكتب أو تكلم بصوتك، وسنساعدك في إيجاد ما تبحث عنه فوراً.
+                اكتب أو تكلم بصوتك، وسنساعدك في إيجاد ما تبحث عنه فورا.
             </p>
         </div>
 
@@ -176,7 +176,7 @@
     function renderMatches(matches) {
         matchesGrid.innerHTML = '';
         if (matches.length === 0) {
-            matchesGrid.innerHTML = '<p class="col-span-full text-center text-gray-500 dark:text-gray-400">لا توجد نتائج مطابقة حالياً.</p>';
+            matchesGrid.innerHTML = '<p class="col-span-full text-center text-gray-500 dark:text-gray-400">لا توجد نتائج مطابقة حاليا.</p>';
             return;
         }
         matches.forEach(m => {

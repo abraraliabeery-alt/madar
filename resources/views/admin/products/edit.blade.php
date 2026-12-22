@@ -125,7 +125,7 @@
                                                 <option value="">{{ __('admin.products.select_status') }}</option>
                                                 @foreach($statuses as $status)
                                                     <option value="{{ $status->id }}" {{ old('status_id', $product->status ? $product->status->id : '') == $status->id ? 'selected' : '' }}>
-                                                        {{ $status->name }}
+                                                        {{ $status instanceof \App\Models\Status ? ($status->getTranslatedName() ?: $status->name) : $status->name }}
                                                     </option>
                                                 @endforeach
                                             </select>
@@ -139,7 +139,7 @@
                                             <label for="owner_user_id" class="form-label">{{ __('admin.products.owner') }} <span class="text-danger">*</span></label>
                                             <select class="form-select @error('owner_user_id') is-invalid @enderror" id="owner_user_id" name="owner_user_id" required>
                                                 <option value="">{{ __('admin.products.select_owner') }}</option>
-                                                @foreach($facilities as $facility)
+                                                @foreach($facilities->filter(fn ($f) => $f->owner) as $facility)
                                                     <option value="{{ $facility->owner->id }}" {{ old('owner_user_id', $product->owner_user_id) == $facility->owner->id ? 'selected' : '' }}>
                                                         {{ $facility->owner->name }}
                                                     </option>
@@ -334,8 +334,8 @@ $(document).ready(function() {
             loadAttributesByCategory(categoryId);
             loadFeaturesByCategory(categoryId);
         } else {
-            $('#attributes-container').html('<p class="text-muted">اختر فئة أولاً لعرض الخصائص المتاحة</p>');
-            $('#features-container').html('<p class="text-muted">اختر فئة أولاً لعرض المميزات المتاحة</p>');
+            $('#attributes-container').html('<p class="text-muted">اختر فئة أولا لعرض الخصائص المتاحة</p>');
+            $('#features-container').html('<p class="text-muted">اختر فئة أولا لعرض المميزات المتاحة</p>');
         }
     });
 

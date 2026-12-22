@@ -7,5 +7,5 @@ use Illuminate\Http\Request;
 
 class ApiAdminProductController extends Controller
 {
-    // أضف الدوال لاحقاً
+    // أضف الدوال لاحقا
 }

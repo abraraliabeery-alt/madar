@@ -37,7 +37,7 @@
             <div class="space-y-3">
                 @forelse($report['by_type'] as $type => $amount)
                     <div class="flex justify-between items-center">
-                        <span class="text-gray-600">{{ $type ?: __('financial.uncategorized') }}</span>
+                        <span class="text-gray-600">{{ \App\Models\JournalEntry::referenceLabel($type) ?: ($type ?: __('financial.uncategorized')) }}</span>
                         <span class="font-semibold">{{ number_format($amount, 2) }}</span>
                     </div>
                 @empty
@@ -79,8 +79,8 @@
                     @forelse($report['entries']->sortByDesc('entry_date') as $entry)
                         <tr>
                             <td class="px-6 py-3">{{ \Carbon\Carbon::parse($entry->entry_date)->format('Y-m-d') }}</td>
-                            <td class="px-6 py-3">{{ $entry->description }}</td>
-                            <td class="px-6 py-3">{{ $entry->reference_type ?? '—' }}</td>
+                            <td class="px-6 py-3">{{ \App\Support\GeneratedText::show($entry->description) }}</td>
+                            <td class="px-6 py-3">{{ \App\Models\JournalEntry::referenceLabel($entry->reference_type) ?: '—' }}</td>
                             <td class="px-6 py-3 font-semibold text-green-600">{{ number_format($entry->amount, 2) }}</td>
                         </tr>
                     @empty

@@ -15,7 +15,7 @@
 
 <form method="GET" class="card p-3 mb-4 row g-2 flex-row">
     <div class="col-md-3"><select name="facility_id" class="form-select"><option value="">{{ __('admin.all_facilities') }}</option>@foreach($facilities as $f)<option value="{{ $f->id }}" {{ request('facility_id') == $f->id ? 'selected' : '' }}>{{ $f->name }}</option>@endforeach</select></div>
-    <div class="col-md-2"><select name="type" class="form-select"><option value="">{{ __('admin.all_types') }}</option>@foreach(['sale','rent_monthly','rent_yearly','rent_daily'] as $t)<option value="{{ $t }}" {{ request('type') == $t ? 'selected' : '' }}>{{ $t }}</option>@endforeach</select></div>
+    <div class="col-md-2"><select name="type" class="form-select"><option value="">{{ __('admin.all_types') }}</option>@foreach(['sale','rent_monthly','rent_yearly','rent_daily'] as $t)<option value="{{ $t }}" {{ request('type') == $t ? 'selected' : '' }}>{{ __('offers.' . $t) }}</option>@endforeach</select></div>
     <div class="col-md-2"><select name="status" class="form-select"><option value="">{{ __('admin.all_statuses') }}</option><option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>{{ __('admin.active') }}</option><option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>{{ __('admin.inactive') }}</option><option value="expired" {{ request('status') == 'expired' ? 'selected' : '' }}>{{ __('admin.expired') }}</option></select></div>
     <div class="col-md-3"><input type="text" name="search" class="form-control" placeholder="{{ __('admin.search') }}" value="{{ request('search') }}"></div>
     <div class="col-md-2"><button class="btn btn-primary w-100">{{ __('admin.filter') }}</button></div>

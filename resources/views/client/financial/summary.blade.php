@@ -328,7 +328,7 @@ function printSummary() {
 // دالة تصدير الملخص
 function exportSummary() {
     // يمكن إضافة منطق التصدير هنا
-    alert('سيتم إضافة ميزة التصدير قريباً');
+    alert('سيتم إضافة ميزة التصدير قريبا');
 }
 </script>
 @endsection

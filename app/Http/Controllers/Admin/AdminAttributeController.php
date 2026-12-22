@@ -16,7 +16,7 @@ class AdminAttributeController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Attribute::with(['category.parent', 'translations'])->withCount('products');
+        $query = Attribute::global()->with(['category.parent', 'translations'])->withCount('products');
 
         // Filter by main category (sector)
         if ($request->filled('main_category_id')) {

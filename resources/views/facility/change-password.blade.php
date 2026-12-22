@@ -13,21 +13,21 @@
             <form method="POST" action="{{ route('facility.change-password.update') }}">
                 @csrf
                 <div class="mb-3">
-                    <label class="form-label">كلمة المرور الحالية</label>
+                    <label class="form-label">{{ __('كلمة المرور الحالية') }}</label>
                     <input type="password" name="current_password" class="form-control @error('current_password') is-invalid @enderror" required>
                     @error('current_password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">كلمة المرور الجديدة</label>
+                    <label class="form-label">{{ __('كلمة المرور الجديدة') }}</label>
                     <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" required minlength="8">
                     @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">تأكيد كلمة المرور</label>
+                    <label class="form-label">{{ __('تأكيد كلمة المرور') }}</label>
                     <input type="password" name="password_confirmation" class="form-control" required>
                 </div>
                 <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-lock me-1"></i> تحديث كلمة المرور
+                    <i class="fas fa-lock me-1"></i> {{ __('تحديث كلمة المرور') }}
                 </button>
             </form>
         </div>

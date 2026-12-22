@@ -25,7 +25,7 @@
                         <option value="">كل الحالات</option>
                         @foreach($statuses as $status)
                             <option value="{{ $status->id }}" {{ request('status_id') == $status->id ? 'selected' : '' }}>
-                                {{ $status->name }}
+                                {{ $status instanceof \App\Models\Status ? ($status->getTranslatedName() ?: $status->name) : $status->name }}
                             </option>
                         @endforeach
                     </select>
@@ -167,8 +167,8 @@
                             <td>
                                 <div class="d-flex align-items-center">
                                     <div class="avatar me-2 d-none d-sm-inline-block">
-                                        @if($contract->user->avatar)
-                                            <img src="{{ asset($contract->user->avatar) }}" alt="avatar" class="rounded-circle" width="32">
+                                        @if($contract->user?->avatar)
+                                            <img src="{{ asset($contract->user?->avatar) }}" alt="avatar" class="rounded-circle" width="32">
                                         @else
                                             <div class="avatar-placeholder rounded-circle">
                                                 <i class="fas fa-user"></i>
@@ -176,8 +176,8 @@
                                         @endif
                                     </div>
                                     <div>
-                                        <a href="{{ route('admin.users.show', $contract->user) }}" class="text-decoration-none">
-                                            {{ $contract->user->name }}
+                                        <a href="{{ $contract->user ? route('admin.users.show', $contract->user) : '#' }}" class="text-decoration-none">
+                                            {{ $contract->client_display_name }}
                                         </a>
                                         <div class="small text-muted d-md-none">
                                             {{ $contract->product->name ?? 'عقار' }}

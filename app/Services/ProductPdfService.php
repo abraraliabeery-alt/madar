@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Spatie\Browsershot\Browsershot;
 
 class ProductPdfService
 {
@@ -27,20 +26,13 @@ class ProductPdfService
 
         $headerHtml = $this->headerHtml($product, $options);
 
-        $binary = Browsershot::html($html)
-            ->setNodeModulePath(base_path('node_modules'))
-            ->setChromePath('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe')
+        $binary = \App\Support\ChromePdf::fromHtml($html)
             ->windowSize(1920, 1080)
             ->deviceScaleFactor(2)
-            ->addChromiumArguments(['--no-sandbox', '--disable-setuid-sandbox'])
-            ->timeout(180)
-            ->setOption('protocolTimeout', 180000)
-            ->setOption('waitUntil', 'load')
             ->setOption('preferCSSPageSize', true)
             ->setOption('displayHeaderFooter', true)
             ->setOption('headerTemplate', $headerHtml)
             ->setOption('footerTemplate', '<style>html,body{margin:0;padding:0;} .pdf-footer{width:100%; height:12mm; line-height:12mm; font-size:16px; font-weight:700; color:#0b1220; background:transparent; padding:0 5%; box-sizing:border-box;} .pdf-footer .pageNumber{float:left;}</style><div class="pdf-footer"><span class="pageNumber"></span></div>')
-            ->showBackground()
             ->margins(36, 0, 12, 0)
             ->pdf();
 
@@ -137,7 +129,7 @@ class ProductPdfService
 
     private function buildHtml(Product $product, array $options, string $locale): string
     {
-        $product->loadMissing(['facility', 'category', 'city', 'neighborhood', 'street', 'building', 'project', 'package', 'owner', 'seller', 'statuses', 'features', 'attributes.translations', 'activeOffers']);
+        $product->loadMissing(['facility', 'category', 'city', 'neighborhood', 'street', 'package', 'owner', 'seller', 'statuses', 'features', 'attributes.translations', 'activeOffers']);
         $baseUrl = $this->assetBaseUrl();
 
         $format = (string) ($options['format'] ?? 'presentation');

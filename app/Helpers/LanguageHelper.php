@@ -9,6 +9,22 @@ class LanguageHelper
     /**
      * Get current language
      */
+    /**
+     * Translate a free-text label coming from data (role name, category name, array label) through the
+     * JSON translations. Returns the original text when there is no translation or when the text happens
+     * to match a translation group name (e.g. "facility"), so it can never output an array.
+     */
+    public static function label($text): string
+    {
+        $text = (string) $text;
+        if ($text === '') {
+            return '';
+        }
+        $translated = __($text);
+
+        return is_string($translated) ? $translated : $text;
+    }
+
     public static function getCurrentLanguage()
     {
         return app(LanguageService::class)->getCurrentLanguage();

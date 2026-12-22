@@ -144,19 +144,19 @@ class TaxRate extends Model
     public static function getTaxTypes()
     {
         return [
-            'vat' => 'ضريبة القيمة المضافة',
-            'income_tax' => 'ضريبة الدخل',
-            'withholding' => 'ضريبة الاستقطاع',
-            'stamp_tax' => 'ضريبة الدمغة',
-            'other' => 'أخرى',
+            'vat' => __('ضريبة القيمة المضافة'),
+            'income_tax' => __('ضريبة الدخل'),
+            'withholding' => __('ضريبة الاستقطاع'),
+            'stamp_tax' => __('ضريبة الدمغة'),
+            'other' => __('أخرى'),
         ];
     }
 
     public static function getCalculationMethods()
     {
         return [
-            'percentage' => 'نسبة مئوية',
-            'fixed_amount' => 'مبلغ ثابت',
+            'percentage' => __('نسبة مئوية'),
+            'fixed_amount' => __('مبلغ ثابت'),
         ];
     }
 

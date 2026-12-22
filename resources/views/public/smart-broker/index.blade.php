@@ -34,7 +34,7 @@
 <div class="wrap">
   <h1>🏠 وسيط عقارات ذكي — تشغيل تلقائي</h1>
   <p class="sub">
-    لا يوجد أي إدخال يدوي. النظام يعمل تلقائيًا:
+    لا يوجد أي إدخال يدوي. النظام يعمل تلقائيا:
     <br />
     <b>مصادر ثابتة:</b> haraj.com.sa + aqar.fm
     <br />
@@ -98,7 +98,7 @@
   var DEFAULT_QUERY = '((site:haraj.com.sa OR site:aqar.fm) (مطلوب OR أبحث OR ابحث OR للبيع OR للايجار OR للإيجار) (شقة OR أرض OR فيلا) الرياض)';
   var DEFAULT_LIMIT = 10;
 
-  // 🔑 مفتاحك (يفضل تغييره/تدويره لاحقًا)
+  // 🔑 مفتاحك (يفضل تغييره/تدويره لاحقا)
   var CSE_KEY = 'AIzaSyCRhVloKESDZRHDiOUCbYhZE4WjCSCjoY4';
   
 
@@ -260,8 +260,8 @@
 
         log('حلول سريعة لو بقي 403:');
         log('1) تأكدي Custom Search API Enabled في نفس مشروع المفتاح.');
-        log('2) مؤقتًا: API Key > Application restrictions = None.');
-        log('3) جرّبي الرابط مباشرة: https://www.googleapis.com/customsearch/v1?key=YOUR_KEY&cx=' + CSE_CX + '&q=شقة الرياض');
+        log('2) مؤقتا: API Key > Application restrictions = None.');
+        log('3) جربي الرابط مباشرة: https://www.googleapis.com/customsearch/v1?key=YOUR_KEY&cx=' + CSE_CX + '&q=شقة الرياض');
       });
   }
 

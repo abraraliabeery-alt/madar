@@ -236,7 +236,10 @@ class AdminFacilityController extends Controller
                 ->withInput();
         }
 
-        $facilityData = $request->except(['logo', 'cover_image', 'translations', 'name', 'description']);
+        $facilityData = $request->except(['logo', 'cover_image', 'translations', 'name', 'description', 'phone_number', 'status_id']);
+        // The form's phone_number is the facility's phone column; its status is the statuses relation
+        $facilityData['phone'] = $request->input('phone_number');
+        $facilityData['name'] = $firstTranslationName;
 
         // معالجة الشعار
         if ($request->hasFile('logo')) {
@@ -259,6 +262,7 @@ class AdminFacilityController extends Controller
         }
 
         $facility->update($facilityData);
+        $facility->statuses()->sync([(int) $request->input('status_id')]);
 
         $incomingLocales = [];
         foreach ($incomingTranslations as $translationData) {
@@ -335,6 +339,17 @@ class AdminFacilityController extends Controller
 
         $status = $facility->is_featured ? 'إضافة' : 'إزالة من';
         return redirect()->back()->with('success', "تم {$status} المميزات بنجاح");
+    }
+
+    /**
+     * تفعيل / إيقاف المساعد الذكي في لوحة تحكم المنشأة
+     */
+    public function toggleAiAssistant(Facility $facility)
+    {
+        $enabled = ! \App\Support\FacilityAiAssistant::isEnabledFor($facility);
+        \App\Support\FacilityAiAssistant::setEnabled($facility, $enabled);
+
+        return redirect()->back()->with('success', $enabled ? 'تم تفعيل المساعد الذكي لهذه المنشأة' : 'تم إيقاف المساعد الذكي لهذه المنشأة');
     }
 
     /**

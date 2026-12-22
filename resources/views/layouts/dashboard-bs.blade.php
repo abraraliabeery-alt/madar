@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar', 'ur'], true) ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
 
-    @if(app()->getLocale() === 'ar')
+    @if(in_array(app()->getLocale(), ['ar', 'ur'], true))
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     @else
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -381,11 +381,14 @@
             color: var(--brand-brown) !important;
         }
     </style>
+    @if(request()->routeIs('facility.*'))
+        <link rel="manifest" href="{{ asset('employee.webmanifest') }}">
+    @endif
 </head>
 <body class="bg-light">
 @php
     $u = auth()->user();
-    $isRtl = app()->getLocale() === 'ar';
+    $isRtl = in_array(app()->getLocale(), ['ar', 'ur'], true);
 
     $rolePrefix = null;
     if ($u && method_exists($u, 'hasRole')) {
@@ -454,7 +457,7 @@
                 </div>
             @endif
 
-            <button class="btn btn-sm btn-outline-light" type="button" data-theme-toggle aria-label="Toggle theme">
+            <button class="btn btn-sm btn-outline-light" type="button" data-theme-toggle aria-label="{{ __('تبديل المظهر') }}">
                 <i class="fas fa-moon"></i>
             </button>
 
@@ -528,7 +531,7 @@
         </div>
 
         <a class="navbar-brand fw-bold d-inline-flex align-items-center p-1" href="{{ \Illuminate\Support\Facades\Route::has('public.home') ? route('public.home') : '#' }}">
-            <img src="{{ asset('images/madar-negotiation-icon.svg') }}" alt="مدار التفاوض" class="brand-logo" style="width:72px;height:72px">
+            <img src="{{ asset('images/madar-negotiation-icon.svg') }}" alt="{{ __('مدار التفاوض') }}" class="brand-logo" style="width:72px;height:72px">
         </a>
     </div>
 </nav>
@@ -539,7 +542,7 @@
             <div class="bg-white {{ $isRtl ? 'border-start' : 'border-end' }} dash-sidebar dash-sidebar-inner">
                 <div class="p-3 border-bottom">
                     <div class="d-flex align-items-center {{ $isRtl ? 'justify-content-end' : 'justify-content-start' }}">
-                        <button class="btn btn-outline-secondary btn-sm d-none d-lg-inline-flex align-items-center" type="button" id="sidebarCollapseToggle" aria-label="Toggle sidebar">
+                        <button class="btn btn-outline-secondary btn-sm d-none d-lg-inline-flex align-items-center" type="button" id="sidebarCollapseToggle" aria-label="{{ __('إظهار القائمة الجانبية أو إخفاؤها') }}">
                             <i class="fas fa-bars" id="sidebarCollapseIcon"></i>
                         </button>
                     </div>
@@ -570,46 +573,46 @@
                         @if($u && $u->hasRole('facility'))
                             <a href="{{ route('facility.dashboard') }}" class="list-group-item list-group-item-action dash-link {{ request()->routeIs('facility.dashboard') ? 'active' : '' }}">
                                 <i class="fas fa-home me-2"></i>
-                                <span class="dash-label">لوحة المنشأة</span>
+                                <span class="dash-label">{{ __('لوحة المنشأة') }}</span>
                             </a>
                             <a href="{{ route('facility.products.index') }}" class="list-group-item list-group-item-action dash-link {{ request()->routeIs('facility.products.*') ? 'active' : '' }}">
                                 <i class="fas fa-box me-2"></i>
-                                <span class="dash-label">المنتجات</span>
+                                <span class="dash-label">{{ __('المنتجات') }}</span>
                             </a>
                             <a href="{{ route('facility.execution-requests.workspace') }}" class="list-group-item list-group-item-action dash-link {{ request()->routeIs('facility.execution-requests.*') ? 'active' : '' }}">
                                 <i class="fas fa-gavel me-2"></i>
-                                <span class="dash-label">طلبات التنفيذ</span>
+                                <span class="dash-label">{{ __('طلبات التنفيذ') }}</span>
                             </a>
                             <a href="{{ route('facility.tasks.index') }}" class="list-group-item list-group-item-action dash-link {{ request()->routeIs('facility.tasks.*') ? 'active' : '' }}">
                                 <i class="fas fa-list-check me-2"></i>
-                                <span class="dash-label">المهام</span>
+                                <span class="dash-label">{{ __('المهام') }}</span>
                             </a>
                             <a href="{{ route('facility.financial.dashboard') }}" class="list-group-item list-group-item-action dash-link {{ request()->routeIs('facility.financial.*') ? 'active' : '' }}">
                                 <i class="fas fa-coins me-2"></i>
-                                <span class="dash-label">النظام المالي</span>
+                                <span class="dash-label">{{ __('النظام المالي') }}</span>
                             </a>
                         @endif
 
                         @if($u && $u->hasRole('admin'))
                             <a href="{{ route('admin.dashboard') }}" class="list-group-item list-group-item-action dash-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                                 <i class="fas fa-gauge-high me-2"></i>
-                                <span class="dash-label">لوحة النظام</span>
+                                <span class="dash-label">{{ __('لوحة النظام') }}</span>
                             </a>
                             <a href="{{ route('admin.users.index') }}" class="list-group-item list-group-item-action dash-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                                 <i class="fas fa-users me-2"></i>
-                                <span class="dash-label">المستخدمين</span>
+                                <span class="dash-label">{{ __('المستخدمين') }}</span>
                             </a>
                             <a href="{{ route('admin.facilities.index') }}" class="list-group-item list-group-item-action dash-link {{ request()->routeIs('admin.facilities.*') ? 'active' : '' }}">
                                 <i class="fas fa-building me-2"></i>
-                                <span class="dash-label">المنشآت</span>
+                                <span class="dash-label">{{ __('المنشآت') }}</span>
                             </a>
                             <a href="{{ route('admin.products.index') }}" class="list-group-item list-group-item-action dash-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
                                 <i class="fas fa-box me-2"></i>
-                                <span class="dash-label">المشاريع</span>
+                                <span class="dash-label">{{ __('المشاريع') }}</span>
                             </a>
                             <a href="{{ route('admin.bookings.index') }}" class="list-group-item list-group-item-action dash-link {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
                                 <i class="fas fa-calendar-check me-2"></i>
-                                <span class="dash-label">الحجوزات</span>
+                                <span class="dash-label">{{ __('الحجوزات') }}</span>
                             </a>
                         @endif
                     </div>
@@ -668,46 +671,46 @@
             @if($u && $u->hasRole('facility'))
                 <a href="{{ route('facility.dashboard') }}" class="list-group-item list-group-item-action {{ request()->routeIs('facility.dashboard') ? 'active' : '' }}">
                     <i class="fas fa-home me-2"></i>
-                    لوحة المنشأة
+                    {{ __('لوحة المنشأة') }}
                 </a>
                 <a href="{{ route('facility.products.index') }}" class="list-group-item list-group-item-action {{ request()->routeIs('facility.products.*') ? 'active' : '' }}">
                     <i class="fas fa-box me-2"></i>
-                    المنتجات
+                    {{ __('المنتجات') }}
                 </a>
                 <a href="{{ route('facility.execution-requests.workspace') }}" class="list-group-item list-group-item-action {{ request()->routeIs('facility.execution-requests.*') ? 'active' : '' }}">
                     <i class="fas fa-gavel me-2"></i>
-                    طلبات التنفيذ
+                    {{ __('طلبات التنفيذ') }}
                 </a>
                 <a href="{{ route('facility.tasks.index') }}" class="list-group-item list-group-item-action {{ request()->routeIs('facility.tasks.*') ? 'active' : '' }}">
                     <i class="fas fa-list-check me-2"></i>
-                    المهام
+                    {{ __('المهام') }}
                 </a>
                 <a href="{{ route('facility.financial.dashboard') }}" class="list-group-item list-group-item-action {{ request()->routeIs('facility.financial.*') ? 'active' : '' }}">
                     <i class="fas fa-coins me-2"></i>
-                    النظام المالي
+                    {{ __('النظام المالي') }}
                 </a>
             @endif
 
             @if($u && $u->hasRole('admin'))
                 <a href="{{ route('admin.dashboard') }}" class="list-group-item list-group-item-action {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                     <i class="fas fa-gauge-high me-2"></i>
-                    لوحة النظام
+                    {{ __('لوحة النظام') }}
                 </a>
                 <a href="{{ route('admin.users.index') }}" class="list-group-item list-group-item-action {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                     <i class="fas fa-users me-2"></i>
-                    المستخدمين
+                    {{ __('المستخدمين') }}
                 </a>
                 <a href="{{ route('admin.facilities.index') }}" class="list-group-item list-group-item-action {{ request()->routeIs('admin.facilities.*') ? 'active' : '' }}">
                     <i class="fas fa-building me-2"></i>
-                    المنشآت
+                    {{ __('المنشآت') }}
                 </a>
                 <a href="{{ route('admin.products.index') }}" class="list-group-item list-group-item-action {{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
                     <i class="fas fa-box me-2"></i>
-                    المشاريع
+                    {{ __('المشاريع') }}
                 </a>
                 <a href="{{ route('admin.bookings.index') }}" class="list-group-item list-group-item-action {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
                     <i class="fas fa-calendar-check me-2"></i>
-                    الحجوزات
+                    {{ __('الحجوزات') }}
                 </a>
             @endif
         </div>
@@ -738,6 +741,8 @@
         });
     })();
 </script>
+@include('partials.form-assist')
 @stack('scripts')
+@include('facility.partials.live-notifications')
 </body>
 </html>

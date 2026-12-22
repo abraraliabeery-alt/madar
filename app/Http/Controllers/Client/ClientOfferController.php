@@ -116,7 +116,7 @@ class ClientOfferController extends Controller
 
         return response()->json([
             'success' => false,
-            'message' => __('يجب تسجيل الدخول أولاً')
+            'message' => __('يجب تسجيل الدخول أولا')
         ], 401);
     }
 
@@ -137,7 +137,7 @@ class ClientOfferController extends Controller
 
         return response()->json([
             'success' => false,
-            'message' => __('يجب تسجيل الدخول أولاً')
+            'message' => __('يجب تسجيل الدخول أولا')
         ], 401);
     }
 
@@ -158,7 +158,7 @@ class ClientOfferController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => __('تم إرسال طلبك بنجاح. سنتواصل معك قريباً.')
+            'message' => __('تم إرسال طلبك بنجاح. سنتواصل معك قريبا.')
         ]);
     }
 
@@ -176,7 +176,7 @@ class ClientOfferController extends Controller
         if (!Auth::check()) {
             return response()->json([
                 'success' => false,
-                'message' => __('يجب تسجيل الدخول أولاً')
+                'message' => __('يجب تسجيل الدخول أولا')
             ], 401);
         }
 

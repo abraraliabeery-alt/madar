@@ -61,25 +61,16 @@ class SearchService
 
         // Filter by rooms (bedrooms attribute)
         if ($request->has('rooms')) {
-            $query->whereHas('attributes', function ($attributeQuery) use ($request) {
-                $attributeQuery->where('key', 'bedrooms')
-                    ->where('product_attribute_values.value', $request->rooms);
-            });
+            \App\Support\ProductAttributes::whereValue($query, 'bedrooms', '=', $request->rooms);
         }
 
         // Filter by area range (area attribute)
         if ($request->has('min_area')) {
-            $query->whereHas('attributes', function ($attributeQuery) use ($request) {
-                $attributeQuery->where('key', 'area')
-                    ->whereRaw('CAST(product_attribute_values.value AS DECIMAL(10,2)) >= ?', [$request->min_area]);
-            });
+            \App\Support\ProductAttributes::whereValue($query, 'area', '>=', $request->min_area);
         }
 
         if ($request->has('max_area')) {
-            $query->whereHas('attributes', function ($attributeQuery) use ($request) {
-                $attributeQuery->where('key', 'area')
-                    ->whereRaw('CAST(product_attribute_values.value AS DECIMAL(10,2)) <= ?', [$request->max_area]);
-            });
+            \App\Support\ProductAttributes::whereValue($query, 'area', '<=', $request->max_area);
         }
 
         // Location search
@@ -100,7 +91,7 @@ class SearchService
         if ($sortBy === 'price') {
             $query->orderByRaw('(SELECT MIN(price) FROM offers WHERE offers.product_id = products.id) ' . $sortOrder);
         } elseif ($sortBy === 'area') {
-            $query->orderByRaw('(SELECT CAST(value AS DECIMAL(10,2)) FROM product_attribute_values JOIN attributes ON attributes.id = product_attribute_values.attribute_id WHERE product_attribute_values.product_id = products.id AND attributes.key = "area" LIMIT 1) ' . $sortOrder);
+            $query->orderByRaw('(SELECT ' . \App\Support\ProductAttributes::numberSql() . ' FROM attribute_values JOIN attributes ON attributes.id = attribute_values.attribute_id WHERE attribute_values.entity_type = \'product\' AND attribute_values.entity_id = products.id AND attributes.key = "area" LIMIT 1) ' . $sortOrder);
         } else {
             $query->orderBy($sortBy, $sortOrder);
         }

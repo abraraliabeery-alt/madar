@@ -52,30 +52,30 @@ class FacilityFinancialController extends Controller
 
         // الإحصائيات الأساسية
         $stats = [
-            'total_offers' => $facility->offers()->count(),
-            'active_offers' => $facility->offers()->where('is_active', true)->count(),
+            'total_offers' => $facility->offers()->count() + $facility->executionBids()->count(),
+            'active_offers' => $facility->offers()->where('is_active', true)->count() + $facility->executionBids()->where('status', 'pending')->count(),
             'total_contracts' => $facility->contracts()->count(),
             'active_contracts' => $facility->contracts()->where('status', 'active')->count(),
             'pending_contracts' => $facility->contracts()->where('status', 'draft')->count(),
             'total_revenue' => $facility->contracts()
                 ->where('status', 'active')
                 ->sum(DB::raw('COALESCE(total_amount, 0) + COALESCE(deposit_amount, 0)')),
-            'received_payments' => $facility->payments()
+            'received_payments' => \App\Services\FinancialStatsService::arPayments($facility)
                 ->where('status', 'confirmed')
                 ->sum('amount'),
-            'pending_payments' => $facility->payments()
+            'pending_payments' => \App\Services\FinancialStatsService::arPayments($facility)
                 ->where('status', 'pending')
                 ->sum('amount'),
         ];
 
-        // الذمم المدينة والمتأخرات (اعتماداً على الفواتير الحالية)
-        $invoicesQuery = $facility->invoices();
+        // الذمم المدينة والمتأخرات (اعتمادا على الفواتير الحالية)
+        $invoicesQuery = \App\Services\FinancialStatsService::arInvoices($facility);
         $receivablesTotal = (float) $invoicesQuery->sum(DB::raw('COALESCE(amount,0) - COALESCE(paid_amount,0)'));
-        $overdueInvoicesCount = (int) $facility->invoices()
+        $overdueInvoicesCount = (int) \App\Services\FinancialStatsService::arInvoices($facility)
             ->where('status', 'sent')
             ->where('due_date', '<', Carbon::now())
             ->count();
-        $overdueAmount = (float) $facility->invoices()
+        $overdueAmount = (float) \App\Services\FinancialStatsService::arInvoices($facility)
             ->where('status', 'sent')
             ->where('due_date', '<', Carbon::now())
             ->sum(DB::raw('COALESCE(amount,0) - COALESCE(paid_amount,0)'));
@@ -83,31 +83,31 @@ class FacilityFinancialController extends Controller
         // أعمار الديون (aging) للفواتير المتأخرة
         $now = Carbon::now();
         $aging = [
-            'd0_30' => (float) $facility->invoices()
+            'd0_30' => (float) \App\Services\FinancialStatsService::arInvoices($facility)
                 ->where('status', 'sent')
                 ->whereBetween('due_date', [$now->copy()->subDays(30), $now])
                 ->sum(DB::raw('COALESCE(amount,0) - COALESCE(paid_amount,0)')),
-            'd31_60' => (float) $facility->invoices()
+            'd31_60' => (float) \App\Services\FinancialStatsService::arInvoices($facility)
                 ->where('status', 'sent')
                 ->whereBetween('due_date', [$now->copy()->subDays(60), $now->copy()->subDays(31)])
                 ->sum(DB::raw('COALESCE(amount,0) - COALESCE(paid_amount,0)')),
-            'd61_90' => (float) $facility->invoices()
+            'd61_90' => (float) \App\Services\FinancialStatsService::arInvoices($facility)
                 ->where('status', 'sent')
                 ->whereBetween('due_date', [$now->copy()->subDays(90), $now->copy()->subDays(61)])
                 ->sum(DB::raw('COALESCE(amount,0) - COALESCE(paid_amount,0)')),
-            'd90_plus' => (float) $facility->invoices()
+            'd90_plus' => (float) \App\Services\FinancialStatsService::arInvoices($facility)
                 ->where('status', 'sent')
                 ->where('due_date', '<', $now->copy()->subDays(90))
                 ->sum(DB::raw('COALESCE(amount,0) - COALESCE(paid_amount,0)')),
         ];
 
-        // معدل التحصيل = المدفوع المؤكد خلال آخر 30 يوم / إجمالي مستحقات آخر 30 يوم (افتراضيًا)
+        // معدل التحصيل = المدفوع المؤكد خلال آخر 30 يوم / إجمالي مستحقات آخر 30 يوم (افتراضيا)
         $last30From = Carbon::now()->subDays(30);
-        $collectedLast30 = (float) $facility->payments()
+        $collectedLast30 = (float) \App\Services\FinancialStatsService::arPayments($facility)
             ->where('status', 'confirmed')
             ->where('payment_date', '>=', $last30From)
             ->sum('amount');
-        $dueLast30 = (float) $facility->invoices()
+        $dueLast30 = (float) \App\Services\FinancialStatsService::arInvoices($facility)
             ->where('created_at', '>=', $last30From)
             ->sum(DB::raw('COALESCE(amount,0)'));
         $collectionRate = $dueLast30 > 0 ? round(($collectedLast30 / $dueLast30) * 100, 1) : 0.0;
@@ -116,7 +116,7 @@ class FacilityFinancialController extends Controller
         $monthlyRevenue = [];
         for ($i = 5; $i >= 0; $i--) {
             $date = Carbon::now()->subMonths($i);
-            $revenue = $facility->payments()
+            $revenue = \App\Services\FinancialStatsService::arPayments($facility)
                 ->where('status', 'confirmed')
                 ->whereYear('payment_date', $date->year)
                 ->whereMonth('payment_date', $date->month)
@@ -506,11 +506,11 @@ class FacilityFinancialController extends Controller
 
         try {
             if ($validated['status'] === 'active' && $contract->status === 'draft') {
-                // تفعيل العقد وإنشاء الفواتير
-                $this->contractService->activateContract($contract->id, $validated['notes'] ?? null);
+                // تفعيل العقد
+                $this->contractService->updateContractStatus($contract, 'active');
             } elseif ($validated['status'] === 'cancelled') {
-                // إلغاء العقد
-                $this->contractService->cancelContract($contract->id, $validated['notes'] ?? null);
+                // إلغاء العقد (إشعارات دائنة لفواتيره المفتوحة)
+                $this->contractService->cancelContract($contract, $validated['notes'] ?? null);
             } else {
                 // تحديث عادي
                 $contract->update([
@@ -609,30 +609,18 @@ class FacilityFinancialController extends Controller
 
         try {
             DB::transaction(function () use ($payment) {
-                // تحديث حالة الدفعة
-                $payment->update(['status' => 'confirmed']);
-                $contract = $payment->contract;
-
-                // تحديث الفاتورة إن وجدت
-                if ($payment->invoice_id) {
-                    $invoice = $payment->invoice;
-                    $invoice->increment('paid_amount', $payment->amount);
-                    
-                    // تحديث حالة الفاتورة إذا تم دفعها بالكامل
-                    if ($invoice->paid_amount >= $invoice->amount) {
-                        $invoice->update(['status' => 'paid']);
-                    }
+                $payment = $payment->newQuery()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
+                if ($payment->rawStatus() === 'confirmed') {
+                    return;
                 }
-
-                // إنشاء قيد محاسبي
-                AccountingEntry::create([
-                    'contract_id' => $contract->id,
-                    'entry_type' => 'payment_received',
-                    'account_type' => 'cash',
-                    'amount' => $payment->amount,
-                    'description' => "تأكيد دفعة رقم {$payment->id} للعقد {$contract->contract_number}",
-                    'entry_date' => Carbon::now(),
-                ]);
+                if ($payment->rawStatus() !== 'pending') {
+                    throw new \DomainException(__('يمكن تأكيد دفعة معلقة فقط'));
+                }
+                if ($payment->invoice_id) {
+                    $payment->setRelation('invoice', $payment->invoice()->lockForUpdate()->firstOrFail());
+                }
+                $payment->confirm();
+                $payment->createAccountingEntries();
             });
 
             return response()->json([
@@ -702,7 +690,7 @@ class FacilityFinancialController extends Controller
                 ->where('status', 'active')
                 ->whereBetween('created_at', [$dateFrom, $dateTo])
                 ->count(),
-            'commission_earned' => 0, // سيتم حسابها لاحقاً
+            'commission_earned' => 0, // سيتم حسابها لاحقا
         ];
 
         // حساب العمولات

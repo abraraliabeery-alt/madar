@@ -18,8 +18,8 @@ return [
     'facilities' => 'المنشآت',
     'view_properties' => 'عرض المشاريع',
     'view_facilities' => 'عرض المنشآت',
-    'no_cities_available' => 'لا توجد مدن متاحة حالياً',
-    'check_back_later' => 'تحقق مرة أخرى لاحقاً',
+    'no_cities_available' => 'لا توجد مدن متاحة حاليا',
+    'check_back_later' => 'تحقق مرة أخرى لاحقا',
     'load_more_cities' => 'تحميل المزيد من المدن',
 
     // Search section

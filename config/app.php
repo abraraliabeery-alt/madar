@@ -71,7 +71,11 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'UTC'),
+
+    // Proxies / load balancers in front of the app ("*" or comma-separated IPs), so HTTPS links,
+    // secure cookies and per-IP rate limits see the real scheme and client IP. Empty = none.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
 
     /*
     |--------------------------------------------------------------------------

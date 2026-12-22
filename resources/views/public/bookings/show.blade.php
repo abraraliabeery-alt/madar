@@ -97,11 +97,11 @@
                             <h3 class="text-sm font-medium text-gray-500 mb-2">الوقت المفضل</h3>
                             <p class="text-gray-900">
                                 @if($booking->preferred_time == 'morning')
-                                    صباحاً (9:00 - 12:00)
+                                    صباحا (9:00 - 12:00)
                                 @elseif($booking->preferred_time == 'afternoon')
                                     بعد الظهر (12:00 - 17:00)
                                 @elseif($booking->preferred_time == 'evening')
-                                    مساءً (17:00 - 20:00)
+                                    مساء (17:00 - 20:00)
                                 @else
                                     {{ $booking->preferred_time }}
                                 @endif
@@ -306,9 +306,9 @@
                         <select name="preferred_time" required 
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary-500 focus:border-primary-500">
                             <option value="">اختر الوقت</option>
-                            <option value="morning">صباحاً (9:00 - 12:00)</option>
+                            <option value="morning">صباحا (9:00 - 12:00)</option>
                             <option value="afternoon">بعد الظهر (12:00 - 17:00)</option>
-                            <option value="evening">مساءً (17:00 - 20:00)</option>
+                            <option value="evening">مساء (17:00 - 20:00)</option>
                         </select>
                     </div>
                     

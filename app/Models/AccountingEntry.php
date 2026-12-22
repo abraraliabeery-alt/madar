@@ -8,9 +8,105 @@ use Carbon\Carbon;
 
 class AccountingEntry extends Model
 {
-    use HasFactory;
+    use \App\Models\Concerns\Auditable;
+    use HasFactory, Concerns\GuardsClosedPeriods;
+
+    /** Set only while the year-end close posts its closing journal into (possibly closed) periods. */
+    public static bool $bypassPeriodLock = false;
+
+    public function periodDate()
+    {
+        return $this->entry_date ?? now();
+    }
+
+    public function originalPeriodDate()
+    {
+        return $this->getOriginal('entry_date');
+    }
+
+    public function lockedFields(): array
+    {
+        return ['amount', 'account_id', 'entry_type', 'entry_date', 'facility_id', 'tax_amount'];
+    }
+
+    // Keep the period lock until the insert commits, including for automatic postings.
+    protected function performInsert(\Illuminate\Database\Eloquent\Builder $query)
+    {
+        return $this->getConnection()->transaction(fn () => parent::performInsert($query));
+    }
+
+    protected static function booted(): void
+    {
+        // Several automatic entries (payments, invoices, contracts) are created without
+        // created_by/entry_date; fill sensible defaults so the NOT NULL columns never fail.
+        static::creating(function (AccountingEntry $entry) {
+            // Reports filter the ledger by company: a line always carries its account's company
+            if (blank($entry->facility_id) && $entry->account_id) {
+                $entry->facility_id = ChartOfAccount::whereKey($entry->account_id)->value('facility_id');
+            }
+            if (blank($entry->created_by)) {
+                $entry->created_by = \Illuminate\Support\Facades\Auth::id()
+                    ?? ($entry->facility_id ? Facility::whereKey($entry->facility_id)->value('owner_user_id') : null);
+            }
+            if (blank($entry->entry_date)) {
+                $entry->entry_date = Carbon::now()->toDateString();
+            }
+            $entry->assignPostingPeriod();
+            // Every line belongs to a journal header (the open posting, or one per document and date)
+            if (blank($entry->journal_entry_id)) {
+                $entry->journal_entry_id = \App\Services\JournalService::headerFor($entry)->id;
+            }
+            // Cost centre: the project the entry belongs to, when it can be told (never blocks a posting)
+            if (blank($entry->cost_center_id)) {
+                try {
+                    $entry->cost_center_id = \App\Services\CostCenterService::resolve($entry);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
+            // A developer building its own project capitalises execution costs into the project (1420)
+            \App\Support\DevelopmentCapitalisation::redirect($entry);
+        });
+        static::created(function (AccountingEntry $entry) {
+            \App\Support\DevelopmentCapitalisation::record($entry);
+            if ($entry->journal_entry_id) {
+                \App\Services\JournalService::touchTotals((int) $entry->journal_entry_id);
+            }
+        });
+        // Any change to the ledger invalidates the company's cached report figures
+        $bump = function (AccountingEntry $entry) {
+            \App\Support\Performance\LedgerVersion::bump($entry->facility_id ? (int) $entry->facility_id : null);
+            if ($entry->wasChanged('facility_id') && $entry->getOriginal('facility_id')) {
+                \App\Support\Performance\LedgerVersion::bump((int) $entry->getOriginal('facility_id'));
+            }
+        };
+        static::saved($bump);
+        static::deleted($bump);
+    }
+
+    private function assignPostingPeriod(): void
+    {
+        $date = $this->entry_date->toDateString();
+        $periods = AccountingPeriod::where('facility_id', $this->facility_id)
+            ->whereDate('start_date', '<=', $date)
+            ->whereDate('end_date', '>=', $date)
+            ->orderBy('id')->lockForUpdate()->get();
+        if (!self::$bypassPeriodLock && $periods->contains(fn ($period) => $period->status !== 'open')) {
+            throw new \DomainException(__('التاريخ ضمن فترة محاسبية مغلقة أو مقفلة'));
+        }
+        if ($this->period_id !== null) {
+            if (!$periods->contains('id', $this->period_id)) {
+                throw new \DomainException(__('الفترة المختارة لا تطابق المنشأة وتاريخ القيد'));
+            }
+        } elseif ($periods->isNotEmpty()) {
+            $this->period_id = ($periods->firstWhere('is_current', true) ?? $periods->first())->id;
+        } elseif (!self::$bypassPeriodLock && AccountingPeriod::where('facility_id', $this->facility_id)->exists()) {
+            throw new \DomainException(__('لا توجد فترة محاسبية مفتوحة لهذا التاريخ'));
+        }
+    }
 
     protected $fillable = [
+        'journal_entry_id', // رأس القيد
         'entry_type', // 'debit', 'credit'
         'account_id', // ID from chart_of_accounts
         'account_type', // 'revenue', 'receivable', 'commission', 'liability', 'expense'
@@ -20,6 +116,7 @@ class AccountingEntry extends Model
         'reference_id',
         'contract_id',
         'facility_id',
+        'cost_center_id', // مركز التكلفة
         'period_id', // accounting period
         'tax_rate_id', // tax rate applied
         'tax_amount', // calculated tax amount
@@ -29,6 +126,8 @@ class AccountingEntry extends Model
         'reversed_by', // who reversed it
         'reversed_at', // when it was reversed
         'reversal_reason', // reason for reversal
+        'bank_reconciliation_id',
+        'reconciled_at',
     ];
 
     protected $casts = [
@@ -55,9 +154,19 @@ class AccountingEntry extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function journal()
+    {
+        return $this->belongsTo(JournalEntry::class, 'journal_entry_id');
+    }
+
     public function account()
     {
         return $this->belongsTo(ChartOfAccount::class, 'account_id');
+    }
+
+    public function costCenter()
+    {
+        return $this->belongsTo(CostCenter::class);
     }
 
     public function period()
@@ -111,6 +220,14 @@ class AccountingEntry extends Model
         return $query->where('facility_id', $facilityId);
     }
 
+    /** Leave out the year-end closing journals (for profit-and-loss reports of a period). */
+    public function scopeExcludingClosing($query)
+    {
+        $col = $query->getModel()->getTable() . '.reference_type';
+
+        return $query->where(fn ($q) => $q->whereNull($col)->orWhere($col, '!=', 'year_close'));
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_reversed', false);
@@ -129,12 +246,12 @@ class AccountingEntry extends Model
     // Accessors
     public function getFormattedAmountAttribute()
     {
-        return number_format($this->amount, 2) . ' ريال';
+        return number_format($this->amount, 2) . __(' ريال');
     }
 
     public function getFormattedTaxAmountAttribute()
     {
-        return number_format($this->tax_amount, 2) . ' ريال';
+        return number_format($this->tax_amount, 2) . __(' ريال');
     }
 
     public function getTotalAmountAttribute()
@@ -144,114 +261,98 @@ class AccountingEntry extends Model
 
     public function getFormattedTotalAmountAttribute()
     {
-        return number_format($this->total_amount, 2) . ' ريال';
+        return number_format($this->total_amount, 2) . __(' ريال');
     }
 
     // Methods
     public function reverse($reversedBy, $reason = null)
     {
-        if ($this->is_reversed) {
-            return false;
-        }
+        return $this->getConnection()->transaction(function () use ($reversedBy, $reason) {
+            $original = self::whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+            if ($original->is_reversed) {
+                return false;
+            }
 
-        $this->is_reversed = true;
-        $this->reversed_by = $reversedBy;
-        $this->reversed_at = Carbon::now();
-        $this->reversal_reason = $reason;
-        $this->save();
+            $original->assignPostingPeriod();
+            $original->is_reversed = true;
+            $original->reversed_by = $reversedBy;
+            $original->reversed_at = Carbon::now();
+            $original->reversal_reason = $reason;
+            $original->save();
 
-        // إنشاء قيد معكوس
-        $reversalEntry = self::create([
-            'entry_type' => $this->entry_type === 'debit' ? 'credit' : 'debit',
-            'account_id' => $this->account_id,
-            'account_type' => $this->account_type,
-            'amount' => $this->amount,
-            'description' => 'إلغاء: ' . $this->description,
-            'reference_type' => 'reversal',
-            'reference_id' => $this->id,
-            'contract_id' => $this->contract_id,
-            'facility_id' => $this->facility_id,
-            'period_id' => $this->period_id,
-            'tax_rate_id' => $this->tax_rate_id,
-            'tax_amount' => $this->tax_amount,
-            'created_by' => $reversedBy,
-            'entry_date' => Carbon::now()->toDateString(),
-        ]);
+            // إنشاء قيد معكوس
+            $reversalEntry = self::create([
+                'entry_type' => $original->entry_type === 'debit' ? 'credit' : 'debit',
+                'account_id' => $original->account_id,
+                'account_type' => $original->account_type,
+                'amount' => $original->amount,
+                'description' => 'إلغاء: ' . $original->description,
+                'reference_type' => 'reversal',
+                'reference_id' => $original->id,
+                'contract_id' => $original->contract_id,
+                'facility_id' => $original->facility_id,
+                'period_id' => $original->period_id,
+                'tax_rate_id' => $original->tax_rate_id,
+                'tax_amount' => $original->tax_amount,
+                'created_by' => $reversedBy,
+                'entry_date' => $original->entry_date,
+            ]);
+            $original->account?->updateBalance($original->amount, $reversalEntry->entry_type);
 
-        return $reversalEntry;
+            return $reversalEntry;
+        });
     }
 
     public function canBeReversed()
     {
         return !$this->is_reversed && 
                $this->period && 
-               $this->period->status !== 'locked';
+               $this->period->status === 'open';
     }
 
     // Static Methods
-    public static function createDoubleEntry($debitAccountId, $creditAccountId, $amount, $description, $facilityId, $periodId, $referenceType = null, $referenceId = null, $contractId = null, $taxRateId = null, $createdBy = null)
+    public static function createDoubleEntry($debitAccountId, $creditAccountId, $amount, $description, $facilityId, $periodId, $referenceType = null, $referenceId = null, $contractId = null, $taxRateId = null, $createdBy = null, $entryDate = null)
     {
-        $entries = [];
-
-        // قيد مدين
-        $entries[] = self::create([
-            'entry_type' => 'debit',
-            'account_id' => $debitAccountId,
-            'account_type' => ChartOfAccount::find($debitAccountId)->account_type,
-            'amount' => $amount,
-            'description' => $description,
-            'reference_type' => $referenceType,
-            'reference_id' => $referenceId,
-            'contract_id' => $contractId,
-            'facility_id' => $facilityId,
-            'period_id' => $periodId,
-            'tax_rate_id' => $taxRateId,
-            'created_by' => $createdBy,
-            'entry_date' => Carbon::now()->toDateString(),
-        ]);
-
-        // قيد دائن
-        $entries[] = self::create([
-            'entry_type' => 'credit',
-            'account_id' => $creditAccountId,
-            'account_type' => ChartOfAccount::find($creditAccountId)->account_type,
-            'amount' => $amount,
-            'description' => $description,
-            'reference_type' => $referenceType,
-            'reference_id' => $referenceId,
-            'contract_id' => $contractId,
-            'facility_id' => $facilityId,
-            'period_id' => $periodId,
-            'tax_rate_id' => $taxRateId,
-            'created_by' => $createdBy,
-            'entry_date' => Carbon::now()->toDateString(),
-        ]);
-
-        return $entries;
-    }
-
-    protected static function resolvePeriodId($facilityId)
-    {
-        return AccountingPeriod::where('facility_id', $facilityId)
-            ->where('is_current', true)
-            ->value('id')
-            ?: AccountingPeriod::where('facility_id', $facilityId)
-                ->whereDate('start_date', '<=', now())
-                ->whereDate('end_date', '>=', now())
-                ->value('id');
+        return \App\Services\JournalService::record((int) $facilityId, $description, $referenceType, $referenceId, function () use ($debitAccountId, $creditAccountId, $amount, $description, $facilityId, $periodId, $referenceType, $referenceId, $contractId, $taxRateId, $createdBy, $entryDate) {
+            $accounts = ChartOfAccount::where('facility_id', $facilityId)
+                ->whereIn('id', [$debitAccountId, $creditAccountId])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            if ($accounts->count() !== 2) {
+                throw new \DomainException(__('اختر حسابين مختلفين تابعين للمنشأة'));
+            }
+            if ($taxRateId && !TaxRate::where('facility_id', $facilityId)->whereKey($taxRateId)->exists()) {
+                throw new \DomainException(__('معدل الضريبة لا يتبع المنشأة'));
+            }
+            $entries = [];
+            foreach (['debit' => $debitAccountId, 'credit' => $creditAccountId] as $side => $accountId) {
+                $account = $accounts->get($accountId);
+                $entries[] = self::create([
+                    'entry_type' => $side,
+                    'account_id' => $accountId,
+                    'account_type' => $account->account_type,
+                    'amount' => $amount,
+                    'description' => $description,
+                    'reference_type' => $referenceType,
+                    'reference_id' => $referenceId,
+                    'contract_id' => $contractId,
+                    'facility_id' => $facilityId,
+                    'period_id' => $periodId,
+                    'tax_rate_id' => $taxRateId,
+                    'created_by' => $createdBy,
+                    'entry_date' => $entryDate ?? today(),
+                ]);
+                $account->updateBalance($amount, $side);
+            }
+            return $entries;
+        }, ['date' => $entryDate ?? today(), 'source' => $referenceType === 'manual' ? 'manual' : 'system', 'created_by' => $createdBy]);
     }
 
     public static function createRevenueEntry($amount, $description, $contractId, $facilityId, $referenceType = null, $referenceId = null, $accountId = null, $createdBy = null, $periodId = null)
     {
-        $periodId = $periodId ?: self::resolvePeriodId($facilityId);
         $createdBy = $createdBy ?: \Illuminate\Support\Facades\Auth::id();
         // البحث عن حساب الإيرادات
         $revenueAccount = $accountId ? 
             ChartOfAccount::find($accountId) : 
-            ChartOfAccount::where('facility_id', $facilityId)
-                ->where('account_type', 'revenue')
-                ->where('account_code', '4100')
-                ->first();
+            ChartOfAccount::forCode((int) $facilityId, '4100');
 
         if (!$revenueAccount) {
             throw new \Exception('Revenue account not found');
@@ -275,15 +376,11 @@ class AccountingEntry extends Model
 
     public static function createReceivableEntry($amount, $description, $contractId, $facilityId, $referenceType = null, $referenceId = null, $accountId = null, $createdBy = null, $periodId = null)
     {
-        $periodId = $periodId ?: self::resolvePeriodId($facilityId);
         $createdBy = $createdBy ?: \Illuminate\Support\Facades\Auth::id();
         // البحث عن حساب الذمم المدينة
         $receivableAccount = $accountId ? 
             ChartOfAccount::find($accountId) : 
-            ChartOfAccount::where('facility_id', $facilityId)
-                ->where('account_type', 'asset')
-                ->where('account_code', '1300')
-                ->first();
+            ChartOfAccount::forCode((int) $facilityId, '1300');
 
         if (!$receivableAccount) {
             throw new \Exception('Receivable account not found');
@@ -307,11 +404,31 @@ class AccountingEntry extends Model
 
     public static function createCommissionEntry($amount, $description, $contractId, $facilityId, $referenceType = null, $referenceId = null, $createdBy = null, $periodId = null)
     {
-        $periodId = $periodId ?: self::resolvePeriodId($facilityId);
+        // Both sides: commission expense against the commission owed to the platform
+        ChartOfAccount::ensure((int) $facilityId, '5690', 'عمولات المنصة', 'Platform commissions', 'expense', 'operating_expense', 'debit');
+        ChartOfAccount::ensure((int) $facilityId, '2240', 'عمولات مستحقة للمنصة', 'Commissions payable to the platform', 'liability', 'current_liability', 'credit');
+        self::postToAccount('5690', 'debit', $amount, $description, $facilityId, $referenceType, $referenceId, $contractId, $createdBy, $periodId);
+
+        return self::postToAccount('2240', 'credit', $amount, $description, $facilityId, $referenceType, $referenceId, $contractId, $createdBy, $periodId);
+    }
+
+    /**
+     * قيد على حساب محدد بالكود — للقيود العامة (ضريبة، مصروفات، بنوك)
+     */
+    public static function postToAccount(string $accountCode, string $entryType, $amount, $description, $facilityId, $referenceType = null, $referenceId = null, $contractId = null, $createdBy = null, $periodId = null)
+    {
+        $account = ChartOfAccount::forCode((int) ($facilityId), $accountCode);
+
+        if (!$account) {
+            throw new \Exception("Account not found: {$accountCode} for facility {$facilityId}");
+        }
+
         $createdBy = $createdBy ?: \Illuminate\Support\Facades\Auth::id();
+
         return self::create([
-            'entry_type' => 'debit',
-            'account_type' => 'expense',
+            'entry_type' => $entryType,
+            'account_id' => $account->id,
+            'account_type' => $account->account_type,
             'amount' => $amount,
             'description' => $description,
             'reference_type' => $referenceType,
@@ -326,15 +443,11 @@ class AccountingEntry extends Model
 
     public static function createLiabilityEntry($amount, $description, $contractId, $facilityId, $referenceType = null, $referenceId = null, $accountId = null, $createdBy = null, $periodId = null)
     {
-        $periodId = $periodId ?: self::resolvePeriodId($facilityId);
         $createdBy = $createdBy ?: \Illuminate\Support\Facades\Auth::id();
         // البحث عن حساب الخصوم
         $liabilityAccount = $accountId ? 
             ChartOfAccount::find($accountId) : 
-            ChartOfAccount::where('facility_id', $facilityId)
-                ->where('account_type', 'liability')
-                ->where('account_code', '2100')
-                ->first();
+            ChartOfAccount::forCode((int) $facilityId, '2100');
 
         if (!$liabilityAccount) {
             throw new \Exception('Liability account not found');
@@ -359,10 +472,7 @@ class AccountingEntry extends Model
     public static function createCashEntry($amount, $description, $facilityId, $periodId, $referenceType = null, $referenceId = null, $createdBy = null)
     {
         // البحث عن حساب النقدية
-        $cashAccount = ChartOfAccount::where('facility_id', $facilityId)
-            ->where('account_type', 'asset')
-            ->where('account_code', '1100')
-            ->first();
+        $cashAccount = ChartOfAccount::forCode((int) $facilityId, '1100');
 
         if (!$cashAccount) {
             throw new \Exception('Cash account not found');

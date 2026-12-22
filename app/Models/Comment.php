@@ -18,6 +18,11 @@ class Comment extends Model
     ];
 
     // العلاقات
+    public function replies()
+    {
+        return $this->hasMany(self::class, 'parent_comment_id')->oldest();
+    }
+
     public function product()
     {
         return $this->belongsTo(Product::class);

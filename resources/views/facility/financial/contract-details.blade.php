@@ -75,7 +75,7 @@
             <h6 class="card-title text-muted">{{ __('financial.product_info') }}</h6>
             @if($contract->offer?->product || $contract->product)
                 @php $product = $contract->offer?->product ?? $contract->product; @endphp
-                <p class="mb-1"><strong>{{ $product->name }}</strong></p>
+                <p class="mb-1"><strong>{{ $product->getTranslatedTitle() }}</strong></p>
                 <p class="mb-0 text-muted">{{ $product->location ?? '' }}</p>
             @else
                 <p class="text-muted mb-0">—</p>
@@ -142,7 +142,7 @@
                     <tr>
                         <td>{{ \Carbon\Carbon::parse($payment->payment_date)->format('d/m/Y') }}</td>
                         <td>{{ $payment->reference_number ?? '—' }}</td>
-                        <td>{{ $payment->payment_method }}</td>
+                        <td>{{ __('enums.payment_method.' . $payment->payment_method) !== 'enums.payment_method.' . $payment->payment_method ? __('enums.payment_method.' . $payment->payment_method) : $payment->payment_method }}</td>
                         <td>{{ number_format($payment->amount, 2) }}</td>
                         <td><span class="badge bg-{{ $payment->status === 'confirmed' ? 'success' : ($payment->status === 'pending' ? 'warning' : 'danger') }}">{{ $payment->status }}</span></td>
                     </tr>

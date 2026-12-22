@@ -83,7 +83,7 @@
                                     @error('order')
                                         <span class="invalid-feedback">{{ $message }}</span>
                                     @enderror
-                                    <small class="form-text text-muted">الأرقام الأقل تظهر أولاً</small>
+                                    <small class="form-text text-muted">الأرقام الأقل تظهر أولا</small>
                                 </div>
 
                                 <div class="form-group">

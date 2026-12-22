@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
 
     // Hero Section
     'hero' => [
@@ -356,4 +356,11 @@ return [
         'check_email' => '请查看您的邮箱。',
     ],
 
-];
+], [
+    'contact' => [
+        'methods' => [
+            'skype' => 'Skype',
+            'whatsapp' => 'WhatsApp',
+        ],
+    ],
+]);

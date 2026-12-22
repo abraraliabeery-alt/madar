@@ -42,11 +42,11 @@
         <div class="max-w-5xl mx-auto text-start">
             <div class="search-card bg-black/45 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl overflow-hidden">
                 <div class="divide-y divide-white/10">
-                    <button type="button" class="accordion-trigger" onclick="toggleHomeSection('home-basic')" aria-expanded="false" aria-controls="home-basic">
+                    <button type="button" class="accordion-trigger" onclick="toggleHomeSection('home-basic')" aria-expanded="true" aria-controls="home-basic">
                         <span>{{ __('general.home.quick_search') }}</span>
-                        <i class="fas fa-chevron-down" data-accordion-icon="home-basic"></i>
+                        <i class="fas fa-chevron-up" data-accordion-icon="home-basic"></i>
                     </button>
-                    <div id="home-basic" class="px-4 sm:px-5 pb-5 hidden">
+                    <div id="home-basic" class="px-4 sm:px-5 pb-5">
                         @if(\App\Helpers\PlatformModeHelper::getMode() === \App\Helpers\PlatformModeHelper::MODE_CONTRACTING)
                             <form action="{{ route('public.execution.marketplace') }}" method="GET" class="search-form">
                                 <input type="text"
@@ -317,9 +317,109 @@
                     @endif
                 </div>
             </div>
+
+            {{-- Quick actions: change with the platform mode set in admin settings --}}
+            <?php
+                $heroActions = [];
+                if (\App\Helpers\PlatformModeHelper::allowsRealEstate()) {
+                    $heroActions[] = ['public.product-requests.form', 'fa-bullhorn', __('اطلب عقارا ونبحث لك')];
+                    $heroActions[] = ['public.products.map', 'fa-map-location-dot', __('تصفح على الخريطة')];
+                }
+                if (\App\Helpers\PlatformModeHelper::allowsContracting()) {
+                    $heroActions[] = ['public.project-submissions.form', 'fa-plus', __('اطرح مشروعك')];
+                    $heroActions[] = ['public.execution.marketplace', 'fa-gavel', __('المنافسات المفتوحة')];
+                    if (\App\Helpers\FacilityHelper::isMultiMode() && \App\Helpers\PlatformModeHelper::allowsRealEstate()) {
+                        $heroActions[] = ['public.facilities.index', 'fa-helmet-safety', __('دليل المقاولين')];
+                    }
+                }
+                $heroActions[] = ['public.platform', 'fa-briefcase', __('لديك شركة؟ أدرها من مدار')];
+            ?>
+            <div class="mt-5 flex flex-wrap justify-center gap-2">
+                @foreach(collect($heroActions)->unique(0) as [$actionRoute, $actionIcon, $actionLabel])
+                    @if(\Illuminate\Support\Facades\Route::has($actionRoute))
+                        <a href="{{ route($actionRoute) }}" class="hero-action text-white inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 backdrop-blur px-4 py-2 text-sm font-medium transition">
+                            <i class="fas {{ $actionIcon }} text-xs"></i>{{ $actionLabel }}
+                        </a>
+                    @endif
+                @endforeach
+            </div>
         </div>
     </div>
     </div>
+
+    <!-- For businesses: sells the platform to companies (the paying customer) -->
+    @if(\Illuminate\Support\Facades\Route::has('public.platform'))
+    <?php
+        $bizMode = \App\Helpers\PlatformModeHelper::getMode();
+        $bizAudiences = match ($bizMode) {
+            \App\Helpers\PlatformModeHelper::MODE_REAL_ESTATE => [
+                ['fa-city', __('المطورون العقاريون')],
+                ['fa-key', __('إدارة الأملاك')],
+                ['fa-handshake', __('مكاتب الوساطة')],
+                ['fa-building-user', __('ملاك العقارات')],
+            ],
+            \App\Helpers\PlatformModeHelper::MODE_CONTRACTING => [
+                ['fa-helmet-safety', __('شركات المقاولات')],
+                ['fa-people-carry-box', __('مقاولو الباطن')],
+                ['fa-industry', __('المصانع والموردون')],
+                ['fa-compass-drafting', __('المكاتب الهندسية')],
+            ],
+            default => [
+                ['fa-helmet-safety', __('شركات المقاولات')],
+                ['fa-city', __('المطورون العقاريون')],
+                ['fa-key', __('إدارة الأملاك')],
+                ['fa-industry', __('المصانع والموردون')],
+            ],
+        };
+        $bizCopy = match ($bizMode) {
+            \App\Helpers\PlatformModeHelper::MODE_REAL_ESTATE => [
+                __('هل تدير شركة تطوير أو إدارة أملاك؟'),
+                __('أدر عقاراتك وعقودك وتحصيلك ومحاسبتك من مكان واحد'),
+                __('العقد يصدر الفواتير، والدفعة تخفض المستحق، والقيد المحاسبي ينشأ تلقائيا. وتعرض عقاراتك هنا لمن يبحث عنها.'),
+            ],
+            \App\Helpers\PlatformModeHelper::MODE_CONTRACTING => [
+                __('هل تدير شركة مقاولات أو مصنعا؟'),
+                __('من عرض السعر إلى المستخلص والقيد المحاسبي، في نظام واحد'),
+                __('جداول الكميات والمشتريات والمستخلصات والفواتير مربوطة بالمشروع، فترى ربحيته لحظة بلحظة. وتستقبل طلبات التنفيذ من هنا.'),
+            ],
+            default => [
+                __('هل تدير شركة مقاولات أو تطوير أو إدارة أملاك؟'),
+                __('أدر مشاريعك وعقودك وفواتيرك ومحاسبتك من مكان واحد'),
+                __('العقد يصدر الفاتورة، والفاتورة تنشئ القيد، وأمر الشراء يحمل على المشروع. ترى ربحية كل مشروع لحظة بلحظة.'),
+            ],
+        };
+    ?>
+    <section class="home-container mb-12 sm:mb-16">
+        <div class="relative overflow-hidden rounded-3xl text-white p-6 sm:p-10 lg:p-12" style="background: radial-gradient(800px 400px at 90% -20%, rgba(85,200,184,.35), transparent 60%), linear-gradient(150deg,#0b3f3a 0%,#126b61 60%,#0f574f 100%);">
+            <div class="grid lg:grid-cols-5 gap-8 items-center">
+                <div class="lg:col-span-3">
+                    <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs sm:text-sm">
+                        <i class="fas fa-briefcase"></i>{{ $bizCopy[0] }}
+                    </span>
+                    <h2 class="mt-4 text-2xl sm:text-3xl font-extrabold leading-snug">{{ $bizCopy[1] }}</h2>
+                    <p class="mt-3 text-white/85 leading-relaxed">{{ $bizCopy[2] }}</p>
+                    <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                        <a href="{{ route('public.platform') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-[#0b3f3a] px-6 py-3 font-bold hover:bg-emerald-50 transition">
+                            {{ __('اكتشف مدار للشركات') }}<i class="fas fa-arrow-left rtl:rotate-0 ltr:rotate-180"></i>
+                        </a>
+                        @if(\Illuminate\Support\Facades\Route::has('facility.onboarding.create'))
+                        <a href="{{ route('facility.onboarding.create') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 text-white px-6 py-3 font-semibold hover:bg-white/10 transition">
+                            <i class="fas fa-building"></i>{{ __('سجل منشأتك') }}
+                        </a>
+                        @endif
+                    </div>
+                </div>
+                <ul class="lg:col-span-2 grid grid-cols-2 gap-3 text-sm">
+                    @foreach($bizAudiences as [$bizIcon, $bizLabel])
+                        <li class="flex items-center gap-3 rounded-2xl bg-white/10 border border-white/15 p-4">
+                            <i class="fas {{ $bizIcon }} text-lg text-emerald-200"></i><span class="font-semibold">{{ $bizLabel }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    </section>
+    @endif
 
     <!-- AI Majarrah-style CTA Section -->
     <section class="ai-hero w-full relative overflow-hidden bg-gradient-to-br from-emerald-50 to-white dark:from-slate-900 dark:to-emerald-950/20 py-16 sm:py-24 border-y border-emerald-100 dark:border-emerald-900/30">
@@ -404,9 +504,9 @@
             <x-multi-view-grid
                 :items="$latestExecutionRequests"
                 type="execution_requests"
-                :title="__('general.home.latest_properties')"
+                :title="__('أحدث طلبات التنفيذ')"
                 :viewAllRoute="route('public.execution.marketplace')"
-                :viewAllText="__('general.home.view_all_properties')"
+                :viewAllText="__('عرض كل المنافسات')"
                 :maxItems="6"
                 :showViewToggle="false"
                 idPrefix="execution-requests"
@@ -420,32 +520,45 @@
         <!-- Latest Products (Real Estate) -->
         @if(isset($latestProducts) && $latestProducts->count() > 0)
             @if(isset($searchCategories) && $searchCategories->count() > 0)
-                <div class="cat-filter mb-5">
-                    @if(request('category_id'))
-                        <a href="{{ request()->url() }}" onclick="filterRealEstate(''); return false;" class="chip chip-clear">
-                            <i class="fas fa-times"></i>
+                <?php
+                    $activeCatId = (string) request('category_id');
+                    $mainCats = $searchCategories->whereNull('parent_id');
+                    $openMainId = null;
+                    if ($activeCatId !== '') {
+                        $activeCat = $searchCategories->firstWhere('id', (int) $activeCatId);
+                        if ($activeCat) {
+                            $openMainId = $activeCat->parent_id ?: $activeCat->id;
+                        }
+                    }
+                    $openSubs = $openMainId ? $searchCategories->where('parent_id', $openMainId) : collect();
+                ?>
+                <div class="cat-filter mb-6">
+                    <div class="cat-mains no-scrollbar" role="tablist" aria-label="{{ __('public.common.category') }}">
+                        <a href="{{ request()->url() }}" onclick="filterRealEstate(''); return false;" class="chip chip-main {{ $activeCatId === '' ? 'is-active' : '' }}">
+                            <i class="fas fa-border-all text-xs"></i>
                             <span>{{ __('public.home.all') }}</span>
                         </a>
-                    @endif
-                    @foreach($searchCategories->whereNull('parent_id') as $mainCategory)
-                        @php($subCategories = $searchCategories->where('parent_id', $mainCategory->id))
-                        @php($isMainActive = (string) request('category_id') === (string) $mainCategory->id)
-                        <div class="cat-row">
-                            <a href="{{ request()->fullUrlWithQuery(['category_id' => $mainCategory->id]) }}" onclick="filterRealEstate({{ $mainCategory->id }}); return false;" class="chip chip-main {{ $isMainActive ? 'is-active' : '' }}">
-                                {{ $mainCategory->name }}
+                        @foreach($mainCats as $mainCategory)
+                            @php($isMainOpen = (string) $openMainId === (string) $mainCategory->id)
+                            @php($subCount = $searchCategories->where('parent_id', $mainCategory->id)->count())
+                            <a href="{{ request()->fullUrlWithQuery(['category_id' => $mainCategory->id]) }}" onclick="filterRealEstate({{ $mainCategory->id }}); return false;" class="chip chip-main {{ $isMainOpen ? 'is-active' : '' }}">
+                                <span>{{ $mainCategory->name }}</span>
+                                @if($subCount > 0)
+                                    <i class="fas fa-chevron-down text-[10px] opacity-60"></i>
+                                @endif
                             </a>
-                            @if($subCategories->count() > 0)
-                                <div class="cat-subs no-scrollbar">
-                                    @foreach($subCategories as $subCategory)
-                                        @php($isSubActive = (string) request('category_id') === (string) $subCategory->id)
-                                        <a href="{{ request()->fullUrlWithQuery(['category_id' => $subCategory->id]) }}" onclick="filterRealEstate({{ $subCategory->id }}); return false;" class="chip chip-sub {{ $isSubActive ? 'is-active' : '' }}">
-                                            {{ $subCategory->name }}
-                                        </a>
-                                    @endforeach
-                                </div>
-                            @endif
+                        @endforeach
+                    </div>
+                    @if($openSubs->count() > 0)
+                        <div class="cat-subs no-scrollbar">
+                            @foreach($openSubs as $subCategory)
+                                @php($isSubActive = $activeCatId === (string) $subCategory->id)
+                                <a href="{{ request()->fullUrlWithQuery(['category_id' => $subCategory->id]) }}" onclick="filterRealEstate({{ $subCategory->id }}); return false;" class="chip chip-sub {{ $isSubActive ? 'is-active' : '' }}">
+                                    {{ $subCategory->name }}
+                                </a>
+                            @endforeach
                         </div>
-                    @endforeach
+                    @endif
                 </div>
             @endif
 
@@ -528,6 +641,13 @@
 
 @push('styles')
 <style>
+/* Home hero sits under a transparent nav: keep its links readable over the video until the nav turns solid */
+#publicNav:not(.is-scrolled) .main-nav-link,
+#publicNav:not(.is-scrolled) .main-nav-link:hover,
+#publicNav:not(.is-scrolled) > div > div > .flex-shrink-0 a { color: #fff !important; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+#publicNav:not(.is-scrolled) .mobile-menu .main-nav-link { color: var(--brand-brown) !important; text-shadow: none; }
+.hero-action, .hero-action:hover, .hero-action:visited { color: #fff !important; }
+
 /* ==========================================================================
    Home page — responsive design system
    ========================================================================== */
@@ -939,37 +1059,11 @@ html[data-theme="dark"] .hero-scrim {
 /* --------------------------------------------------------------------------
    Category filter chips
    -------------------------------------------------------------------------- */
-.cat-filter { display: flex; flex-direction: column; gap: 0.55rem; }
-
-.cat-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.45rem 0.6rem;
-    border-radius: 0.85rem;
-    border: 1px solid var(--brand-border, rgba(0,0,0,.12));
-    background: var(--brand-bg, #fff);
-    min-width: 0;
-}
-
-/* Sub-categories scroll sideways instead of exploding the row height */
-.cat-subs {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    overflow-x: auto;
-    flex: 1 1 auto;
-    min-width: 0;
-    padding-block: 0.15rem;
-    -webkit-overflow-scrolling: touch;
-}
-.cat-subs::before {
-    content: '';
-    flex: 0 0 1px;
-    align-self: stretch;
-    background: var(--brand-border, rgba(0,0,0,.15));
-    margin-inline-end: 0.2rem;
-}
+.cat-filter { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.cat-mains { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; max-width: 100%; }
+@media (max-width: 640px) { .cat-mains { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 0.25rem; width: 100%; } }
+.cat-subs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; padding: 0.4rem 0.5rem; border-radius: 0.9rem; background: rgba(127,127,127,.08); max-width: 100%; }
+@media (max-width: 640px) { .cat-subs { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; width: 100%; } }
 
 .chip {
     display: inline-flex;
@@ -982,15 +1076,19 @@ html[data-theme="dark"] .hero-scrim {
 }
 .chip-main {
     font-weight: 700;
-    font-size: clamp(0.85rem, 0.82rem + 0.2vw, 1rem);
-    padding: 0.45rem 0.8rem;
+    font-size: clamp(0.85rem, 0.82rem + 0.2vw, 0.95rem);
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
     border: 1px solid var(--brand-border, rgba(0,0,0,.12));
+    background: var(--brand-bg, #fff);
 }
+.chip-main:hover { background: rgba(127,127,127,.12); }
 .chip-sub {
     font-weight: 600;
     font-size: clamp(0.775rem, 0.75rem + 0.15vw, 0.9rem);
-    padding: 0.35rem 0.65rem;
-    opacity: .7;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    opacity: .75;
 }
 .chip-sub:hover { opacity: 1; background: rgba(127,127,127,.12); }
 .chip-clear {

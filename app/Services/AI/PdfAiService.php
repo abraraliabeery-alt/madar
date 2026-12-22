@@ -51,7 +51,7 @@ PROMPT, [
         $result = $this->ai->json(<<<'PROMPT'
 أنت مصمم هوية بصرية لعروض عقارية سعودية. اقترح لوحة ألوان هادئة واحترافية مناسبة للاتجاه المطلوب.
 أعد JSON فقط بالمفاتيح: brand_color, accent_color, bg_color, title_color, text_color, dark_bg, dark_card, dark_title, dark_text, rationale.
-كل لون يجب أن يكون HEX من 6 خانات. اجعل تباين النص واضحًا للطباعة والشاشات، وتجنب الألوان الصارخة.
+كل لون يجب أن يكون HEX من 6 خانات. اجعل تباين النص واضحا للطباعة والشاشات، وتجنب الألوان الصارخة.
 PROMPT, [
             'direction' => $direction,
             'current_style' => $current['style'] ?? [],

@@ -243,7 +243,7 @@
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <div class="flex items-start justify-between gap-2">
                     <div>
-                        <div class="text-[11px] font-semibold text-slate-800">بيانات المنشأة (تُستخدم تلقائيًا)</div>
+                        <div class="text-[11px] font-semibold text-slate-800">بيانات المنشأة (تستخدم تلقائيا)</div>
                         <div class="text-[11px] text-slate-500 mt-0.5">لن تحتاج لإعادة تعبئة أو رفع مستندات المنشأة الثابتة إلا عند الحاجة.</div>
                     </div>
                     <div class="text-[11px] text-slate-500">{{ $myFacility->name ?? '' }}</div>
@@ -307,7 +307,7 @@
                     <div class="text-[11px] font-semibold text-slate-800">قائمة التحقق قبل الإرسال النهائي</div>
                     <div class="text-[11px] text-slate-500 mt-0.5">هذه قائمة متابعة وليست حقول إدخال. لن يسمح النظام بالإرسال النهائي حتى تكتمل العناصر المطلوبة.</div>
                 </div>
-                <div class="text-[11px] text-slate-500" x-show="saving">جارٍ حفظ المسودة...</div>
+                <div class="text-[11px] text-slate-500" x-show="saving">جار حفظ المسودة...</div>
             </div>
 
             <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
@@ -578,7 +578,7 @@
                     <div class="text-[11px] text-red-600" x-text="missingForFinal().join('، ')"></div>
                 </div>
 
-                <div class="mt-2 text-[11px] text-slate-600">يمكنك أيضًا معاينة PDF من الأزرار أدناه.</div>
+                <div class="mt-2 text-[11px] text-slate-600">يمكنك أيضا معاينة PDF من الأزرار أدناه.</div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">

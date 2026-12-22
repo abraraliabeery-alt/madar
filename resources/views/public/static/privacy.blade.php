@@ -1,126 +1,118 @@
 @extends('layouts.app')
 
-@section('title', __('Privacy Policy'))
+@section('title', __('سياسة الخصوصية'))
 
 @section('content')
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h1 class="h3 mb-0">{{ __('Privacy Policy') }}</h1>
+<?php
+    $sections = [
+        [
+            'title' => 'من نحن',
+            'body' => [
+                'مدار التفاوض منصة سعودية تربط ملاك العقار والمشاريع بالمقاولين والموردين والمصانع والمنشآت العقارية. تديرها [اسم الكيان]، سجل تجاري رقم [رقم السجل التجاري]، وعنوانها [العنوان الوطني].',
+                'توضح هذه السياسة البيانات الشخصية التي نجمعها عند استخدامك المنصة، وسبب جمعها، وكيف نحميها، وحقوقك فيها، وفق نظام حماية البيانات الشخصية في المملكة العربية السعودية ولائحته التنفيذية.',
+            ],
+        ],
+        [
+            'title' => 'البيانات التي نجمعها',
+            'list' => [
+                'بيانات التعريف والتواصل: الاسم ورقم الجوال والبريد الإلكتروني.',
+                'بيانات المشروع: عنوان المشروع ووصفه ونوعه ومدينته وميزانيته التقريبية وموعده، وما ترفعه من مخططات أو صور أو مستندات.',
+                'بيانات المنشأة: اسم المنشأة ونشاطها وسجلها التجاري ومستنداتها وبيانات موظفيها الذين تضيفهم إلى حسابها.',
+                'بيانات الاستخدام: عنوان IP ونوع المتصفح والجهاز وأوقات الدخول والصفحات التي تزورها، وتسجل لأغراض الأمان وتحسين الخدمة.',
+                'المراسلات: ما ترسله لنا عبر نموذج التواصل أو الدعم.',
+            ],
+        ],
+        [
+            'title' => 'لماذا نجمعها',
+            'list' => [
+                'لإنشاء حسابك والتحقق من رقم جوالك وتسجيل دخولك.',
+                'لعرض مشروعك في سوق المنافسات واستقبال عروض المقاولين والموردين عليه.',
+                'لتمكين المنشآت من تقديم عروضها وإدارة عقودها وأعمالها على المنصة.',
+                'للتواصل معك بخصوص طلباتك وإرسال الإشعارات المتعلقة بحسابك.',
+                'لحماية المنصة ومنع الاحتيال وإساءة الاستخدام.',
+                'للوفاء بالالتزامات النظامية، مثل الأنظمة الضريبية وطلبات الجهات المختصة.',
+            ],
+        ],
+        [
+            'title' => 'مع من نشارك بياناتك',
+            'body' => [
+                'لا نبيع بياناتك الشخصية ولا نؤجرها لأي طرف.',
+                'عندما تطرح مشروعا، تظهر للمقاولين تفاصيل المشروع فقط. اسمك ورقم جوالك وبريدك لا تظهر لهم إلا بعد موافقتك، كأن تختار عرضا أو تطلب التواصل مع مقدمه.',
+                'قد نشارك البيانات بالقدر اللازم فقط مع: مزودي الخدمات الذين نعتمد عليهم في تشغيل المنصة، مثل الاستضافة والرسائل النصية والبريد، وهم ملزمون بحمايتها. ومع الجهات الحكومية المختصة إذا طلب نظام ذلك.',
+            ],
+        ],
+        [
+            'title' => 'مدة الاحتفاظ',
+            'body' => [
+                'نحتفظ ببياناتك طوال مدة نشاط حسابك، وبعد إغلاقه بالمدة التي تتطلبها الأنظمة، مثل حفظ السجلات المحاسبية والفواتير. بعدها نحذفها أو نجعلها مجهولة الهوية.',
+                'طلبات المشاريع التي لا تنشر نحتفظ بها مدة [المدة، مثلا 12 شهرا] ثم نحذفها.',
+            ],
+        ],
+        [
+            'title' => 'حقوقك',
+            'list' => [
+                'أن تعرف كيف نجمع بياناتك ونستخدمها.',
+                'أن تطلب نسخة من بياناتك الشخصية.',
+                'أن تطلب تصحيح بياناتك أو تحديثها إذا كانت غير دقيقة.',
+                'أن تطلب حذف بياناتك متى انتفت الحاجة إليها، ما لم يلزمنا نظام بالاحتفاظ بها.',
+                'أن تسحب موافقتك على المعالجة التي تقوم على الموافقة.',
+            ],
+            'after' => 'نرد على طلبك خلال [المدة، مثلا 30 يوما] من استلامه. ويحق لك تقديم شكوى إلى الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا) إذا رأيت أن بياناتك عولجت بما يخالف النظام.',
+        ],
+        [
+            'title' => 'حماية البيانات',
+            'body' => [
+                'نستخدم اتصالا مشفرا، ونقصر الوصول إلى البيانات على من يحتاجه من فريقنا، ونفصل بيانات كل منشأة عن غيرها. ومع ذلك لا توجد وسيلة نقل أو تخزين آمنة تماما، لذلك حافظ على سرية رمز الدخول وكلمة المرور.',
+            ],
+        ],
+        [
+            'title' => 'ملفات تعريف الارتباط',
+            'body' => [
+                'نستخدم ملفات تعريف الارتباط اللازمة لتسجيل الدخول وحفظ اللغة والمظهر. تفاصيلها في صفحة سياسة ملفات تعريف الارتباط.',
+            ],
+        ],
+        [
+            'title' => 'تحديث السياسة',
+            'body' => [
+                'قد نحدث هذه السياسة. ننشر التعديل في هذه الصفحة مع تاريخ آخر تحديث، وإذا كان التعديل جوهريا نبلغك عبر المنصة أو الجوال.',
+            ],
+        ],
+    ];
+?>
+<section class="bg-slate-50 dark:bg-slate-950 py-14">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-center text-3xl font-extrabold text-slate-900 dark:text-white">{{ __('سياسة الخصوصية') }}</h1>
+        <p class="mt-3 text-center text-sm text-slate-500 dark:text-slate-400">آخر تحديث: 22 ديسمبر 2026</p>
+
+        <div class="mt-10 space-y-4">
+            @foreach($sections as $section)
+                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ $section['title'] }}</h2>
+                    @foreach($section['body'] ?? [] as $paragraph)
+                        <p class="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed">{{ $paragraph }}</p>
+                    @endforeach
+                    @if(!empty($section['list']))
+                        <ul class="mt-3 space-y-2 list-disc ps-5 text-slate-600 dark:text-slate-300 leading-relaxed">
+                            @foreach($section['list'] as $item)
+                                <li>{{ $item }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    @if(!empty($section['after']))
+                        <p class="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed">{{ $section['after'] }}</p>
+                    @endif
                 </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="content-section">
-                                <h2 class="h4 text-primary mb-3">{{ __('Information We Collect') }}</h2>
-                                <p class="text-muted">
-                                    {{ __('We collect information you provide directly to us, such as when you create an account, make a purchase, or contact us for support. This may include:') }}
-                                </p>
-                                <ul class="text-muted">
-                                    <li>{{ __('Name, email address, and contact information') }}</li>
-                                    <li>{{ __('Account credentials and profile information') }}</li>
-                                    <li>{{ __('Payment and billing information') }}</li>
-                                    <li>{{ __('Communications with our support team') }}</li>
-                                </ul>
-                            </div>
+            @endforeach
+        </div>
 
-                            <div class="content-section mt-4">
-                                <h2 class="h4 text-primary mb-3">{{ __('How We Use Your Information') }}</h2>
-                                <p class="text-muted">
-                                    {{ __('We use the information we collect to:') }}
-                                </p>
-                                <ul class="text-muted">
-                                    <li>{{ __('Provide and maintain our services') }}</li>
-                                    <li>{{ __('Process transactions and send related information') }}</li>
-                                    <li>{{ __('Send technical notices and support messages') }}</li>
-                                    <li>{{ __('Respond to your comments and questions') }}</li>
-                                    <li>{{ __('Improve our services and develop new features') }}</li>
-                                </ul>
-                            </div>
-
-                            <div class="content-section mt-4">
-                                <h2 class="h4 text-primary mb-3">{{ __('Information Sharing') }}</h2>
-                                <p class="text-muted">
-                                    {{ __('We do not sell, trade, or otherwise transfer your personal information to third parties without your consent, except as described in this policy. We may share information with:') }}
-                                </p>
-                                <ul class="text-muted">
-                                    <li>{{ __('Service providers who assist in our operations') }}</li>
-                                    <li>{{ __('Legal authorities when required by law') }}</li>
-                                    <li>{{ __('Business partners with your explicit consent') }}</li>
-                                </ul>
-                            </div>
-
-                            <div class="content-section mt-4">
-                                <h2 class="h4 text-primary mb-3">{{ __('Data Security') }}</h2>
-                                <p class="text-muted">
-                                    {{ __('We implement appropriate security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. However, no method of transmission over the internet is 100% secure.') }}
-                                </p>
-                            </div>
-
-                            <div class="content-section mt-4">
-                                <h2 class="h4 text-primary mb-3">{{ __('Your Rights') }}</h2>
-                                <p class="text-muted">
-                                    {{ __('You have the right to:') }}
-                                </p>
-                                <ul class="text-muted">
-                                    <li>{{ __('Access and update your personal information') }}</li>
-                                    <li>{{ __('Request deletion of your data') }}</li>
-                                    <li>{{ __('Opt out of marketing communications') }}</li>
-                                    <li>{{ __('Request a copy of your data') }}</li>
-                                </ul>
-                            </div>
-
-                            <div class="content-section mt-4">
-                                <h2 class="h4 text-primary mb-3">{{ __('Cookies and Tracking') }}</h2>
-                                <p class="text-muted">
-                                    {{ __('We use cookies and similar technologies to enhance your experience on our website. You can control cookie settings through your browser preferences. Please see our Cookies Policy for more details.') }}
-                                </p>
-                            </div>
-
-                            <div class="content-section mt-4">
-                                <h2 class="h4 text-primary mb-3">{{ __('Changes to This Policy') }}</h2>
-                                <p class="text-muted">
-                                    {{ __('We may update this privacy policy from time to time. We will notify you of any changes by posting the new policy on this page and updating the "Last Updated" date.') }}
-                                </p>
-                            </div>
-
-                            <div class="content-section mt-4">
-                                <h2 class="h4 text-primary mb-3">{{ __('Contact Us') }}</h2>
-                                <p class="text-muted">
-                                    {{ __('If you have any questions about this Privacy Policy, please contact us.') }}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <div class="mt-12 rounded-2xl bg-[#126b61] text-white p-6 sm:p-8 text-center">
+            <h2 class="text-xl font-bold">لديك سؤال عن بياناتك أو تريد ممارسة أحد حقوقك؟</h2>
+            <p class="mt-2 text-white/80">راسلنا عبر صفحة التواصل أو على [البريد الإلكتروني لحماية البيانات].</p>
+            <div class="mt-5 flex flex-col sm:flex-row gap-3 justify-center">
+                <a href="{{ route('public.contact') }}" class="inline-flex items-center justify-center rounded-xl bg-white text-[#0b3f3a] px-6 py-3 font-bold">{{ __('اتصل بنا') }}</a>
+                <a href="{{ route('public.terms') }}" class="inline-flex items-center justify-center rounded-xl border border-white/40 text-white px-6 py-3 font-semibold hover:bg-white/10">الشروط والأحكام</a>
             </div>
         </div>
     </div>
-</div>
-
-<style>
-.content-section {
-    padding: 1rem 0;
-    border-bottom: 1px solid #e9ecef;
-}
-
-.content-section:last-child {
-    border-bottom: none;
-}
-
-.card {
-    border: none;
-    border-radius: 15px;
-}
-
-.card-header {
-    border-radius: 15px 15px 0 0 !important;
-}
-
-.text-primary {
-    color: #007bff !important;
-}
-</style>
+</section>
 @endsection

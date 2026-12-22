@@ -206,7 +206,7 @@ $priorityColors = [
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="10" class="text-center py-4 text-muted">لا توجد طلبات حالياً.</td>
+                            <td colspan="10" class="text-center py-4 text-muted">لا توجد طلبات حاليا.</td>
                         </tr>
                         @endforelse
                     </tbody>

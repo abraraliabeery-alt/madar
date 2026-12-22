@@ -73,6 +73,120 @@
     </div>
     @endif
 
+    <!-- Period filter -->
+    <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+        @foreach(['month' => 'period_month', 'week' => 'period_week', 'today' => 'period_today', 'all' => 'period_all'] as $key => $labelKey)
+            <a href="{{ route('admin.dashboard', ['period' => $key]) }}" class="btn btn-sm {{ ($period ?? 'month') === $key ? 'btn-primary' : 'btn-outline-secondary' }}">{{ __('admin.dashboard.' . $labelKey) }}</a>
+        @endforeach
+    </div>
+
+    @php
+        $periodLabel = __('admin.dashboard.period_' . ($period ?? 'month'));
+        $kpiCards = [
+            ['label' => __('admin.users.title'), 'value' => number_format($stats['total_users']), 'new' => $stats['new_users'], 'icon' => 'fa-users', 'color' => 'primary', 'url' => route('admin.users.index')],
+            ['label' => __('admin.facilities.title'), 'value' => number_format($stats['total_facilities']), 'new' => $stats['new_facilities'], 'icon' => 'fa-building', 'color' => 'success', 'url' => route('admin.facilities.index')],
+            ['label' => __('admin.products.title'), 'value' => number_format($stats['total_products']), 'new' => $stats['new_products'], 'icon' => 'fa-box', 'color' => 'info', 'url' => route('admin.products.index')],
+            ['label' => __('admin.bookings.title'), 'value' => number_format($stats['total_bookings']), 'new' => $stats['new_bookings'], 'icon' => 'fa-calendar-check', 'color' => 'warning', 'url' => route('admin.bookings.index')],
+        ];
+    @endphp
+
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4" data-intro="{{ __('admin.tour.stats_cards_desc') }}" data-step="11">
+        @foreach($kpiCards as $card)
+        <div class="col-6 col-md-4 col-xl">
+            <a href="{{ $card['url'] }}" class="card shadow-sm h-100 text-decoration-none text-reset dashboard-kpi">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-muted small">{{ $card['label'] }}</div>
+                            <div class="h4 fw-bold mb-0">{{ $card['value'] }}</div>
+                        </div>
+                        <div class="text-{{ $card['color'] }} fs-4"><i class="fas {{ $card['icon'] }}"></i></div>
+                    </div>
+                    @if(!is_null($card['new']))
+                        <div class="small mt-2 {{ $card['new'] > 0 ? 'text-success' : 'text-muted' }}">
+                            {{ __('admin.dashboard.new_in_period', ['count' => number_format($card['new']), 'period' => $periodLabel]) }}
+                        </div>
+                    @endif
+                </div>
+            </a>
+        </div>
+        @endforeach
+        <div class="col-12 col-md-4 col-xl">
+            <a href="{{ route('admin.financial.payments') }}" class="card shadow-sm h-100 text-decoration-none text-reset dashboard-kpi">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-muted small">{{ __('admin.dashboard.collected') }} · {{ $periodLabel }}</div>
+                            <div class="h4 fw-bold mb-0">{{ number_format($stats['collected'], 2) }} <small class="fs-6 text-muted">{{ __('admin.dashboard.currency') }}</small></div>
+                        </div>
+                        <div class="text-danger fs-4"><i class="fas fa-coins"></i></div>
+                    </div>
+                    <div class="small text-muted mt-2">{{ __('admin.dashboard.collected_hint') }}</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Operations: contracts, overdue invoices, pending payments -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <a href="{{ route('admin.contracts.index') }}" class="card shadow-sm h-100 text-decoration-none text-reset dashboard-kpi">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary flex-shrink-0" style="width:44px;height:44px;"><i class="fas fa-file-signature"></i></span>
+                    <div>
+                        <div class="text-muted small">{{ __('admin.dashboard.active_contracts') }}</div>
+                        <div class="h5 fw-bold mb-0">{{ number_format($stats['active_contracts']) }}</div>
+                        <div class="small text-muted">{{ __('admin.dashboard.draft_contracts', ['count' => number_format($stats['draft_contracts'])]) }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ route('admin.financial.invoices') }}" class="card shadow-sm h-100 text-decoration-none text-reset dashboard-kpi {{ $stats['overdue_invoices'] > 0 ? 'border-danger-subtle' : '' }}">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle {{ $stats['overdue_invoices'] > 0 ? 'bg-danger-subtle text-danger' : 'bg-light text-muted' }} flex-shrink-0" style="width:44px;height:44px;"><i class="fas fa-file-invoice-dollar"></i></span>
+                    <div>
+                        <div class="text-muted small">{{ __('admin.dashboard.overdue_invoices') }}</div>
+                        <div class="h5 fw-bold mb-0 {{ $stats['overdue_invoices'] > 0 ? 'text-danger' : '' }}">{{ number_format($stats['overdue_invoices']) }}</div>
+                        <div class="small text-muted">{{ __('admin.dashboard.amount_due', ['amount' => number_format($stats['overdue_amount'], 2)]) }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ route('admin.financial.payments') }}" class="card shadow-sm h-100 text-decoration-none text-reset dashboard-kpi">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-warning-subtle text-warning flex-shrink-0" style="width:44px;height:44px;"><i class="fas fa-hourglass-half"></i></span>
+                    <div>
+                        <div class="text-muted small">{{ __('admin.dashboard.pending_payments') }}</div>
+                        <div class="h5 fw-bold mb-0">{{ number_format($stats['pending_payments']) }}</div>
+                        <div class="small text-muted">{{ __('admin.dashboard.amount_due', ['amount' => number_format($stats['pending_payments_amount'], 2)]) }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Bookings & Revenue Chart -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <h6 class="mb-0">{{ __('admin.dashboard.chart_title') }}</h6>
+        </div>
+        <div class="card-body">
+            @if(array_sum($chart['bookings'] ?? []) + array_sum($chart['revenue'] ?? []) > 0)
+                <div style="position:relative;height:280px;">
+                    <canvas id="bookingsRevenueChart"></canvas>
+                </div>
+            @else
+                <div class="text-center text-muted py-5">
+                    <i class="fas fa-chart-column fa-2x mb-2 opacity-50"></i>
+                    <div>{{ __('admin.dashboard.chart_empty') }}</div>
+                </div>
+            @endif
+        </div>
+    </div>
+
     <div class="card shadow-sm mb-4 border-primary-subtle" id="admin-ai-assistant">
         <div class="card-header d-flex align-items-center justify-content-between">
             <h5 class="mb-0">{{ __('admin.dashboard.ai.title') }}</h5>
@@ -94,171 +208,6 @@
         </div>
     </div>
 
-    <!-- Period filter -->
-    <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
-        @foreach(['all' => 'period_all', 'today' => 'period_today', 'week' => 'period_week', 'month' => 'period_month'] as $key => $labelKey)
-            <a href="{{ route('admin.dashboard', ['period' => $key]) }}" class="btn btn-sm {{ ($period ?? 'all') === $key ? 'btn-primary' : 'btn-outline-secondary' }}">{{ __('admin.dashboard.' . $labelKey) }}</a>
-        @endforeach
-    </div>
-
-    <!-- Statistics Cards -->
-    <div class="row g-4 mb-4" data-intro="{{ __('admin.tour.stats_cards_desc') }}" data-step="11">
-        <div class="col-md-3">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <div class="text-muted small">{{ __('admin.users.title') }}</div>
-                            <div class="h4 fw-bold mb-0">{{ $stats['total_users'] }}</div>
-                        </div>
-                        <div class="text-primary fs-4"><i class="fas fa-users"></i></div>
-                    </div>
-                    <div class="mt-3">
-                        <a href="{{ route('admin.users.index') }}" class="small text-decoration-none">{{ __('admin.actions.view_details') }}</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <div class="text-muted small">{{ __('admin.facilities.title') }}</div>
-                            <div class="h4 fw-bold mb-0">{{ $stats['total_facilities'] }}</div>
-                        </div>
-                        <div class="text-success fs-4"><i class="fas fa-building"></i></div>
-                    </div>
-                    <div class="mt-3">
-                        <a href="{{ route('admin.facilities.index') }}" class="small text-decoration-none">{{ __('admin.actions.view_details') }}</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <div class="text-muted small">{{ __('admin.products.title') }}</div>
-                            <div class="h4 fw-bold mb-0">{{ $stats['total_products'] }}</div>
-                        </div>
-                        <div class="text-info fs-4"><i class="fas fa-box"></i></div>
-                    </div>
-                    <div class="mt-3">
-                        <a href="{{ route('admin.products.index') }}" class="small text-decoration-none">{{ __('admin.actions.view_details') }}</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <div class="text-muted small">{{ __('admin.bookings.title') }}</div>
-                            <div class="h4 fw-bold mb-0">{{ $stats['total_bookings'] }}</div>
-                        </div>
-                        <div class="text-warning fs-4"><i class="fas fa-calendar-check"></i></div>
-                    </div>
-                    <div class="mt-3">
-                        <a href="{{ route('admin.bookings.index') }}" class="small text-decoration-none">{{ __('admin.actions.view_details') }}</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <div class="text-muted small">{{ __('admin.dashboard.this_month_revenue') }}</div>
-                            <div class="h4 fw-bold mb-0">{{ number_format($stats['total_revenue_month'] ?? 0, 2) }}</div>
-                        </div>
-                        <div class="text-danger fs-4"><i class="fas fa-coins"></i></div>
-                    </div>
-                    <div class="mt-3">
-                        <a href="{{ route('admin.bookings.index') }}" class="small text-decoration-none">{{ __('admin.dashboard.booking_details') }}</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Bookings & Revenue Chart -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header d-flex align-items-center justify-content-between">
-            <h6 class="mb-0">{{ __('admin.dashboard.chart_title') }}</h6>
-        </div>
-        <div class="card-body">
-            <div style="position:relative;height:280px;">
-                <canvas id="bookingsRevenueChart"></canvas>
-            </div>
-        </div>
-    </div>
-
-    <!-- New User Management Features -->
-    <div class="row g-4 mb-4" data-intro="{{ __('admin.tour.user_management_desc') }}" data-step="12">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">{{ __('admin.dashboard.advanced_user_management') }}</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-3">
-                            <div class="card border-primary">
-                                <div class="card-body text-center">
-                                    <i class="fas fa-user-cog fa-2x text-primary mb-3"></i>
-                                    <h6 class="card-title">{{ __('admin.dashboard.permission_management') }}</h6>
-                                    <p class="card-text small text-muted">{{ __('admin.dashboard.permission_management_desc') }}</p>
-                                    <a href="{{ route('admin.permissions.index') }}" class="btn btn-primary btn-sm">
-                                        <i class="fas fa-arrow-left me-1"></i>{{ __('admin.dashboard.permission_management') }}
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card border-success">
-                                <div class="card-body text-center">
-                                    <i class="fas fa-chart-line fa-2x text-success mb-3"></i>
-                                    <h6 class="card-title">{{ __('admin.dashboard.user_statistics') }}</h6>
-                                    <p class="card-text small text-muted">{{ __('admin.dashboard.user_statistics_desc') }}</p>
-                                    <a href="{{ route('admin.users.statistics') }}" class="btn btn-success btn-sm">
-                                        <i class="fas fa-arrow-left me-1"></i>{{ __('admin.dashboard.view_statistics') }}
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card border-info">
-                                <div class="card-body text-center">
-                                    <i class="fas fa-download fa-2x text-info mb-3"></i>
-                                    <h6 class="card-title">{{ __('admin.dashboard.export_data') }}</h6>
-                                    <p class="card-text small text-muted">{{ __('admin.dashboard.export_data_desc') }}</p>
-                                    <a href="{{ route('admin.users.export') }}" class="btn btn-info btn-sm">
-                                        <i class="fas fa-arrow-left me-1"></i>{{ __('admin.dashboard.export_data') }}
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card border-warning">
-                                <div class="card-body text-center">
-                                    <i class="fas fa-history fa-2x text-warning mb-3"></i>
-                                    <h6 class="card-title">{{ __('admin.dashboard.activity_log') }}</h6>
-                                    <p class="card-text small text-muted">{{ __('admin.dashboard.activity_log_desc') }}</p>
-                                    <a href="{{ route('admin.users.activity-logs') }}" class="btn btn-warning btn-sm">
-                                        <i class="fas fa-arrow-left me-1"></i>{{ __('admin.dashboard.view_log') }}
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- Recent Activities -->
     <div class="row g-4" data-intro="{{ __('admin.tour.recent_activities_desc') }}" data-step="13">
@@ -277,7 +226,7 @@
                                     <img src="{{ asset($user->avatar) }}" alt="avatar" class="rounded-circle me-3" width="40">
                                 @else
                                     <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
-                                        {{ substr($user->name, 0, 1) }}
+                                        {{ mb_substr($user->name, 0, 1) }}
                                     </div>
                                 @endif
                                 <div>
@@ -320,7 +269,7 @@
                                 @endif
                                 <div>
                                     <h6 class="mb-0">{{ $facility->name }}</h6>
-                                    <small class="text-muted">{{ __('admin.dashboard.products_count', ['count' => $facility->products_count]) }}</small>
+                                    <small class="text-muted">{{ __('admin.dashboard.products_count', ['count' => (int) ($facility->products_count ?? 0)]) }}</small>
                                 </div>
                                 <a href="{{ route('admin.facilities.show', $facility) }}" class="btn btn-sm btn-light ms-auto">
                                     <i class="fas fa-eye"></i>
@@ -356,7 +305,7 @@
                                 </div>
                                 <div>
                                     <h6 class="mb-0">{{ $booking->user?->name ?? '—' }}</h6>
-                                    <small class="text-muted">{{ $booking->product?->name ?? '—' }}</small>
+                                    <small class="text-muted">{{ $booking->product?->title ?: ($booking->name ?: '—') }}</small>
                                 </div>
                                 <div class="ms-auto text-end">
                                     @if($booking->status)
@@ -381,12 +330,25 @@
             </div>
         </div>
     </div>
+
+    <!-- User management shortcuts (compact) -->
+    <div class="card shadow-sm mt-4" data-intro="{{ __('admin.tour.user_management_desc') }}" data-step="12">
+        <div class="card-body d-flex align-items-center flex-wrap gap-2 py-3">
+            <h6 class="mb-0 fw-bold me-2">{{ __('admin.dashboard.advanced_user_management') }}</h6>
+            <a href="{{ route('admin.permissions.index') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-user-cog me-1"></i>{{ __('admin.dashboard.permission_management') }}</a>
+            <a href="{{ route('admin.users.statistics') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-chart-line me-1"></i>{{ __('admin.dashboard.user_statistics') }}</a>
+            <a href="{{ route('admin.users.export') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-download me-1"></i>{{ __('admin.dashboard.export_data') }}</a>
+            <a href="{{ route('admin.users.activity-logs') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-history me-1"></i>{{ __('admin.dashboard.activity_log') }}</a>
+        </div>
+    </div>
 </div>
 
 @push('styles')
 <style>
 .dashboard-quick-link { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
 .dashboard-quick-link:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important; border-color: var(--bs-primary) !important; }
+.dashboard-kpi { transition: transform .15s ease, box-shadow .15s ease; }
+.dashboard-kpi:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important; }
 </style>
 @endpush
 

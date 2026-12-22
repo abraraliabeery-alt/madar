@@ -47,7 +47,7 @@ class GenerateDueInvoices extends Command
                             'remaining_amount' => $installment['amount'],
                         ]);
 
-                        // فوترة إلكترونية تلقائية إذا كان المزوّد مفعّلاً
+                        // فوترة إلكترونية تلقائية إذا كان المزود مفعلا
                         app(\App\Services\EInvoiceService::class)->submit($invoice);
 
                         $generated++;

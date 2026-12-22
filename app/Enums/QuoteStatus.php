@@ -12,10 +12,10 @@ enum QuoteStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => 'مسودة',
-            self::Sent => 'مرسل',
-            self::Accepted => 'مقبول',
-            self::Rejected => 'مرفوض',
+            self::Draft => __('مسودة'),
+            self::Sent => __('مرسل'),
+            self::Accepted => __('مقبول'),
+            self::Rejected => __('مرفوض'),
         };
     }
 

@@ -1,6 +1,7 @@
 <?php
 
-return [
+return array_replace_recursive( [
+    'facilities_report' => 'Facilities financial report',
     'financial' => 'Financial',
     'financial_reports' => 'Financial Reports',
     'revenue' => 'Revenue',
@@ -268,4 +269,10 @@ return [
     'total_contracts' => 'Total Contracts',
     'offers' => 'Offers',
     'new_entry' => 'New Entry',
-];
+], [
+    'commission_invoice' => 'Commission invoice',
+    'deposit_invoice' => 'Deposit invoice',
+    'refund_invoice' => 'Refund invoice',
+    'rent_invoice' => 'Rent invoice',
+    'sale_invoice' => 'Sale invoice',
+]);

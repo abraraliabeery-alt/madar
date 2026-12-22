@@ -120,22 +120,16 @@ class CityController extends Controller
 
         // Filter by rooms (bedrooms attribute)
         if ($request->filled('rooms')) {
-            $query->whereHas('attributes', function ($q) use ($request) {
-                $q->where('key', 'bedrooms')->where('product_attribute_values.value', $request->rooms);
-            });
+            \App\Support\ProductAttributes::whereValue($query, 'bedrooms', '=', $request->rooms);
         }
 
         // Filter by area range (area attribute)
         if ($request->filled('min_area')) {
-            $query->whereHas('attributes', function ($q) use ($request) {
-                $q->where('key', 'area')->whereRaw('CAST(product_attribute_values.value AS DECIMAL(10,2)) >= ?', [$request->min_area]);
-            });
+            \App\Support\ProductAttributes::whereValue($query, 'area', '>=', $request->min_area);
         }
 
         if ($request->filled('max_area')) {
-            $query->whereHas('attributes', function ($q) use ($request) {
-                $q->where('key', 'area')->whereRaw('CAST(product_attribute_values.value AS DECIMAL(10,2)) <= ?', [$request->max_area]);
-            });
+            \App\Support\ProductAttributes::whereValue($query, 'area', '<=', $request->max_area);
         }
 
         // Search by keyword

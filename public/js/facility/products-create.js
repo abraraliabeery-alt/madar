@@ -1,10 +1,10 @@
 /*
 0556687131
-  سكربت مبسّط ومنظّم لصفحة إنشاء العقار (Facility Product Create)
+  سكربت مبسط ومنظم لصفحة إنشاء العقار (Facility Product Create)
   الهدف: تسهيل الصيانة ووضع التعليقات العربية لتوضيح المهام.
   يتضمن:
   - إدارة الترجمات: إظهار الحقول للغة الجديدة ونسخ العنوان/الوصف من الأساس.
-  - الموقع والخريطة: خريطة مصغّرة، استخراج/مسح/نسخ/بناء رابط، استخدام موقعي، مودال اختيار على الخريطة، سلاسل مدينة→حي→شارع.
+  - الموقع والخريطة: خريطة مصغرة، استخراج/مسح/نسخ/بناء رابط، استخدام موقعي، مودال اختيار على الخريطة، سلاسل مدينة→حي→شارع.
   - الوسائط: معرض صور بسيط ومعاينة فيديو.
   - المساعد الصوتي: استماع مستمر، تحليل عربي للنص، تعبئة تلقائية وإبراز وتراجع.
 */
@@ -17,7 +17,7 @@
 
   document.addEventListener('DOMContentLoaded',()=>{
     // =========================================================
-    // الترجمات: عند اختيار لغة جديدة، نُظهر الحقول وننسخ من الترجمة الأساسية
+    // الترجمات: عند اختيار لغة جديدة، نظهر الحقول وننسخ من الترجمة الأساسية
     // =========================================================
     (function(){
       const c = document.getElementById('translations-repeater');
@@ -147,7 +147,7 @@
     })();
 
     // =========================================================
-    // الموقع والخريطة: خريطة مصغّرة + أدوات الإحداثيات + اختيار متسلسل
+    // الموقع والخريطة: خريطة مصغرة + أدوات الإحداثيات + اختيار متسلسل
     // =========================================================
     (function(){
       const lat=document.getElementById('latitude')||document.querySelector('input[name="latitude"]');
@@ -163,7 +163,7 @@
       const streetSel=document.getElementById('street_id')||document.querySelector('select[name="street_id"]');
 
       function latlng(){ const a=parseFloat(lat?.value), b=parseFloat(lng?.value); return (!isNaN(a)&&!isNaN(b))?{lat:a,lng:b}:{lat:24.7136,lng:46.6753}; }
-      // إنشاء/تحديث الخريطة المصغّرة بناءً على الإحداثيات الحالية
+      // إنشاء/تحديث الخريطة المصغرة بناء على الإحداثيات الحالية
       let miniMap, miniMarker; function ensureMini(){ const el=document.getElementById('mini-map'); if (!el) return; if (!miniMap){ const p=latlng(); miniMap=L.map('mini-map',{zoomControl:false,attributionControl:false}).setView([p.lat,p.lng],13); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(miniMap); miniMarker=L.marker([p.lat,p.lng]).addTo(miniMap); setTimeout(()=>miniMap.invalidateSize(),0);} else setTimeout(()=>miniMap.invalidateSize(),0);} 
       function refreshMini(){ if (!miniMap||!miniMarker) return; const p=latlng(); if (p.lat<-90||p.lat>90||p.lng<-180||p.lng>180){ toast(t('invalid_coordinates','Invalid coordinates'),'error'); return; } miniMarker.setLatLng([p.lat,p.lng]); miniMap.setView([p.lat,p.lng]); }
       ensureMini(); refreshMini();
@@ -237,7 +237,7 @@
       function numFromWords(word){ const m={ 'صفر':0,'واحد':1,'واحدة':1,'اثنين':2,'اثنتين':2,'غرفتين':2,'ثلاث':3,'ثلاثة':3,'أربع':4,'اربعة':4,'خمس':5,'خمسة':5,'ست':6,'ستة':6,'سبع':7,'سبعة':7,'ثمان':8,'ثمانية':8,'تسع':9,'تسعة':9,'عشر':10,'عشرة':10 }; return m[word]; }
       // استخراج أول نمط عددي من النص (أرقام أو كلمات)
       function firstNumberLike(s){ const m1=s.match(/(?:(?:\d+[\.,]?)+)/); if(m1) return parseFloat(m1[0].replace(/\./g,'').replace(/,/g,'')); const m2=s.match(/(?:صفر|واحد(?:ة)?|اثنين|اثنتين|غرفتين|ثلاث(?:ة)?|أربع(?:ة)?|اربعة|خمس(?:ة)?|ست(?:ة)?|سبع(?:ة)?|ثمان(?:ية)?|تسع(?:ة)?|عشر(?:ة)?)/); if(m2) return numFromWords(m2[0]); return null; }
-      // تحويل نص إلى رقم مع دعم مضاعِفات شائعة (ألف/مليون/نص مليون...)
+      // تحويل نص إلى رقم مع دعم مضاعفات شائعة (ألف/مليون/نص مليون...)
       function parseNumber(s){ const raw=normDigits(s||''); let base=firstNumberLike(raw); if(base==null) return null; let mult=1; if(/\bنص\s*مليون\b/.test(raw)){ base=0.5; mult=1_000_000; } else if(/\bمليونين\b|\bمليونان\b/.test(raw)){ base=2; mult=1_000_000; } else if(/\bمليون\b|\bملايين\b/.test(raw)){ mult=1_000_000; } else if(/\bألفين\b|\bالفين\b/.test(raw)){ base=2; mult=1000; } else if(/\bألف\b|\bالف\b|\bآلاف\b/.test(raw)){ mult=1000; } const n=Math.round(base*mult); return isNaN(n)?null:n; }
       // مطابقة تقريبية بين نص و قائمة أسماء (تطبيع عربي + مقارنة طول)
       function bestMatch(target,list){ if(!target||!Array.isArray(list)) return null; const t=norm(target); let best=null,score=0; list.forEach(name=>{ const n=norm(name||''); if(!n) return; if(n===t){ best=name; score=100; return;} if(t.includes(n)&&n.length>score){ best=name; score=n.length;} else if(n.includes(t)&&t.length>score){ best=name; score=t.length;} }); return best; }
@@ -245,7 +245,7 @@
       function buildShortTitle(d){ const arr=[]; if(d.type) arr.push(d.type); if(d.rooms) arr.push(String(d.rooms)+' غرف'); if(d.neighborhood) arr.push(d.neighborhood); else if(d.city) arr.push(d.city); return arr.slice(0,3).join(' '); }
       // تحليل محلي احتياطي إذا فشل الذكاء الاصطناعي
       function localAnalyze(text){ const out={}; const s=normDigits((text||'').trim()); const mPrice=s.match(/(?:بسعر|السعر|بـ|ب|بحوالي|قيمته|قيمتها)\s*([\d.,\s\p{L}]+?)(?:\s*(?:ريال|رس|sar))?/u); if(mPrice) out.price=parseNumber(mPrice[1]); const mRooms=s.match(/([\d\p{L}]+)\s*(?:غرف|غرفة|غرفه|نوم)/u); if(mRooms){ const n=parseNumber(mRooms[1]); if(n!=null) out.rooms=n; } const mBath=s.match(/([\d\p{L}]+)\s*(?:حمام|حمامين|حمامات|دورات?\s*المياه)/u); if(mBath){ const n=parseNumber(mBath[1]); if(n!=null) out.bathrooms=n; } const mArea=s.match(/([\d.,\s\p{L}]+)\s*(?:متر\s*مربع|متر|م²)/u); if(mArea){ const n=parseNumber(mArea[1]); if(n!=null) out.area=n; } const mFloor=s.match(/(?:الدور|الطابق)\s*([\d\p{L}]+)/u); if(mFloor){ const n=parseNumber(mFloor[1]); if(n!=null) out.floor_number=n; } const mPark=s.match(/([\d\p{L}]+)\s*(?:موقف|مواقف)/u); if(mPark){ const n=parseNumber(mPark[1]); if(n!=null) out.parking_spaces=n; } const mCity=s.match(/(?:بال|في)\s*([\p{L}]+?)(?:\s|$)/u); if(mCity){ const raw=mCity[1]; const dict=Array.isArray(cfg.dict?.cities)?cfg.dict.cities:[]; out.city=bestMatch(raw,dict)||raw; } const mHood=s.match(/(?:حي|حى)\s*([\p{L}]+)(?:\s|$)/u); if(mHood) out.neighborhood=mHood[1]; const types=['شقة','فيلا','أرض','استوديو','محل','عمارة','دوبلكس','تاونهاوس','بيت','شاليه']; const ft=types.find(w=> s.includes(w)); if(ft) out.type=ft; out.title=buildShortTitle(out) || s; return out; }
-      // تحليل نص عربي: نجرّب الذكاء الاصطناعي أولاً ثم نرجع للمحلي
+      // تحليل نص عربي: نجرب الذكاء الاصطناعي أولا ثم نرجع للمحلي
       async function analyze(text){
         if(!cfg.endpoints || !cfg.endpoints.voiceProductAnalyze) return localAnalyze(text);
         try {
@@ -291,7 +291,7 @@
       }
 
       btnAnalyze&&btnAnalyze.addEventListener('click', async()=>{ const txt=transcript.value||''; if(!txt.trim()) return; const st=document.getElementById('voice-analyze-status'); if(st) st.textContent=t('analyzing','Analyzing...'); try { const out=await analyze(txt); const labels={title:'العنوان',type:'النوع',city:'المدينة',neighborhood:'الحي',price:'السعر',area:'المساحة',rooms:'الغرف',bathrooms:'الحمامات',floor_number:'الدور',parking_spaces:'المواقف',address:'العنوان'}; const summary=Object.keys(labels).filter(k=>out[k]!=null&&out[k]!=='').map(k=>`${labels[k]}: ${out[k]}`).join('\n'); const confidence=out.confidence!=null?`\n\nدرجة الثقة: ${Math.round(Number(out.confidence)*100)}%`:''; if(summary&&window.confirm(`راجع البيانات المستخرجة قبل تعبئة النموذج:\n\n${summary}${confidence}\n\nهل تريد تعبئتها؟`)) await fill(out); } catch(e) { console.error('Voice analyze error', e); } if(st) st.textContent=''; });
-      documentAnalyze&&documentAnalyze.addEventListener('click',async()=>{ const file=documentInput?.files?.[0]; if(!file) return toast('اختر صورة المستند أولاً','error'); const original=documentAnalyze.textContent; documentAnalyze.disabled=true; documentAnalyze.textContent='جارٍ قراءة الصورة...'; try{ const body=new FormData(); body.append('document',file); const token=document.querySelector('meta[name="csrf-token"]')?.content||''; const response=await fetch(cfg.endpoints?.productDocumentAnalyze||'/voice/products/analyze-document',{method:'POST',headers:{'Accept':'application/json','X-CSRF-TOKEN':token},body}); const json=await response.json(); if(!response.ok||!json.data) throw new Error(json.message||'تعذر قراءة الصورة'); const out=json.data; const labels={document_type:'نوع المستند',title:'العنوان',city:'المدينة',neighborhood:'الحي',address:'العنوان',area:'المساحة',price:'السعر',plot_number:'رقم القطعة',plan_number:'رقم المخطط'}; const summary=Object.keys(labels).filter(k=>out[k]!=null&&out[k]!=='').map(k=>`${labels[k]}: ${out[k]}`).join('\n'); const warnings=Array.isArray(out.warnings)&&out.warnings.length?`\n\nتنبيهات:\n- ${out.warnings.join('\n- ')}`:''; if(summary&&window.confirm(`راجع البيانات المقروءة:\n\n${summary}${warnings}\n\nهل تريد تعبئة الحقول المتوافقة؟`)) await fill(out); }catch(error){ toast(error.message||'تعذر قراءة الصورة','error'); }finally{ documentAnalyze.disabled=false; documentAnalyze.textContent=original; } });
+      documentAnalyze&&documentAnalyze.addEventListener('click',async()=>{ const file=documentInput?.files?.[0]; if(!file) return toast('اختر صورة المستند أولا','error'); const original=documentAnalyze.textContent; documentAnalyze.disabled=true; documentAnalyze.textContent='جار قراءة الصورة...'; try{ const body=new FormData(); body.append('document',file); const token=document.querySelector('meta[name="csrf-token"]')?.content||''; const response=await fetch(cfg.endpoints?.productDocumentAnalyze||'/voice/products/analyze-document',{method:'POST',headers:{'Accept':'application/json','X-CSRF-TOKEN':token},body}); const json=await response.json(); if(!response.ok||!json.data) throw new Error(json.message||'تعذر قراءة الصورة'); const out=json.data; const labels={document_type:'نوع المستند',title:'العنوان',city:'المدينة',neighborhood:'الحي',address:'العنوان',area:'المساحة',price:'السعر',plot_number:'رقم القطعة',plan_number:'رقم المخطط'}; const summary=Object.keys(labels).filter(k=>out[k]!=null&&out[k]!=='').map(k=>`${labels[k]}: ${out[k]}`).join('\n'); const warnings=Array.isArray(out.warnings)&&out.warnings.length?`\n\nتنبيهات:\n- ${out.warnings.join('\n- ')}`:''; if(summary&&window.confirm(`راجع البيانات المقروءة:\n\n${summary}${warnings}\n\nهل تريد تعبئة الحقول المتوافقة؟`)) await fill(out); }catch(error){ toast(error.message||'تعذر قراءة الصورة','error'); }finally{ documentAnalyze.disabled=false; documentAnalyze.textContent=original; } });
       btnClear&&btnClear.addEventListener('click',()=>{ transcript.value=''; toast(t('cleared','Cleared'),'success'); });
       btnUndo&&btnUndo.addEventListener('click',()=>{ if(!lastSnapshot) return toast(t('undone','Undone'),'info'); const set=(sel,val)=>{ const el=document.querySelector(sel); if(el!=null) el.value=val||''; }; set('input[name="translations[0][title]"]',lastSnapshot.title); set('input[name="price"]',lastSnapshot.price); set('input[name="bathrooms"]',lastSnapshot.bathrooms); set('input[name="area"]',lastSnapshot.area); set('input[name="floor_number"]',lastSnapshot.floor); set('input[name="parking_spaces"]',lastSnapshot.parking); set('input[name="address"]',lastSnapshot.address); const c=document.querySelector('select[name="city_id"]'); if(c){ c.value=lastSnapshot.city||''; c.dispatchEvent(new Event('change')); } const h=document.querySelector('select[name="neighborhood_id"]'); if(h) h.value=lastSnapshot.hood||''; const cat=document.querySelector('select[name="category_id"]'); if(cat) cat.value=lastSnapshot.cat||''; lastSnapshot=null; toast(t('undone','Undone'),'success'); });
     })();

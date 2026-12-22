@@ -15,10 +15,38 @@ class Attribute extends Model
         'required',
         'is_active',
         'category_id',
+        'level_id',
+        'facility_id',
+        'entity_type',
+        'min_value',
+        'max_value',
         'icon',
         'Symbol',
         'show_in_card',
     ];
+
+    public function values()
+    {
+        return $this->hasMany(AttributeValue::class);
+    }
+
+    public function options()
+    {
+        return $this->hasMany(AttributeOption::class)->with('translations')->orderBy('sort')->orderBy('id');
+    }
+
+    /** Platform-wide attributes plus the ones this facility defined itself (never another facility's), for one record type. */
+    public function scopeVisibleTo($query, ?int $facilityId, string $entity = 'product')
+    {
+        return $query->where('attributes.entity_type', $entity)
+            ->where(fn ($q) => $q->whereNull('attributes.facility_id')
+                ->when($facilityId, fn ($w) => $w->orWhere('attributes.facility_id', $facilityId)));
+    }
+
+    public function scopeGlobal($query)
+    {
+        return $query->whereNull('attributes.facility_id')->where('attributes.entity_type', 'product');
+    }
 
     protected $casts = [
         'required' => 'boolean',
@@ -34,7 +62,14 @@ class Attribute extends Model
 
     public function products()
     {
-        return $this->belongsToMany(Product::class, 'product_attribute_values');
+        return $this->belongsToMany(Product::class, 'attribute_values', 'attribute_id', 'entity_id')
+            ->withPivotValue('entity_type', \App\Support\ProductAttributes::ENTITY);
+    }
+
+    /** The level of the company's project tree this field belongs to (null = by category). */
+    public function level()
+    {
+        return $this->belongsTo(NodeLevel::class, 'level_id');
     }
 
     public function translations()

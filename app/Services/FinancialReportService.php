@@ -111,8 +111,13 @@ class FinancialReportService
      */
     public function getPaymentsReport(int $facilityId = null, Carbon $startDate = null, Carbon $endDate = null)
     {
-        $query = Payment::confirmed();
-        
+        $query = Payment::confirmed()
+            ->where(function ($q) {
+                // دفعات الذمم المدينة فقط — مدفوعات الموردين (AP) ليست تحصيلا
+                $q->whereNull('invoice_id')
+                    ->orWhereHas('invoice', fn ($i) => $i->where('invoice_type', '!=', 'purchase'));
+            });
+
         if ($facilityId) {
             $query->where('facility_id', $facilityId);
         }
@@ -146,8 +151,8 @@ class FinancialReportService
      */
     public function getInvoicesReport(int $facilityId = null, Carbon $startDate = null, Carbon $endDate = null)
     {
-        $query = Invoice::query();
-        
+        $query = Invoice::query()->where('invoice_type', '!=', 'purchase');
+
         if ($facilityId) {
             $query->where('facility_id', $facilityId);
         }

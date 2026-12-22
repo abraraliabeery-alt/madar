@@ -36,7 +36,7 @@
                 <span class="badge">تفاصيل</span>
             </a>
         @empty
-            <p>لا توجد خدمات متاحة حاليًا.</p>
+            <p>لا توجد خدمات متاحة حاليا.</p>
         @endforelse
     </div>
     <div style="margin-top:16px">{{ $services->links() }}</div>

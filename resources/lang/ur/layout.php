@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
     'navigation' => [
         'home' => 'ہوم',
         'categories' => 'زمرہ جات',
@@ -34,6 +34,8 @@ return [
         'search_placeholder' => 'صارفین، سہولیات، مصنوعات، بکنگ تلاش کریں…',
         'search_no_results' => 'کوئی نتیجہ نہیں ملا',
         'quick_create' => 'Quick Create',
+        'mark_all_read' => 'سب کو پڑھا ہوا نشان لگائیں',
+        'new_notification' => 'نئی اطلاع',
     ],
 
     'notifications' => [
@@ -59,6 +61,7 @@ return [
         'logout' => 'لاگ آؤٹ',
         'login' => 'لاگ ان',
         'create_account' => 'اکاؤنٹ بنائیں',
+        'settings' => 'سیٹنگز',
     ],
 
     'footer' => [
@@ -72,4 +75,17 @@ return [
         'contact_us' => 'ہم سے رابطہ کریں',
         'all_rights_reserved' => 'تمام حقوق محفوظ ہیں۔',
     ],
-];
+  'fl_group_dashboard' => 'گروپ ڈیش بورڈ',
+  'fl_execution_projects' => 'تعمیراتی منصوبے',
+  'fl_visits_reps' => 'دورے اور نمائندے',
+  'fl_procurement_suppliers' => 'خریداری اور سپلائرز',
+  'fl_search_contractor' => 'تلاش کریں: منصوبہ، معاہدہ، بل، سپلائر، کلائنٹ...',
+  'fl_search_real_estate' => 'تلاش کریں: جائیداد، معاہدہ، کرایہ دار، مالک، کلائنٹ...',
+  'fl_search_min_chars' => 'کم از کم دو حروف لکھیں',
+  'fl_search_no_results' => 'کوئی نتیجہ نہیں',
+], [
+    'dashboard_nav' => [
+        'no_notifications' => 'کوئی اطلاع نہیں',
+        'quick_create' => 'فوری تخلیق',
+    ],
+]);

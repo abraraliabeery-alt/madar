@@ -27,20 +27,23 @@
                 <p class="text-lg text-gray-600 mb-6 leading-relaxed">
                     {{ __('general.about.story_desc_2') }}
                 </p>
-                <div class="grid grid-cols-2 gap-6 mt-8">
-                    <div class="text-center">
-                        <div class="text-3xl font-bold text-primary-600 mb-2">—</div>
-                        <div class="text-gray-600">{{ __('general.about.properties_available') }}</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-3xl font-bold text-primary-600 mb-2">—</div>
-                        <div class="text-gray-600">{{ __('general.about.satisfied_clients') }}</div>
-                    </div>
+                <div class="grid grid-cols-2 gap-4 mt-8">
+                    @foreach([
+                        ['4', __('أنواع شركات تخدمها المنصة')],
+                        ['4', __('لغات: عربي، إنجليزي، أردو، صيني')],
+                        ['1', __('إدخال واحد لكل عملية بلا تكرار')],
+                        ['QR', __('فاتورة ضريبية متوافقة')],
+                    ] as [$factValue, $factLabel])
+                        <div class="rounded-xl border border-gray-200 bg-white p-4 text-center">
+                            <div class="text-3xl font-extrabold text-[#126b61] mb-1">{{ $factValue }}</div>
+                            <div class="text-sm text-gray-600">{{ $factLabel }}</div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
             <div class="relative">
-                <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
-                     alt="مشروع" class="rounded-lg shadow-xl">
+                <img src="{{ asset('images/marketing/dashboard.jpg') }}"
+                     alt="{{ __('لوحة تحكم المنشأة في مدار التفاوض') }}" class="rounded-2xl shadow-xl border border-gray-200" loading="lazy">
             </div>
         </div>
     </div>
@@ -103,11 +106,23 @@
                     <div class="bg-primary-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
                         <i class="fas fa-lightbulb text-xl text-primary-600"></i>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-600 mb-3">{{ __('general.about.innovation') }}</h3>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">{{ __('general.about.innovation') }}</h3>
                     <p class="text-gray-600">
                         {{ __('general.about.innovation_desc') }}
                     </p>
                 </div>
+            </div>
+        </div>
+    </div>
+    <!-- CTA -->
+    <div class="bg-[#126b61] text-white py-14">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h2 class="text-2xl sm:text-3xl font-bold">{{ __('شاهد كيف تعمل المنصة مع شركتك') }}</h2>
+            <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+                @if(\Illuminate\Support\Facades\Route::has('public.platform'))
+                    <a href="{{ route('public.platform') }}" class="inline-flex items-center justify-center rounded-xl bg-white text-[#0b3f3a] px-6 py-3 font-bold">{{ __('مدار للشركات') }}</a>
+                @endif
+                <a href="{{ route('public.contact') }}" class="inline-flex items-center justify-center rounded-xl border border-white/40 text-white px-6 py-3 font-semibold hover:bg-white/10">{{ __('تواصل معنا') }}</a>
             </div>
         </div>
     </div>

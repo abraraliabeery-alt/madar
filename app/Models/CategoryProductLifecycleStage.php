@@ -15,6 +15,7 @@ class CategoryProductLifecycleStage extends Model
         'order',
         'is_default',
         'is_terminal',
+        'sla_hours',
     ];
 
     protected $casts = [

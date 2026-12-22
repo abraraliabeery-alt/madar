@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Role extends Model
 {
+    use \App\Models\Concerns\Auditable;
+    use \App\Models\Concerns\TranslatesFields;
     use HasFactory;
 
     protected $fillable = [
@@ -15,6 +17,7 @@ class Role extends Model
         'is_paid',
         'price',
         'facility_id',
+        'project_scope',
     ];
 
     protected $casts = [

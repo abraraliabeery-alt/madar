@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * إرسال رسائل واتساب عبر Ultramsg — بدون Meta Business المعقّد
+ * إرسال رسائل واتساب عبر Ultramsg — بدون Meta Business المعقد
  */
 class WhatsAppService
 {
@@ -48,7 +48,7 @@ class WhatsAppService
     }
 
     /**
-     * يوحّد الرقم بصيغة دولية — أرقام سعودية محلية تتحول لـ 966
+     * يوحد الرقم بصيغة دولية — أرقام سعودية محلية تتحول لـ 966
      */
     protected function normalizePhone(string $phone): ?string
     {

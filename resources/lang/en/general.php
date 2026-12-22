@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
     /*
     |--------------------------------------------------------------------------
     | General Public Language Lines
@@ -101,6 +101,8 @@ return [
     ],
     
     'status' => [
+        'facility' => 'Facility',
+        'no_rating' => 'No rating',
         'featured' => 'Featured',
         'verified' => 'Verified',
         'price_on_request' => 'Price on Request',
@@ -297,4 +299,26 @@ return [
         'go_to_page' => 'Go to page :page',
         'page' => 'page',
     ],
-];
+
+    'facility_categories' => [
+        'title' => 'Facility Categories',
+        'subtitle' => 'Browse facilities by category',
+        'description' => 'Pick a category to see its facilities',
+        'facilities_in_category' => 'Facilities in this category',
+        'no_categories' => 'No categories',
+        'no_categories_description' => 'No facility categories have been added yet.',
+        'no_facilities' => 'No facilities',
+        'no_facilities_description' => 'There are no facilities in this category yet.',
+        'subcategories' => 'Subcategories',
+        'view_all_facilities' => 'View all facilities',
+    ],
+
+    'navigation' => [
+        'home' => 'Home',
+    ],
+], [
+    'whatsapp' => [
+        'contact' => 'Contact us on WhatsApp',
+    ],
+    'you_are_logged_in' => 'You are logged in!',
+]);

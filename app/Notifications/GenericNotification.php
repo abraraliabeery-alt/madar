@@ -42,9 +42,9 @@ class GenericNotification extends Notification
     {
         return (new MailMessage)
             ->subject('إشعار جديد')
-            ->greeting('مرحباً ' . $notifiable->name)
+            ->greeting('مرحبا ' . $notifiable->name)
             ->line($this->message)
-            ->line('شكراً لاستخدام منصة مشاريع!');
+            ->line('شكرا لاستخدام منصة مشاريع!');
     }
 
     /**

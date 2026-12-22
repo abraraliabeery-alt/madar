@@ -39,7 +39,7 @@ class NewProductAdded extends Notification
     {
         return (new MailMessage)
             ->subject('مشروع جديد متاح - ' . $this->product->name)
-            ->greeting('مرحباً ' . $notifiable->name)
+            ->greeting('مرحبا ' . $notifiable->name)
             ->line('تم إضافة مشروع جديد: ' . $this->product->name)
             ->line('الموقع: ' . $this->product->location)
                             ->line('السعر: ' . $this->product->price . ' ' . \App\Helpers\LanguageHelper::getSaudiRiyalSymbol())

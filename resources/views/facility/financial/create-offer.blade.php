@@ -40,7 +40,7 @@
                                 <option value="">{{ __('facility_management.select_product') }}</option>
                                 @foreach($products as $product)
                                     <option value="{{ $product->id }}" {{ old('product_id') == $product->id ? 'selected' : '' }}>
-                                        {{ $product->name }} - {{ $product->location }}
+                                        {{ $product->getTranslatedTitle() }} - {{ $product->location }}
                                     </option>
                                 @endforeach
                             </select>
@@ -86,7 +86,7 @@
                             <br>
                             <small>{{ __('facility_management.create_product_first_message') }}</small>
                         </div>
-                        <a href="{{ route('facility.products.create') }}" class="btn btn-primary">
+                        <a href="{{ (auth()->user()->mainFacility()?->isContractor() && Route::has('facility.projects.create')) ? route('facility.projects.create') : route('facility.products.create') }}" class="btn btn-primary">
                             <i class="bi bi-plus-lg"></i>
                             {{ __('facility_management.create_product') }}
                         </a>
@@ -497,12 +497,12 @@ document.addEventListener('DOMContentLoaded', function() {
 <style>
 .required::after {
     content: " *";
-    color: #dc3545;
+    color: var(--brand-brown);
 }
 
 .form-control:focus,
 .form-select:focus {
-    border-color: #0d6efd;
+    border-color: var(--brand-brown);
     box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
 }
 
@@ -513,8 +513,8 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 .card-header {
-    background: #f8f9fa;
-    border-bottom: 1px solid #e9ecef;
+    background: rgba(var(--brand-brown-rgb),.06);
+    border-bottom: 1px solid rgba(var(--brand-brown-rgb),.06);
     border-radius: 10px 10px 0 0 !important;
 }
 
@@ -524,8 +524,8 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 .input-group-text {
-    background: #f8f9fa;
-    border-color: #ced4da;
+    background: rgba(var(--brand-brown-rgb),.06);
+    border-color: var(--brand-border);
 }
 
 .btn-group .btn {
@@ -534,9 +534,9 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 .alert-info {
-    background-color: #e7f3ff;
-    border-color: #b8daff;
-    color: #0c5460;
+    background-color: rgba(var(--brand-brown-rgb),.10);
+    border-color: var(--brand-border);
+    color: var(--brand-brown);
 }
 
 @media (max-width: 768px) {

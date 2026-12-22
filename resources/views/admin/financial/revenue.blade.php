@@ -22,7 +22,7 @@
             <div class="card-header">{{ __('financial.by_type') }}</div>
             <ul class="list-group list-group-flush">
                 @foreach(($report['by_type'] ?? []) as $type => $amount)
-                    <li class="list-group-item d-flex justify-content-between"><span>{{ $type ?: '-' }}</span><strong>{{ number_format($amount, 2) }}</strong></li>
+                    <li class="list-group-item d-flex justify-content-between"><span>{{ \App\Models\JournalEntry::referenceLabel($type) ?: ($type ?: '—') }}</span><strong>{{ number_format($amount, 2) }}</strong></li>
                 @endforeach
             </ul>
         </div>

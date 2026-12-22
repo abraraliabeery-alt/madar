@@ -1,9 +1,6 @@
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
     <div class="md:col-span-2">
-        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('facility.maintenance.request_title') }} <span class="text-red-500">*</span></label>
-        <input type="text" name="title" value="{{ old('title', $maintenance->title ?? '') }}" required
-               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-        @error('title') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
+        @include('components.translations-repeater', ['locales' => config('locales.available', []), 'namePrefix' => 'translations', 'fields' => [['key' => 'title', 'label' => __('facility.maintenance.request_title'), 'requiredFirst' => true], ['key' => 'description', 'label' => __('facility.maintenance.description'), 'type' => 'textarea', 'rows' => 3]], 'items' => \App\Support\Translations::items(($maintenance ?? null), ['title','description'])])
     </div>
 
     <div>
@@ -16,6 +13,24 @@
         </select>
         @error('product_id') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
     </div>
+
+    @if(!empty($warranties))
+    <div class="md:col-span-2 hidden rounded-lg border p-3 text-sm" data-warranty-box
+         data-warranties='@json($warranties)'
+         data-l-buyer="{{ __('المشتري') }}" data-l-contract="{{ __('عقد البيع') }}" data-l-handed="{{ __('تاريخ التسليم') }}"
+         data-l-structure="{{ __('ضمان الهيكل حتى') }}" data-l-finishes="{{ __('ضمان التشطيبات والتركيبات حتى') }}"
+         data-l-covered="{{ __('ساري') }}" data-l-expired="{{ __('منته') }}"
+         data-l-title="{{ __('وحدة مسلمة لمشتر من مشاريع التطوير') }}">
+        <div data-warranty-info></div>
+        <label class="block text-sm font-medium text-gray-700 mt-2 mb-1">{{ __('الطلب يدخل تحت') }}</label>
+        <select name="warranty_scope" class="w-full md:w-1/2 px-3 py-2 border border-gray-300 rounded-lg">
+            <option value="">{{ __('تلقائي حسب الضمان الساري') }}</option>
+            @foreach(\App\Models\MaintenanceRequest::warrantyScopeLabels() as $scope => $scopeLabel)
+                <option value="{{ $scope }}" @selected(old('warranty_scope', $maintenance->warranty_scope ?? '') === $scope)>{{ $scopeLabel }}</option>
+            @endforeach
+        </select>
+    </div>
+    @endif
 
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('facility.maintenance.tenant') }}</label>
@@ -85,10 +100,31 @@
         </div>
     @endif
 
-    <div class="md:col-span-2">
-        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('facility.maintenance.description') }}</label>
-        <textarea name="description" rows="3"
-                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('description', $maintenance->description ?? '') }}</textarea>
-        @error('description') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
-    </div>
+    
 </div>
+
+@if(!empty($warranties))
+@push('scripts')
+<script>
+(function () {
+    const box = document.querySelector('[data-warranty-box]');
+    const select = document.querySelector('select[name="product_id"]');
+    if (!box || !select) return;
+    const data = JSON.parse(box.dataset.warranties), l = box.dataset;
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const badge = ok => '<span class="' + (ok ? 'text-green-700' : 'text-red-700') + ' font-semibold">' + (ok ? l.lCovered : l.lExpired) + '</span>';
+    const show = () => {
+        const w = data[select.value];
+        box.classList.toggle('hidden', !w);
+        box.querySelector('select').disabled = !w;
+        if (!w) return;
+        box.querySelector('[data-warranty-info]').innerHTML = '<div class="font-semibold mb-1">' + esc(l.lTitle) + '</div>'
+            + '<div>' + esc(l.lBuyer) + ': ' + esc(w.buyer) + (w.phone ? ' · ' + esc(w.phone) : '') + ' — ' + esc(l.lContract) + ' ' + esc(w.contract) + ' — ' + esc(l.lHanded) + ' ' + esc(w.handed_over) + '</div>'
+            + '<div>' + esc(l.lStructure) + ' ' + esc(w.structure_until) + ' ' + badge(w.structure_covered) + ' · ' + esc(l.lFinishes) + ' ' + esc(w.finishes_until) + ' ' + badge(w.finishes_covered) + '</div>';
+    };
+    select.addEventListener('change', show);
+    show();
+})();
+</script>
+@endpush
+@endif

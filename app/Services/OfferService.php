@@ -118,7 +118,7 @@ class OfferService
         return DB::transaction(function () use ($sourceOffer, $targetProductId) {
             $newOffer = $sourceOffer->replicate();
             $newOffer->product_id = $targetProductId;
-            $newOffer->is_active = false; // غير مفعل افتراضياً
+            $newOffer->is_active = false; // غير مفعل افتراضيا
             $newOffer->save();
             
             // نسخ الترجمات

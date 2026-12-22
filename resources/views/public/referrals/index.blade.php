@@ -21,7 +21,7 @@
                 <p class="text-2xl font-bold">{{ $totalReferred }}</p>
             </div>
             <div class="bg-white dark:bg-slate-800 rounded-lg shadow p-4 text-center">
-                <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('المحولّين') }}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('المحولين') }}</p>
                 <p class="text-2xl font-bold">{{ $totalConverted }}</p>
             </div>
             <div class="bg-white dark:bg-slate-800 rounded-lg shadow p-4 text-center">

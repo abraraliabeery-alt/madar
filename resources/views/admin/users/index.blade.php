@@ -408,7 +408,7 @@ $(document).ready(function() {
 
         Swal.fire({
             title: 'هل أنت متأكد؟',
-            text: `سيتم حذف المستخدم "${userName}" نهائياً. لا يمكن التراجع عن هذا الإجراء!`,
+            text: `سيتم حذف المستخدم "${userName}" نهائيا. لا يمكن التراجع عن هذا الإجراء!`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#0f172a',

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<APIBusinessObjects xmlns="http://xmlns.oracle.com/Primavera/P6/V20.12/API/BusinessObjects">
+  <Project>
+    <ObjectId>4100</ObjectId><Id>MALL</Id><Name>مول الشرقية</Name>
+    <PlannedStartDate>2026-04-05T08:00:00</PlannedStartDate>
+    <WBS><ObjectId>11</ObjectId><Code>CIV</Code><Name>الأعمال المدنية</Name></WBS>
+    <WBS><ObjectId>12</ObjectId><Code>MEP</Code><Name>الكهروميكانيك</Name><ParentObjectId>11</ParentObjectId></WBS>
+    <Activity><ObjectId>71</ObjectId><Id>C-10</Id><Name>أساسات</Name><WBSObjectId>11</WBSObjectId><Type>Task Dependent</Type><PlannedStartDate>2026-04-05T08:00:00</PlannedStartDate><PlannedFinishDate>2026-04-30T17:00:00</PlannedFinishDate><PlannedDuration>152</PlannedDuration><PercentComplete>0.6</PercentComplete></Activity>
+    <Activity><ObjectId>72</ObjectId><Id>M-10</Id><Name>تمديدات كهرباء</Name><WBSObjectId>12</WBSObjectId><Type>Task Dependent</Type><PlannedStartDate>2026-05-03T08:00:00</PlannedStartDate><PlannedFinishDate>2026-05-28T17:00:00</PlannedFinishDate><PlannedDuration>160</PlannedDuration><PercentComplete>0</PercentComplete></Activity>
+    <Activity><ObjectId>73</ObjectId><Id>LOE</Id><Name>إدارة المشروع</Name><Type>Level of Effort</Type><PlannedStartDate>2026-04-05T08:00:00</PlannedStartDate><PlannedFinishDate>2026-05-28T17:00:00</PlannedFinishDate></Activity>
+    <Relationship><ObjectId>1</ObjectId><PredecessorActivityObjectId>71</PredecessorActivityObjectId><SuccessorActivityObjectId>72</SuccessorActivityObjectId><Type>Start to Start</Type><Lag>40</Lag></Relationship>
+  </Project>
+</APIBusinessObjects>

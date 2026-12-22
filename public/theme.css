@@ -1,7 +1,7 @@
 :root{
   --brand-brown:#126b61;
   --brand-brown-rgb:18,107,97;
-  --brand-bg:#f7e8eb;
+  --brand-bg:#f6f8f8;
   --brand-fg:#172524;
   --brand-border:rgba(18,107,97,.18);
   --brand-muted:#647472;
@@ -151,7 +151,7 @@ html .bg-light,html .bg-white,html .bg-gray-50{background-color:var(--brand-bg) 
 
 html[data-theme="dark"] .bg-dark{background-color:var(--brand-bg) !important;}
 
-a:not(.btn):not(.nav-link.active),a:not(.btn):not(.nav-link.active):hover,a:not(.btn):not(.nav-link.active):focus,a:not(.btn):not(.nav-link.active):active,a:not(.btn):not(.nav-link.active):visited{color:var(--brand-brown) !important;}
+a:not(.btn):not(.nav-link.active):not(:where(.form-btn,.tone-solid,.tone-outline,.tone-soft)),a:not(.btn):not(.nav-link.active):not(:where(.form-btn,.tone-solid,.tone-outline,.tone-soft)):hover,a:not(.btn):not(.nav-link.active):not(:where(.form-btn,.tone-solid,.tone-outline,.tone-soft)):focus,a:not(.btn):not(.nav-link.active):not(:where(.form-btn,.tone-solid,.tone-outline,.tone-soft)):active,a:not(.btn):not(.nav-link.active):not(:where(.form-btn,.tone-solid,.tone-outline,.tone-soft)):visited{color:var(--brand-brown) !important;}
 
 html .text-muted{color:var(--brand-muted) !important;}
 
@@ -416,8 +416,8 @@ html .bg-white{background-color:var(--brand-bg) !important;}
 .dash-sidebar .sidebar .nav-link i,.offcanvas .sidebar .nav-link i{width:22px;text-align:center;font-size:.95rem;color:var(--brand-muted);transition:color .15s ease;}
 .dash-sidebar .sidebar .nav-link:hover,.offcanvas .sidebar .nav-link:hover{background:rgba(var(--brand-brown-rgb),.08);color:var(--brand-brown);}
 .dash-sidebar .sidebar .nav-link:hover i,.offcanvas .sidebar .nav-link:hover i{color:var(--brand-brown);}
-.dash-sidebar .sidebar .nav-link.active,.offcanvas .sidebar .nav-link.active{background:var(--brand-brown);color:#fff !important;box-shadow:var(--brand-shadow);}
-.dash-sidebar .sidebar .nav-link.active i,.offcanvas .sidebar .nav-link.active i,.dash-sidebar .sidebar .nav-link.active span,.offcanvas .sidebar .nav-link.active span{color:#fff !important;}
+.dash-sidebar .sidebar .nav-link.active,.offcanvas .sidebar .nav-link.active{background:var(--brand-brown);color:var(--brand-bg) !important;box-shadow:var(--brand-shadow);}
+.dash-sidebar .sidebar .nav-link.active i,.offcanvas .sidebar .nav-link.active i,.dash-sidebar .sidebar .nav-link.active span,.offcanvas .sidebar .nav-link.active span{color:var(--brand-bg) !important;}
 
 .dash-shell[data-sidebar-collapsed="1"] .dash-sidebar .sidebar-heading{display:none;}
 .dash-shell[data-sidebar-collapsed="1"] .dash-sidebar .sidebar-brand h4,.dash-shell[data-sidebar-collapsed="1"] .dash-sidebar .sidebar-brand-badge{display:none;}
@@ -493,3 +493,501 @@ a.text-white.text-white.text-white,a.text-white.text-white.text-white:hover,a.te
 .empty-state{padding:3rem 1rem;text-align:center;color:var(--brand-muted);}
 .empty-state i{display:block;margin-bottom:1rem;font-size:3rem;opacity:.5;}
 .empty-state h4{color:var(--brand-fg);}
+
+/* Small screens: let page header bars and their button groups wrap instead of pushing the page sideways,
+   and keep wide tables scrollable inside their card. */
+@media (max-width: 767.98px){
+  .dash-content{min-width:0;}
+  .dash-content .flex.justify-between.items-center,
+  .dash-content .flex.items-center.justify-between,
+  .dash-content .d-flex.justify-content-between{flex-wrap:wrap;gap:.75rem;}
+  .dash-content .flex.space-x-2,
+  .dash-content .flex.space-x-3,
+  .dash-content .flex.gap-2,
+  .dash-content .flex.gap-3{flex-wrap:wrap;row-gap:.5rem;}
+  .dash-content table{max-width:none;}
+  .dash-content .overflow-x-auto,
+  .dash-content .table-responsive{max-width:100%;}
+  .dash-content img{max-width:100%;}
+}
+
+/* The dashboard pages were designed right-to-left and use physical text-right/text-left.
+   In left-to-right languages (English, Chinese) mirror them so headers line up with their columns. */
+[dir="ltr"] .dash-content .text-right{text-align:left !important;}
+[dir="ltr"] .dash-content .text-left{text-align:right !important;}
+
+/* Tables placed directly in a card scroll inside the card on small screens. */
+@media (max-width: 767.98px){
+  .dash-content div:has(> table){overflow-x:auto;}
+}
+
+/* The content column must be allowed to shrink next to the sidebar; otherwise a wide page
+   (e.g. the invoices table) pushes the whole column below the sidebar. */
+.dash-content{min-width:0;}
+
+/* =========================================================================
+   Unified form fields — one look for every input, select and textarea in the
+   dashboard content and its modals, whatever classes the view gave them
+   (Bootstrap .form-control/.form-select or Tailwind border/rounded utilities).
+   ========================================================================= */
+:root{
+  --field-bg:var(--brand-bg);
+  --field-border:color-mix(in srgb, var(--brand-fg) 20%, transparent);
+  --field-border-hover:color-mix(in srgb, var(--brand-fg) 34%, transparent);
+  --field-disabled-bg:color-mix(in srgb, var(--brand-fg) 5%, transparent);
+  --field-radius:.65rem;
+  --field-height:2.75rem;
+  --field-font:.95rem;
+  --field-chevron:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23647472' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+html[data-theme="dark"]{
+  --field-bg:color-mix(in srgb, var(--brand-fg) 4%, var(--brand-bg));
+  --field-border:rgba(var(--brand-brown-rgb), .26);
+  --field-border-hover:rgba(var(--brand-brown-rgb), .45);
+  --field-disabled-bg:color-mix(in srgb, var(--brand-fg) 7%, transparent);
+  --field-chevron:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%239bb0ad' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+:is(.dash-content, .modal) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="file"]), select, textarea){
+  min-height:var(--field-height) !important;
+  padding-top:.55rem !important;
+  padding-bottom:.55rem !important;
+  font-size:var(--field-font) !important;
+  line-height:1.5 !important;
+  color:var(--brand-fg) !important;
+  background-color:var(--field-bg) !important;
+  border:1px solid var(--field-border) !important;
+  border-radius:var(--field-radius) !important;
+  box-shadow:none !important;
+  outline:0 !important;
+  transition:border-color .14s ease, box-shadow .14s ease, background-color .14s ease;
+}
+:is(.dash-content, .modal) :is(input, select, textarea):hover:not(:disabled):not([readonly]):not([type="checkbox"]):not([type="radio"]){
+  border-color:var(--field-border-hover) !important;
+}
+:is(.dash-content, .modal) :is(input, select, textarea):focus:not([type="checkbox"]):not([type="radio"]){
+  border-color:var(--brand-brown) !important;
+  box-shadow:0 0 0 .2rem rgba(var(--brand-brown-rgb), .16) !important;
+}
+:is(.dash-content, .modal) :is(input, select, textarea)::placeholder{color:var(--brand-muted) !important;opacity:.85;}
+:is(.dash-content, .modal) :is(input, select, textarea):is(:disabled, [readonly]):not([type="checkbox"]):not([type="radio"]){
+  background-color:var(--field-disabled-bg) !important;
+  cursor:not-allowed;
+}
+:is(.dash-content, .modal) :is(input, select, textarea):is(.is-invalid, .border-red-500, [aria-invalid="true"]){
+  border-color:var(--brand-brown) !important;
+  border-width:2px !important;
+}
+:is(.dash-content, .modal) :is(input, select, textarea):is(.is-invalid, .border-red-500):focus{
+  box-shadow:0 0 0 .2rem rgba(var(--brand-brown-rgb), .22) !important;
+}
+
+/* Side padding — unless the view reserved room for an icon or a currency/unit tag inside the field */
+:is(.dash-content, .modal) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]), textarea):not([class*="pl-"]):not([class*="pr-"]):not([class*="ps-"]):not([class*="pe-"]){
+  padding-left:.85rem !important;
+  padding-right:.85rem !important;
+}
+
+/* Single selects: one chevron, on the reading-end side */
+:is(.dash-content, .modal) select:not([multiple]):not([size]){
+  -webkit-appearance:none !important;
+  appearance:none !important;
+  background-image:var(--field-chevron) !important;
+  background-repeat:no-repeat !important;
+  background-size:.85rem .85rem !important;
+  background-position:right .85rem center !important;
+  padding-right:2.4rem !important;
+}
+[dir="rtl"] :is(.dash-content, .modal) select:not([multiple]):not([size]){
+  background-position:left .85rem center !important;
+  padding-right:.85rem !important;
+  padding-left:2.4rem !important;
+}
+:is(.dash-content, .modal) select:is([multiple], [size]){min-height:7rem !important;padding:.4rem .5rem !important;}
+:is(.dash-content, .modal) textarea{min-height:6rem !important;resize:vertical;}
+
+/* Checkboxes and radios: brand-coloured, same size everywhere */
+:is(.dash-content, .modal) :is(input[type="checkbox"], input[type="radio"]){
+  width:1.1rem !important;
+  height:1.1rem !important;
+  accent-color:var(--brand-brown);
+  cursor:pointer;
+  vertical-align:middle;
+}
+
+/* File inputs */
+:is(.dash-content, .modal) input[type="file"]{
+  width:100%;
+  font-size:var(--field-font) !important;
+  color:var(--brand-muted) !important;
+  padding:.45rem !important;
+  border:1px dashed var(--field-border-hover) !important;
+  border-radius:var(--field-radius) !important;
+  background-color:var(--field-bg) !important;
+}
+:is(.dash-content, .modal) input[type="file"]::file-selector-button{
+  margin-inline-end:.75rem;
+  padding:.4rem .9rem;
+  border:0;
+  border-radius:.5rem;
+  background:rgba(var(--brand-brown-rgb), .12);
+  color:var(--brand-brown);
+  font-weight:600;
+  cursor:pointer;
+}
+:is(.dash-content, .modal) input[type="color"]{
+  height:var(--field-height) !important;
+  padding:.2rem !important;
+  border:1px solid var(--field-border) !important;
+  border-radius:var(--field-radius) !important;
+  background:var(--field-bg) !important;
+}
+
+/* Labels above fields */
+:is(.dash-content, .modal) label:not(:has(input[type="checkbox"], input[type="radio"])):not(.btn):not(.form-check-label){
+  font-size:.875rem !important;
+  font-weight:600 !important;
+  color:var(--brand-fg) !important;
+  margin-bottom:.4rem;
+}
+:is(.dash-content, .modal) label:is(:has(input[type="checkbox"], input[type="radio"]), .form-check-label){
+  font-size:.9rem;
+  color:var(--brand-fg);
+  cursor:pointer;
+}
+
+/* Input groups keep joined edges */
+:is(.dash-content, .modal) .input-group > :is(.form-control, .form-select):not(:first-child){border-start-start-radius:0 !important;border-end-start-radius:0 !important;}
+:is(.dash-content, .modal) .input-group > :is(.form-control, .form-select):not(:last-child){border-start-end-radius:0 !important;border-end-end-radius:0 !important;}
+:is(.dash-content, .modal) .input-group-text{min-height:var(--field-height);border-color:var(--field-border) !important;border-radius:var(--field-radius);}
+
+/* =========================================================================
+   Unified form action buttons (save / cancel / delete at the end of a form).
+   theme.js tags them with .form-btn-* so every form ends the same way,
+   whatever Bootstrap/Tailwind classes the view used.
+   ========================================================================= */
+html body .form-btn{
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  min-height:var(--field-height) !important;
+  padding:.55rem 1.4rem !important;
+  border-radius:var(--field-radius) !important;
+  border:1px solid transparent !important;
+  font-size:.95rem !important;
+  font-weight:600 !important;
+  line-height:1.2 !important;
+  text-decoration:none !important;
+  box-shadow:none !important;
+  cursor:pointer;
+  transition:background-color .14s ease, border-color .14s ease, color .14s ease, box-shadow .14s ease;
+}
+html body .form-btn.form-btn.form-btn > *{color:inherit !important;}
+html body .form-btn.form-btn.form-btn-primary.form-btn-primary{background:var(--brand-brown) !important;border-color:var(--brand-brown) !important;color:var(--brand-bg) !important;}
+html[data-theme="dark"] body .form-btn.form-btn.form-btn-primary.form-btn-primary{color:var(--brand-bg) !important;}
+html body .form-btn.form-btn.form-btn-primary.form-btn-primary:hover{filter:brightness(.94);box-shadow:0 .35rem 1rem rgba(var(--brand-brown-rgb), .25) !important;}
+html body .form-btn.form-btn.form-btn-secondary.form-btn-secondary{background:transparent !important;border-color:var(--field-border-hover) !important;color:var(--brand-fg) !important;}
+html body .form-btn.form-btn.form-btn-secondary.form-btn-secondary:hover{background:rgba(var(--brand-brown-rgb), .06) !important;border-color:var(--brand-brown) !important;}
+html body .form-btn.form-btn.form-btn-danger.form-btn-danger{background:transparent !important;border-color:var(--brand-brown) !important;color:var(--brand-brown) !important;}
+html body .form-btn.form-btn.form-btn-danger.form-btn-danger:hover{background:rgba(var(--brand-brown-rgb), .08) !important;}
+html body .form-btn:focus-visible{outline:0;box-shadow:0 0 0 .2rem rgba(var(--brand-brown-rgb), .25) !important;}
+html body .form-btn:disabled{opacity:.6;cursor:not-allowed;}
+html body .form-actions-row{display:flex !important;flex-wrap:wrap;align-items:center;gap:.75rem !important;}
+@media (max-width: 575.98px){
+  .form-actions-row > .form-btn{flex:1 1 auto;}
+}
+html body .form-actions-row > *{margin-left:0 !important;margin-right:0 !important;}
+/* Same order everywhere: main action first (right in Arabic), then cancel, delete last. */
+html body .form-actions-row{justify-content:flex-start !important;}
+html body .form-actions-row > .form-btn-primary{order:-1;}
+html body .form-actions-row > .form-btn-danger{order:9;margin-inline-start:auto !important;}
+
+/* =========================================================================
+   Unified data tables — one header, row height, border and hover style for
+   every table in the dashboard content (Bootstrap .table or Tailwind
+   utilities alike). Calendar widgets keep their own layout.
+   ========================================================================= */
+:root{
+  --table-head-bg:rgba(var(--brand-brown-rgb), .06);
+  --table-row-border:color-mix(in srgb, var(--brand-fg) 8%, transparent);
+  --table-row-hover:rgba(var(--brand-brown-rgb), .04);
+}
+html[data-theme="dark"]{
+  --table-head-bg:rgba(var(--brand-brown-rgb), .10);
+  --table-row-border:color-mix(in srgb, var(--brand-fg) 7%, transparent);
+  --table-row-hover:rgba(var(--brand-brown-rgb), .07);
+}
+.dash-content table:not(.fc table):not(.fc-scrollgrid):not(.ui-datepicker-calendar){
+  width:100%;
+  border-collapse:collapse !important;
+  margin-bottom:0;
+  font-size:.9rem !important;
+  background:transparent !important;
+}
+.dash-content table:not(.fc table):not(.ui-datepicker-calendar) > thead > tr > th,
+.dash-content table:not(.fc table):not(.ui-datepicker-calendar) > thead > tr > td{
+  background:var(--table-head-bg) !important;
+  color:var(--brand-muted) !important;
+  font-size:.8rem !important;
+  font-weight:700 !important;
+  text-transform:none !important;
+  letter-spacing:0 !important;
+  text-align:start;
+  white-space:nowrap;
+  padding:.75rem 1rem !important;
+  border:0 !important;
+  border-bottom:1px solid var(--field-border) !important;
+  box-shadow:none !important;
+  vertical-align:middle;
+}
+.dash-content table:not(.fc table):not(.ui-datepicker-calendar) > tbody > tr > td,
+.dash-content table:not(.fc table):not(.ui-datepicker-calendar) > tbody > tr > th,
+.dash-content table:not(.fc table):not(.ui-datepicker-calendar) > tfoot > tr > td,
+.dash-content table:not(.fc table):not(.ui-datepicker-calendar) > tfoot > tr > th{
+  padding:.8rem 1rem !important;
+  color:var(--brand-fg);
+  border:0 !important;
+  border-bottom:1px solid var(--table-row-border) !important;
+  background-color:transparent;
+  box-shadow:none !important;
+  vertical-align:middle;
+}
+.dash-content table:not(.fc table):not(.ui-datepicker-calendar) > tbody > tr:last-child > *{border-bottom:0 !important;}
+.dash-content table:not(.fc table):not(.ui-datepicker-calendar) > tbody > tr:hover > *{background-color:var(--table-row-hover) !important;}
+.dash-content table:not(.fc table):not(.ui-datepicker-calendar) > tfoot > tr > *{font-weight:700;background:var(--table-head-bg) !important;border-top:1px solid var(--field-border) !important;}
+.dash-content table:not(.fc table) > tbody{border-top:0 !important;}
+.dash-content table:not(.fc table) > :is(thead, tbody, tfoot){border:0 !important;}
+/* Tailwind divide-y adds borders between rows; the cell borders above replace it */
+.dash-content table:not(.fc table) :is(thead, tbody, tfoot)[class*="divide-"] > tr{border:0 !important;}
+
+/* =========================================================================
+   Unified surfaces, titles and status pills across the dashboard content.
+   ========================================================================= */
+/* Cards / panels — Bootstrap .card and Tailwind white rounded boxes look the same */
+.dash-content :is(.card, .bg-white:is(.rounded, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl):is(.shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .border)):not(.form-btn){
+  border-radius:1rem !important;
+  border:1px solid var(--brand-border) !important;
+  box-shadow:0 .2rem .8rem rgba(var(--brand-brown-rgb), .06) !important;
+}
+.dash-content .card > .card-header{border-bottom:1px solid var(--brand-border) !important;background:transparent !important;padding:.9rem 1.1rem;}
+.dash-content .card > .card-footer{border-top:1px solid var(--brand-border) !important;background:transparent !important;}
+/* Clickable cards keep their lift */
+.dash-content a:is(.card, .bg-white):hover{box-shadow:0 .45rem 1.2rem rgba(var(--brand-brown-rgb), .14) !important;}
+
+/* Page title — the big heading at the top of each page */
+.dash-content :is(h1, h2.text-2xl, h3.text-2xl, h3.text-xl, h1.h4, .h4.fw-bold){
+  font-size:1.5rem !important;
+  font-weight:700 !important;
+  line-height:1.35 !important;
+  color:var(--brand-fg) !important;
+}
+/* Section titles inside cards */
+.dash-content :is(h2, h3, h4, h5, h6):is(.text-sm, .text-base, .text-lg):not(.text-2xl),
+.dash-content :is(h4, h5, h6):is(.font-semibold, .font-bold, .fw-bold, .fw-semibold):not(.h4):not(.text-2xl){
+  font-size:1.05rem !important;
+  font-weight:700 !important;
+  color:var(--brand-fg) !important;
+}
+
+/* Status pills — one size and weight for every badge */
+.dash-content :is(.badge, span.rounded-full.text-xs:not([class*="w-"]):not([class*="h-"])){
+  display:inline-flex;
+  align-items:center;
+  gap:.3rem;
+  padding:.28rem .7rem !important;
+  font-size:.75rem !important;
+  font-weight:600 !important;
+  line-height:1.35 !important;
+  border-radius:999px !important;
+  white-space:nowrap;
+}
+
+/* =========================================================================
+   Tone helpers — the only colours dashboard widgets should use. Everything is
+   the brand colour or the neutrals (fg / muted / border / bg), in both themes.
+   Emphasis (late, needs action) = stronger brand tint + bold, never a new hue.
+   ========================================================================= */
+.tone-text{color:var(--brand-brown) !important;}
+.tone-muted{color:var(--brand-muted) !important;}
+.tone-fg{color:var(--brand-fg) !important;}
+.tone-solid{background:var(--brand-brown) !important;color:var(--brand-bg) !important;border-color:var(--brand-brown) !important;}
+.tone-soft{background:rgba(var(--brand-brown-rgb), .10) !important;color:var(--brand-brown) !important;}
+.tone-faint{background:color-mix(in srgb, var(--brand-fg) 4%, var(--brand-bg)) !important;}
+.tone-alert{background:rgba(var(--brand-brown-rgb), .16) !important;color:var(--brand-brown) !important;font-weight:700 !important;}
+.tone-alert-row > *{background:rgba(var(--brand-brown-rgb), .07) !important;}
+.tone-outline{background:transparent !important;border:1px solid var(--brand-border) !important;color:var(--brand-fg) !important;}
+.tone-track{background:rgba(var(--brand-brown-rgb), .12) !important;}
+.tone-bar{background:var(--brand-brown) !important;}
+.tone-bar-soft{background:rgba(var(--brand-brown-rgb), .45) !important;}
+.tone-bar-muted{background:var(--brand-muted) !important;}
+
+/* Bootstrap status utilities that were still using Bootstrap's own red/green/yellow/cyan */
+html body :is(.bg-success, .bg-danger, .bg-warning, .bg-info, .text-bg-success, .text-bg-danger, .text-bg-warning, .text-bg-info, .text-bg-primary){background-color:var(--brand-brown) !important;color:var(--brand-bg) !important;}
+html body :is(.bg-success-subtle, .bg-danger-subtle, .bg-warning-subtle, .bg-info-subtle, .bg-primary-subtle, .bg-secondary-subtle){background-color:rgba(var(--brand-brown-rgb), .10) !important;}
+html body :is(.text-success-emphasis, .text-danger-emphasis, .text-warning-emphasis, .text-info-emphasis, .text-primary-emphasis, .text-secondary-emphasis){color:var(--brand-brown) !important;}
+html body :is(.border-success, .border-danger, .border-warning, .border-info, .border-primary){border-color:var(--brand-brown) !important;}
+html body :is(.alert-success, .alert-danger, .alert-warning, .alert-info, .alert-primary){background-color:rgba(var(--brand-brown-rgb), .10) !important;border-color:var(--brand-border) !important;color:var(--brand-fg) !important;}
+.progress{background-color:rgba(var(--brand-brown-rgb), .12);}
+.contracting-hero .kpi-mini, .contracting-hero .kpi-mini *{color:var(--brand-fg) !important;}
+.contracting-hero .kpi-mini .l{color:var(--brand-muted) !important;}
+
+/* =========================================================================
+   Unified page header: the row holding the page title (and its subtitle and
+   action buttons) looks and spaces the same on every page.
+   ========================================================================= */
+.dash-content :is(div, header):has(> :is(h1, h2.text-2xl, h3.text-2xl, .h4.fw-bold)),
+.dash-content :is(div, header):has(> div > :is(h1, h2.text-2xl, h3.text-2xl, .h4.fw-bold)):is(.flex, .d-flex){
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:.75rem 1rem;
+  margin-bottom:1.5rem !important;
+}
+/* Page wrappers that happen to contain an h1 directly (e.g. a centered max-w
+   container holding the page title + a big form/table) also match the rule
+   above and become flex rows — their content children would shrink to content
+   width. Content-type children always take a full row. */
+.dash-content :is(div, header):has(> :is(h1, h2.text-2xl, h3.text-2xl, .h4.fw-bold)) > :is(form, table, section, article, ul, ol, dl){
+  flex:1 1 100%;
+}
+.dash-content :is(h1, h2.text-2xl, h3.text-2xl, .h4.fw-bold){margin-bottom:.2rem !important;}
+.dash-content :is(h1, h2.text-2xl, h3.text-2xl, .h4.fw-bold) + :is(p, div.text-muted, span.text-muted, .text-sm){
+  font-size:.9rem !important;
+  color:var(--brand-muted) !important;
+  margin:0 !important;
+}
+
+/* Compact and icon-only variants of the unified button (tables, lists, toolbars) */
+html body .form-btn.form-btn.form-btn-sm{min-height:2.25rem !important;padding:.35rem .9rem !important;font-size:.85rem !important;}
+html body .form-btn.form-btn.form-btn-icon{width:2.25rem !important;min-width:2.25rem;min-height:2.25rem !important;padding:0 !important;}
+html body .form-btn.form-btn.form-btn-icon:not(.form-btn-sm){width:2.75rem !important;min-height:2.75rem !important;}
+html body td .form-btn + .form-btn, html body td form + .form-btn, html body td .form-btn + form{margin-inline-start:.35rem;}
+html body td form:has(> .form-btn){display:inline-flex;}
+html body .form-btn i{margin:0 !important;}
+
+/* =========================================================================
+   Phones: each table row becomes a card with "column: value" lines, so data
+   tables no longer need sideways scrolling. (theme.js adds the labels.)
+   ========================================================================= */
+@media (max-width: 640px){
+  .dash-content table.table-cards{min-width:0 !important;width:100% !important;}
+  .dash-content table.table-cards > thead{display:none !important;}
+  .dash-content table.table-cards,
+  .dash-content table.table-cards > tbody{display:block !important;}
+  .dash-content table.table-cards > tbody > tr{
+    display:block !important;
+    margin-bottom:.75rem;
+    padding:.6rem .9rem;
+    border:1px solid var(--brand-border) !important;
+    border-radius:.85rem;
+    background:var(--brand-bg);
+  }
+  .dash-content table.table-cards > tbody > tr > td{
+    display:flex !important;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem;
+    padding:.4rem 0 !important;
+    border:0 !important;
+    border-bottom:1px dashed var(--table-row-border) !important;
+    text-align:end !important;
+    white-space:normal !important;
+    min-width:0;
+  }
+  .dash-content table.table-cards > tbody > tr > td:last-child{border-bottom:0 !important;}
+  .dash-content table.table-cards > tbody > tr > td[data-label]::before{
+    content:attr(data-label);
+    flex-shrink:0;
+    font-size:.78rem;
+    font-weight:600;
+    color:var(--brand-muted);
+    text-align:start;
+  }
+  .dash-content table.table-cards > tbody > tr > td:not([data-label]){justify-content:flex-start;}
+  .dash-content table.table-cards > tbody > tr > td[data-full]{display:block !important;text-align:center !important;}
+  .dash-content table.table-cards > tbody > tr:hover > *{background:transparent !important;}
+  .dash-content table.table-cards > tfoot{display:block;}
+  .dash-content table.table-cards > tfoot > tr{display:flex;flex-wrap:wrap;justify-content:space-between;}
+}
+/* Actions column: icon buttons on one line */
+.dash-content table.has-actions > tbody > tr > td:last-child{white-space:nowrap !important;width:1%;}
+.dash-content table.has-actions > thead > tr > th:last-child{text-align:center !important;}
+.dash-content table.has-actions > tbody > tr > td:last-child > *{vertical-align:middle;}
+
+/* Fields never stretch to the height of a taller neighbour in a grid/flex row */
+:is(.dash-content, .modal) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]):not([type="submit"]):not([type="button"]), select:not([multiple]):not([size])){
+  height:var(--field-height) !important;
+  align-self:end;
+}
+/* Action buttons sit side by side next to filters; they only wrap on small phones */
+html body .form-actions-row{flex-wrap:nowrap !important;flex-direction:row !important;align-self:end;}
+@media (max-width: 575.98px){ html body .form-actions-row{flex-wrap:wrap !important;} }
+
+/* =========================================================================
+   Open dropdown list follows the colour system (Chrome/Edge 135+ support
+   customizable selects; older browsers keep the native list).
+   ========================================================================= */
+@supports (appearance: base-select){
+  :is(.dash-content, .modal) select:not([multiple]):not([size]){
+    appearance:base-select !important;
+    -webkit-appearance:base-select !important;
+  }
+  :is(.dash-content, .modal) select:not([multiple]):not([size])::picker-icon{display:none;}
+  :is(.dash-content, .modal) select:not([multiple]):not([size])::picker(select){
+    appearance:base-select;
+    margin-top:.35rem;
+    padding:.35rem;
+    border:1px solid var(--field-border);
+    border-radius:var(--field-radius);
+    background:var(--brand-bg);
+    color:var(--brand-fg);
+    box-shadow:0 .6rem 1.6rem rgba(var(--brand-brown-rgb), .18);
+    max-height:18rem;
+  }
+  :is(.dash-content, .modal) select:not([multiple]):not([size]) option{
+    padding:.55rem .75rem;
+    border-radius:.5rem;
+    font-size:var(--field-font);
+    color:var(--brand-fg);
+    background:transparent;
+    cursor:pointer;
+  }
+  :is(.dash-content, .modal) select:not([multiple]):not([size]) option:is(:hover, :focus-visible){
+    background:rgba(var(--brand-brown-rgb), .08);
+    outline:0;
+  }
+  :is(.dash-content, .modal) select:not([multiple]):not([size]) option:checked{
+    background:rgba(var(--brand-brown-rgb), .14);
+    color:var(--brand-brown);
+    font-weight:600;
+  }
+  :is(.dash-content, .modal) select:not([multiple]):not([size]) option::checkmark{color:var(--brand-brown);}
+  :is(.dash-content, .modal) select:not([multiple]):not([size]) option:disabled{color:var(--brand-muted);cursor:default;}
+}
+@supports (appearance: base-select){
+  :is(.dash-content, .modal) select:not([multiple]):not([size]) option{display:flex !important;justify-content:flex-start !important;text-align:start !important;width:100%;}
+  :is(.dash-content, .modal) select:not([multiple]):not([size]) selectedcontent{text-align:start;}
+}
+/* Full-width stacked action buttons stay stacked (e.g. sidebar "save / preview") */
+html body .form-actions-row:has(> .w-full){flex-direction:column !important;align-items:stretch !important;flex-wrap:nowrap !important;}
+html body .form-actions-row:has(> .w-full) > .form-btn{width:100%;}
+/* Tone helpers on links beat the global link colour */
+html body a.tone-solid.tone-solid, html body a.tone-solid.tone-solid *{color:var(--brand-bg) !important;}
+html body a.tone-outline.tone-outline, html body a.tone-outline.tone-outline *{color:var(--brand-fg) !important;}
+html body a.tone-soft.tone-soft, html body a.tone-soft.tone-soft *{color:var(--brand-brown) !important;}
+
+/* Readable secondary text in dark mode (breadcrumb current page, form hints, grey badges) */
+html[data-theme="dark"] .breadcrumb-item.active,
+html.dark .breadcrumb-item.active{color:var(--brand-muted) !important;}
+html[data-theme="dark"] .form-text,
+html.dark .form-text{color:var(--brand-muted) !important;}
+html[data-theme="dark"] .badge.bg-secondary,
+html.dark .badge.bg-secondary{background:rgba(var(--brand-brown-rgb),.16) !important;color:var(--brand-fg) !important;}
+/* Light table header/footer bands stay readable in dark mode */
+html[data-theme="dark"] .table-light, html[data-theme="dark"] .table-light > *, html[data-theme="dark"] .table-light > * > *,
+html.dark .table-light, html.dark .table-light > *, html.dark .table-light > * > *{--bs-table-bg:rgba(var(--brand-brown-rgb),.10);--bs-table-color:var(--brand-fg);background-color:rgba(var(--brand-brown-rgb),.10) !important;color:var(--brand-fg) !important;}
+/* Solid brand cards with white text: in dark mode the brand turns light, so the text turns dark */
+:is(html[data-theme="dark"], html.dark) :is(.bg-blue-500,.bg-blue-600,.bg-blue-700,.bg-green-500,.bg-green-600,.bg-indigo-500,.bg-indigo-600,.bg-purple-500,.bg-purple-600,.bg-red-500,.bg-red-600,.bg-orange-500,.bg-amber-500,.bg-yellow-500,.bg-emerald-600,.bg-teal-600,.bg-primary-500,.bg-primary-600,.bg-primary-700).text-white,
+:is(html[data-theme="dark"], html.dark) :is(.bg-blue-500,.bg-blue-600,.bg-blue-700,.bg-green-500,.bg-green-600,.bg-indigo-500,.bg-indigo-600,.bg-purple-500,.bg-purple-600,.bg-red-500,.bg-red-600,.bg-orange-500,.bg-amber-500,.bg-yellow-500,.bg-emerald-600,.bg-teal-600,.bg-primary-500,.bg-primary-600,.bg-primary-700).text-white *{color:var(--brand-bg) !important;}

@@ -231,22 +231,22 @@ class Budget extends Model
     public static function getBudgetTypes()
     {
         return [
-            'annual' => 'سنوية',
-            'quarterly' => 'ربع سنوية',
-            'monthly' => 'شهرية',
-            'project' => 'مشروع',
-            'department' => 'قسم',
+            'annual' => __('سنوية'),
+            'quarterly' => __('ربع سنوية'),
+            'monthly' => __('شهرية'),
+            'project' => __('مشروع'),
+            'department' => __('قسم'),
         ];
     }
 
     public static function getStatuses()
     {
         return [
-            'draft' => 'مسودة',
-            'approved' => 'معتمدة',
-            'active' => 'نشطة',
-            'completed' => 'مكتملة',
-            'cancelled' => 'ملغية',
+            'draft' => __('مسودة'),
+            'approved' => __('معتمدة'),
+            'active' => __('نشطة'),
+            'completed' => __('مكتملة'),
+            'cancelled' => __('ملغية'),
         ];
     }
 

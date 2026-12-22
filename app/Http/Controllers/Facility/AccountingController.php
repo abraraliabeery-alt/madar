@@ -32,15 +32,18 @@ class AccountingController extends Controller
         
         if (!$facility) {
             return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
+                ->with('error', __('يجب إنشاء منشأة أولا'));
         }
         
-        // إحصائيات سريعة
+        // إحصائيات سريعة — both ledger counts in one pass over the (facility_id, is_reversed) index
+        $counts = (object) \App\Support\Performance\LedgerVersion::remember((int) $facility->id, 'entry-counts', fn () => (array) \Illuminate\Support\Facades\DB::table(\Illuminate\Support\Facades\DB::raw(\App\Support\Performance\LedgerVersion::ledgerTable('ae_facility_reversed_idx')))
+            ->where('facility_id', $facility->id)
+            ->selectRaw('COUNT(*) total, COALESCE(SUM(is_reversed = 0), 0) pending')->first());
         $stats = [
             'total_accounts' => ChartOfAccount::where('facility_id', $facility->id)->count(),
             'active_periods' => AccountingPeriod::where('facility_id', $facility->id)->where('status', 'open')->count(),
-            'total_entries' => AccountingEntry::where('facility_id', $facility->id)->count(),
-            'pending_entries' => AccountingEntry::where('facility_id', $facility->id)->where('is_reversed', false)->count(),
+            'total_entries' => (int) $counts->total,
+            'pending_entries' => (int) $counts->pending,
         ];
 
         // الفترة المحاسبية الحالية
@@ -49,9 +52,9 @@ class AccountingController extends Controller
             ->first();
 
         // آخر القيود المحاسبية
-        $recentEntries = AccountingEntry::where('facility_id', $facility->id)
+        $recentEntries = AccountingEntry::from(\Illuminate\Support\Facades\DB::raw(\App\Support\Performance\LedgerVersion::ledgerTable('ae_facility_id_idx')))->where('facility_id', $facility->id)
             ->with(['account', 'createdBy'])
-            ->orderBy('created_at', 'desc')
+            ->orderByDesc('id')   // newest first; ids follow insertion order, served by the facility index
             ->limit(10)
             ->get();
 
@@ -81,7 +84,7 @@ class AccountingController extends Controller
         
         if (!$facility) {
             return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
+                ->with('error', __('يجب إنشاء منشأة أولا'));
         }
         
         $accounts = ChartOfAccount::where('facility_id', $facility->id)
@@ -98,7 +101,10 @@ class AccountingController extends Controller
             ->where('is_active', true)
             ->get();
 
-        return view('facility.accounting.entries.create', compact('accounts', 'periods', 'taxRates'));
+        $costCenters = \App\Models\CostCenter::where('facility_id', $facility->id)->where('is_active', true)
+            ->with(['translations', 'project.translations'])->orderBy('code')->get();
+
+        return view('facility.accounting.entries.create', compact('accounts', 'periods', 'taxRates', 'costCenters'));
     }
 
     /**
@@ -120,10 +126,13 @@ class AccountingController extends Controller
         
         if (!$facility) {
             return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
+                ->with('error', __('يجب إنشاء منشأة أولا'));
         }
 
         try {
+            $costCenterId = $request->filled('cost_center_id')
+                ? \App\Models\CostCenter::where('facility_id', $facility->id)->whereKey($request->cost_center_id)->value('id')
+                : null;
             // إنشاء القيد المزدوج
             $entries = AccountingEntry::createDoubleEntry(
                 $request->debit_account_id,
@@ -136,13 +145,13 @@ class AccountingController extends Controller
                 null,
                 null,
                 $request->tax_rate_id,
-                Auth::id()
+                Auth::id(),
+                $request->entry_date
             );
-
-            // تحديث أرصدة الحسابات
-            foreach ($entries as $entry) {
-                $account = ChartOfAccount::find($entry->account_id);
-                $account->updateBalance($entry->amount, $entry->entry_type);
+            if ($costCenterId) {
+                foreach ($entries as $e) {
+                    $e->update(['cost_center_id' => $costCenterId]);
+                }
             }
 
             return redirect()->route('facility.accounting.entries.index')
@@ -162,7 +171,7 @@ class AccountingController extends Controller
         
         if (!$facility) {
             return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
+                ->with('error', __('يجب إنشاء منشأة أولا'));
         }
         
         $query = AccountingEntry::where('facility_id', $facility->id)
@@ -254,47 +263,22 @@ class AccountingController extends Controller
             $query->whereBetween('entry_date', [$period->start_date, $period->end_date]);
         }
 
-        $entries = $query->get();
+        // Summed in SQL per (account type, side): without an open period this used to load every line.
+        // Cached under the ledger version, so it is recomputed after any posting.
+        $sums = collect(\App\Support\Performance\LedgerVersion::remember((int) $facilityId, 'type-sums:' . ($period ? $period->start_date . '_' . $period->end_date : 'all'), fn () => $query->toBase()
+            ->selectRaw('account_type, entry_type, SUM(amount) total')
+            ->groupBy('account_type', 'entry_type')
+            ->get()
+            ->mapWithKeys(fn ($r) => [$r->account_type . ':' . $r->entry_type => (float) $r->total])->all()));
+        $s = fn (string $type, string $side) => (float) ($sums[$type . ':' . $side] ?? 0);
 
         $summary = [
-            'total_revenue' => 0,
-            'total_expenses' => 0,
-            'total_assets' => 0,
-            'total_liabilities' => 0,
-            'total_equity' => 0,
+            'total_revenue' => $s('revenue', 'credit'),
+            'total_expenses' => $s('expense', 'debit'),
+            'total_assets' => $s('asset', 'debit') - $s('asset', 'credit'),
+            'total_liabilities' => $s('liability', 'credit') - $s('liability', 'debit'),
+            'total_equity' => $s('equity', 'credit') - $s('equity', 'debit'),
         ];
-
-        foreach ($entries as $entry) {
-            $amount = $entry->amount;
-            
-            if ($entry->account_type === 'revenue') {
-                if ($entry->entry_type === 'credit') {
-                    $summary['total_revenue'] += $amount;
-                }
-            } elseif ($entry->account_type === 'expense') {
-                if ($entry->entry_type === 'debit') {
-                    $summary['total_expenses'] += $amount;
-                }
-            } elseif ($entry->account_type === 'asset') {
-                if ($entry->entry_type === 'debit') {
-                    $summary['total_assets'] += $amount;
-                } else {
-                    $summary['total_assets'] -= $amount;
-                }
-            } elseif ($entry->account_type === 'liability') {
-                if ($entry->entry_type === 'credit') {
-                    $summary['total_liabilities'] += $amount;
-                } else {
-                    $summary['total_liabilities'] -= $amount;
-                }
-            } elseif ($entry->account_type === 'equity') {
-                if ($entry->entry_type === 'credit') {
-                    $summary['total_equity'] += $amount;
-                } else {
-                    $summary['total_equity'] -= $amount;
-                }
-            }
-        }
 
         $summary['net_income'] = $summary['total_revenue'] - $summary['total_expenses'];
 
@@ -310,7 +294,7 @@ class AccountingController extends Controller
         
         if (!$facility) {
             return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
+                ->with('error', __('يجب إنشاء منشأة أولا'));
         }
         
         $query = AccountingEntry::where('facility_id', $facility->id)
@@ -363,13 +347,13 @@ class AccountingController extends Controller
             foreach ($entries as $entry) {
                 fputcsv($file, [
                     $entry->entry_date->format('Y-m-d'),
-                    $entry->entry_type === 'debit' ? 'مدين' : 'دائن',
+                    $entry->entry_type === 'debit' ? __('مدين') : __('دائن'),
                     $entry->account->account_name,
                     $entry->formatted_amount,
                     $entry->description,
                     $entry->period->period_name ?? '',
                     $entry->createdBy->name,
-                    $entry->is_reversed ? 'ملغي' : 'نشط'
+                    $entry->is_reversed ? __('ملغي') : __('نشط')
                 ]);
             }
 
@@ -388,7 +372,7 @@ class AccountingController extends Controller
         
         if (!$facility) {
             return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
+                ->with('error', __('يجب إنشاء منشأة أولا'));
         }
         
         // التحقق من وجود دليل الحسابات
@@ -416,7 +400,7 @@ class AccountingController extends Controller
         
         if (!$facility) {
             return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
+                ->with('error', __('يجب إنشاء منشأة أولا'));
         }
         
         try {

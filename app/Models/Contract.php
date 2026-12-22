@@ -7,14 +7,20 @@ use Illuminate\Database\Eloquent\Model;
 
 class Contract extends Model
 {
-    use HasFactory;
+    use \App\Models\Concerns\Auditable;
+    use HasFactory, \App\Models\Concerns\HasCustomFields;
 
     protected $fillable = [
+        'tax_category',
         'product_id',
         'offer_id',
+        'execution_bid_id',
         'user_id',
         'tenant_id',
         'owner_id',
+        'client_id',
+        'client_name',
+        'client_phone',
         'property_owner_id',
         'lead_id',
         'contract_type', // 'sale', 'rent'
@@ -24,6 +30,9 @@ class Contract extends Model
         'end_date',
         'total_amount',
         'deposit_amount',
+        'advance_rate', // نسبة الدفعة المقدمة من قيمة العقد %
+        'advance_cap', // سقف الدفعة المقدمة (ر.س)
+        'advance_recovery_rate', // نسبة استرداد الدفعة من كل مستخلص %
         'commission_rate',
         'commission_amount',
         'status', // 'draft', 'active', 'completed', 'cancelled'
@@ -51,6 +60,9 @@ class Contract extends Model
         'next_payment_date' => 'date',
         'total_amount' => 'decimal:2',
         'deposit_amount' => 'decimal:2',
+        'advance_rate' => 'decimal:2',
+        'advance_cap' => 'decimal:2',
+        'advance_recovery_rate' => 'decimal:2',
         'commission_rate' => 'decimal:4',
         'commission_amount' => 'decimal:2',
         'late_fee_rate' => 'decimal:4',
@@ -63,6 +75,38 @@ class Contract extends Model
         'paid_installments' => 'integer',
         'contract_duration_months' => 'integer',
     ];
+
+    /** Advance payment of an execution contract: rate × value, held under the ceiling when one is set. */
+    public static function advanceFrom(float $total, ?float $rate, ?float $cap): float
+    {
+        if (!$rate || $rate <= 0) {
+            return 0.0;
+        }
+        $amount = round($total * $rate / 100, 2);
+
+        return $cap && $cap > 0 ? min($amount, (float) $cap) : $amount;
+    }
+
+    protected static function booted()
+    {
+        // Signing/updating a contract registers its counterparty in the client
+        // registry and links it back (platform user, tenant, or outside name).
+        static::saved(function (Contract $contract) {
+            try {
+                $client = Client::syncFromContract($contract);
+                if ($client && $contract->client_id !== $client->id) {
+                    $contract->forceFill(['client_id' => $client->id])->saveQuietly();
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Contract client sync failed: ' . $e->getMessage());
+            }
+        });
+    }
+
+    public function bankGuarantees()
+    {
+        return $this->hasMany(BankGuarantee::class);
+    }
 
     // العلاقات
     public function product()
@@ -83,6 +127,12 @@ class Contract extends Model
     public function client()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /** The registered client (clients registry), as opposed to client() which is the platform user. */
+    public function facilityClient()
+    {
+        return $this->belongsTo(Client::class, 'client_id');
     }
 
     public function owner()
@@ -120,6 +170,16 @@ class Contract extends Model
         return $this->hasMany(ContractTranslation::class);
     }
 
+    public function executionBid()
+    {
+        return $this->belongsTo(ExecutionBid::class);
+    }
+
+    public function getTermsConditionsArAttribute(): ?string
+    {
+        return $this->translations->firstWhere('locale', 'ar')?->content;
+    }
+
     public function invoices()
     {
         return $this->hasMany(Invoice::class);
@@ -149,7 +209,9 @@ class Contract extends Model
     // Accessor to get the current status
     public function getStatusAttribute($value)
     {
-        return $this->statuses()->latest()->first() ?? $value;
+        // The status column is the source of truth (scopes, services and views compare the string);
+        // statuses() only keeps optional history rows. Returning the column avoids a query per access.
+        return $value;
     }
 
     // Scopes
@@ -201,8 +263,15 @@ class Contract extends Model
     public function generateContractNumber()
     {
         if (!$this->contract_number) {
-            $prefix = $this->contract_type === 'sale' ? 'SALE' : 'RENT';
-            $this->contract_number = $prefix . '-' . date('Ymd') . '-' . str_pad($this->id, 4, '0', STR_PAD_LEFT);
+            $prefix = match ($this->contract_type) {
+                'sale' => 'SALE',
+                'execution' => 'EXE',
+                default => 'RENT',
+            };
+            // The company's own sequence (EXE-2026-0001…), not the platform-wide row id
+            $this->contract_number = $this->facility_id
+                ? \App\Support\DocumentNumber::next((int) $this->facility_id, 'contracts', 'contract_number', $prefix)
+                : $prefix . '-' . date('Ymd') . '-' . str_pad($this->id, 4, '0', STR_PAD_LEFT);
         }
         return $this;
     }
@@ -378,7 +447,7 @@ class Contract extends Model
             if ($installment['status'] === 'pending' && 
                 now()->toDateString() > $installment['due_date']) {
                 
-                $daysLate = now()->diffInDays($installment['due_date']);
+                $daysLate = (int) \Carbon\Carbon::parse($installment['due_date'])->startOfDay()->diffInDays(today());
                 $lateFee = $installment['amount'] * $this->late_fee_rate * $daysLate;
                 $lateFees += $lateFee;
             }
@@ -435,4 +504,15 @@ class Contract extends Model
 
         return true;
     }
+    /** Who the contract is with, whatever kind of party it is (external client, tenant or platform user). */
+    public function getClientDisplayNameAttribute(): string
+    {
+        return $this->client_name ?: ($this->facilityClient?->name ?: ($this->tenant?->getTranslatedName() ?: ($this->user?->name ?: '—')));
+    }
+
+    public function getClientDisplayContactAttribute(): ?string
+    {
+        return $this->client_phone ?: ($this->facilityClient?->phone ?: ($this->tenant?->phone ?: $this->user?->email));
+    }
+
 }

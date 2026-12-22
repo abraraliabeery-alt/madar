@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+!.env.dedicated.example
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+storage/app/*
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+tests
+*.log

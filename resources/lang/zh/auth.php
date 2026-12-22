@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
     'login' => [
         'title' => '登录',
         'welcome_back' => '欢迎回来',
@@ -106,4 +106,19 @@ return [
         'request_another' => '点击此处重新发送',
         'fresh_link_sent' => '新的验证链接已发送至您的邮箱。',
     ],
-];
+], [
+    'confirm' => [
+        'please_confirm' => '继续之前请确认您的密码。',
+        'title' => '确认密码',
+    ],
+    'failed' => '这些凭据与我们的记录不符。',
+    'password' => '提供的密码不正确。',
+    'throttle' => '登录尝试次数过多。请在 :seconds 秒后重试。',
+    'verification' => [
+        'check_email' => '继续之前，请查看您的电子邮件中的验证链接。',
+        'did_not_receive' => '如果您没有收到电子邮件',
+        'fresh_link_sent' => '新的验证链接已发送到您的电子邮件地址。',
+        'request_another' => '点击此处重新申请',
+        'title' => '验证您的电子邮件地址',
+    ],
+]);

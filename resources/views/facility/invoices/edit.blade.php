@@ -1,17 +1,17 @@
 @extends('facility.layouts.app')
 
-@section('title', 'تعديل الفاتورة')
+@section('title', __('تعديل الفاتورة'))
 
 @section('breadcrumbs')
-    <li class="breadcrumb-item"><a href="{{ route('facility.invoices.index') }}">الفواتير</a></li>
-    <li class="breadcrumb-item active">تعديل الفاتورة</li>
+    <li class="breadcrumb-item"><a href="{{ route('facility.invoices.index') }}">{{ __('الفواتير') }}</a></li>
+    <li class="breadcrumb-item active">{{ __('تعديل الفاتورة') }}</li>
 @endsection
 
 @section('content')
 <div class="w-full px-4 my-6">
     <div class="bg-white rounded-lg shadow-lg">
         <div class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 py-4 rounded-t-lg">
-            <h3 class="text-xl font-semibold">تعديل الفاتورة - {{ $invoice->invoice_number ?: 'INV-' . $invoice->id }}</h3>
+            <h3 class="text-xl font-semibold">{{ __('تعديل الفاتورة -') }} {{ $invoice->invoice_number ?: 'INV-' . $invoice->id }}</h3>
         </div>
 
         <form method="POST" action="{{ route('facility.invoices.update', $invoice) }}" id="invoiceForm" class="p-6">
@@ -22,26 +22,26 @@
                 <div>
                     <h5 class="text-lg font-semibold text-gray-800 mb-6 flex items-center">
                         <i class="fas fa-info-circle text-primary-600 mr-2"></i>
-                        المعلومات الأساسية
+                        {{ __('المعلومات الأساسية') }}
                     </h5>
                     
                     <!-- العقد -->
                     <div class="mb-6">
                         <label for="contract_id" class="block text-sm font-medium text-gray-700 mb-2">
-                            العقد <span class="text-red-500">*</span>
+                            {{ __('العقد') }} <span class="text-red-500">*</span>
                         </label>
                         <select name="contract_id" id="contract_id" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('contract_id') border-red-500 @enderror" required>
-                            <option value="">اختر العقد</option>
+                            <option value="">{{ __('اختر العقد') }}</option>
                             @foreach($contracts as $contract)
                                 <option value="{{ $contract->id }}" 
                                         data-product="{{ $contract->product->getTranslatedTitle() }}"
-                                        data-user="{{ $contract->user->name }}"
+                                        data-user="{{ $contract->client_display_name }}"
                                         data-total="{{ $contract->total_amount }}"
                                         data-remaining="{{ $contract->remaining_amount }}"
                                         {{ old('contract_id', $invoice->contract_id) == $contract->id ? 'selected' : '' }}>
                                     {{ $contract->contract_number ?: 'CON-' . $contract->id }} - 
                                     {{ $contract->product->getTranslatedTitle() }} - 
-                                    {{ $contract->user->name }}
+                                    {{ $contract->client_display_name }}
                                 </option>
                             @endforeach
                         </select>
@@ -53,10 +53,10 @@
                     <!-- نوع الفاتورة -->
                     <div class="mb-6">
                         <label for="invoice_type" class="block text-sm font-medium text-gray-700 mb-2">
-                            نوع الفاتورة <span class="text-red-500">*</span>
+                            {{ __('نوع الفاتورة') }} <span class="text-red-500">*</span>
                         </label>
                         <select name="invoice_type" id="invoice_type" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('invoice_type') border-red-500 @enderror" required>
-                            <option value="">اختر نوع الفاتورة</option>
+                            <option value="">{{ __('اختر نوع الفاتورة') }}</option>
                             @foreach($invoiceTypes as $value => $label)
                                 <option value="{{ $value }}" {{ old('invoice_type', $invoice->invoice_type) == $value ? 'selected' : '' }}>
                                     {{ $label }}
@@ -71,7 +71,7 @@
                     <!-- المبلغ -->
                     <div class="mb-6">
                         <label for="amount" class="block text-sm font-medium text-gray-700 mb-2">
-                            المبلغ <span class="text-red-500">*</span>
+                            {{ __('المبلغ') }} <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
                             <input type="number" 
@@ -83,7 +83,7 @@
                                    class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-12 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('amount') border-red-500 @enderror" 
                                    required>
                             <span class="absolute left-3 top-2 text-gray-500 flex items-center" id="amount_currency">
-                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-4 h-4 mr-1">
+                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="16" height="16" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                                 SAR
                             </span>
                         </div>
@@ -95,7 +95,7 @@
                     <!-- تاريخ الاستحقاق -->
                     <div class="mb-6">
                         <label for="due_date" class="block text-sm font-medium text-gray-700 mb-2">
-                            تاريخ الاستحقاق <span class="text-red-500">*</span>
+                            {{ __('تاريخ الاستحقاق') }} <span class="text-red-500">*</span>
                         </label>
                         <input type="date" 
                                name="due_date" 
@@ -113,13 +113,13 @@
                 <div>
                     <h5 class="text-lg font-semibold text-gray-800 mb-6 flex items-center">
                         <i class="fas fa-cog text-primary-600 mr-2"></i>
-                        التفاصيل الإضافية
+                        {{ __('التفاصيل الإضافية') }}
                     </h5>
 
                     <!-- رقم القسط -->
                     <div class="mb-6">
                         <label for="installment_number" class="block text-sm font-medium text-gray-700 mb-2">
-                            رقم القسط
+                            {{ __('رقم القسط') }}
                         </label>
                         <input type="number" 
                                name="installment_number" 
@@ -135,7 +135,7 @@
                     <!-- مبلغ القسط -->
                     <div class="mb-6">
                         <label for="installment_amount" class="block text-sm font-medium text-gray-700 mb-2">
-                            مبلغ القسط
+                            {{ __('مبلغ القسط') }}
                         </label>
                         <div class="relative">
                             <input type="number" 
@@ -146,7 +146,7 @@
                                    value="{{ old('installment_amount', $invoice->installment_amount) }}"
                                    class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-12 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('installment_amount') border-red-500 @enderror">
                             <span class="absolute left-3 top-2 text-gray-500 flex items-center" id="installment_currency">
-                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-4 h-4 mr-1">
+                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="16" height="16" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                                 SAR
                             </span>
                         </div>
@@ -158,7 +158,7 @@
                     <!-- رسوم التأخير -->
                     <div class="mb-6">
                         <label for="late_fee_amount" class="block text-sm font-medium text-gray-700 mb-2">
-                            رسوم التأخير
+                            {{ __('رسوم التأخير') }}
                         </label>
                         <div class="relative">
                             <input type="number" 
@@ -169,7 +169,7 @@
                                    value="{{ old('late_fee_amount', $invoice->late_fee_amount) }}"
                                    class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-12 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('late_fee_amount') border-red-500 @enderror">
                             <span class="absolute left-3 top-2 text-gray-500 flex items-center" id="late_fee_currency">
-                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-4 h-4 mr-1">
+                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="16" height="16" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                                 SAR
                             </span>
                         </div>
@@ -181,7 +181,7 @@
                     <!-- الخصم -->
                     <div class="mb-6">
                         <label for="discount_amount" class="block text-sm font-medium text-gray-700 mb-2">
-                            الخصم
+                            {{ __('الخصم') }}
                         </label>
                         <div class="relative">
                             <input type="number" 
@@ -192,7 +192,7 @@
                                    value="{{ old('discount_amount', $invoice->discount_amount) }}"
                                    class="w-full border border-gray-300 rounded-lg px-3 py-2 pr-12 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('discount_amount') border-red-500 @enderror">
                             <span class="absolute left-3 top-2 text-gray-500 flex items-center" id="discount_currency">
-                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-4 h-4 mr-1">
+                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="16" height="16" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                                 SAR
                             </span>
                         </div>
@@ -204,7 +204,7 @@
                     <!-- معدل الضريبة -->
                     <div class="mb-6">
                         <label for="tax_rate" class="block text-sm font-medium text-gray-700 mb-2">
-                            معدل الضريبة (%)
+                            {{ __('معدل الضريبة (%)') }}
                         </label>
                         <input type="number" 
                                name="tax_rate" 
@@ -218,47 +218,29 @@
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
                     </div>
+                    @include('facility.invoices._buyer')
+
 
                     <!-- شروط الدفع -->
-                    <div class="mb-6">
-                        <label for="payment_terms" class="block text-sm font-medium text-gray-700 mb-2">
-                            شروط الدفع
-                        </label>
-                        <textarea name="payment_terms" 
-                                  id="payment_terms" 
-                                  rows="3"
-                                  class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('payment_terms') border-red-500 @enderror">{{ old('payment_terms', $invoice->payment_terms) }}</textarea>
-                        @error('payment_terms')
-                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
+                    
 
                     <!-- ملاحظات -->
-                    <div class="mb-6">
-                        <label for="notes" class="block text-sm font-medium text-gray-700 mb-2">
-                            ملاحظات
-                        </label>
-                        <textarea name="notes" 
-                                  id="notes" 
-                                  rows="3"
-                                  class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('notes') border-red-500 @enderror">{{ old('notes', $invoice->notes) }}</textarea>
-                        @error('notes')
-                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
+                    <div class="mb-6">@include('components.translations-repeater', ['locales' => config('locales.available', []), 'namePrefix' => 'translations', 'fields' => [['key' => 'payment_terms', 'label' => __('شروط الدفع'), 'type' => 'textarea', 'rows' => 3], ['key' => 'notes', 'label' => __('ملاحظات'), 'type' => 'textarea', 'rows' => 3]], 'items' => $invoice->translations->count() ? $invoice->translations->map(fn ($t) => ['locale' => $t->locale, 'notes' => $t->notes, 'payment_terms' => $t->payment_terms])->values()->all() : [['locale' => app()->getLocale(), 'notes' => $invoice->notes, 'payment_terms' => $invoice->payment_terms]]])</div>
                 </div>
             </div>
+
+            <x-custom-fields entity="invoice" :model="$invoice" />
 
             <!-- أزرار التحكم -->
             <div class="flex justify-end space-x-4 space-x-reverse mt-8 pt-6 border-t border-gray-200">
                 <a href="{{ route('facility.invoices.index') }}" 
                    class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg transition-colors">
-                    إلغاء
+                    {{ __('إلغاء') }}
                 </a>
                 <button type="submit" 
                         class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2 rounded-lg transition-colors">
                     <i class="fas fa-save mr-2"></i>
-                    تحديث الفاتورة
+                    {{ __('تحديث الفاتورة') }}
                 </button>
             </div>
         </form>

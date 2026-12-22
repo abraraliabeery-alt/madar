@@ -23,8 +23,8 @@
                             </div>
                             <div class="card-body">
                                 <div class="mb-3">
-                                    <label for="user_id" class="form-label">{{ __('admin.contracts.user') }} <span class="text-danger">*</span></label>
-                                    <select class="form-select @error('user_id') is-invalid @enderror" id="user_id" name="user_id" required>
+                                    <label for="user_id" class="form-label">{{ __('admin.contracts.user') }}</label>
+                                    <select class="form-select @error('user_id') is-invalid @enderror" id="user_id" name="user_id">
                                         <option value="">{{ __('admin.contracts.select_user') }}</option>
                                         @foreach($users as $user)
                                             <option value="{{ $user->id }}" {{ old('user_id', $contract->user_id) == $user->id ? 'selected' : '' }}>
@@ -38,8 +38,8 @@
                                 </div>
 
                                 <div class="mb-3">
-                                    <label for="product_id" class="form-label">{{ __('admin.contracts.product') }} <span class="text-danger">*</span></label>
-                                    <select class="form-select @error('product_id') is-invalid @enderror" id="product_id" name="product_id" required>
+                                    <label for="product_id" class="form-label">{{ __('admin.contracts.product') }} <span class="text-danger product-required">*</span></label>
+                                    <select class="form-select @error('product_id') is-invalid @enderror" id="product_id" name="product_id">
                                         <option value="">{{ __('admin.contracts.select_product') }}</option>
                                         @foreach($products as $product)
                                             <option value="{{ $product->id }}" data-facility="{{ $product->facility_id }}" data-price="{{ $product->price }}" {{ old('product_id', $contract->product_id) == $product->id ? 'selected' : '' }}>
@@ -61,6 +61,7 @@
                                         <option value="sale" {{ old('contract_type', $contract->contract_type) == 'sale' ? 'selected' : '' }}>{{ __('admin.contracts.type_sale') }}</option>
                                         <option value="rent" {{ old('contract_type', $contract->contract_type) == 'rent' ? 'selected' : '' }}>{{ __('admin.contracts.type_rent') }}</option>
                                         <option value="lease" {{ old('contract_type', $contract->contract_type) == 'lease' ? 'selected' : '' }}>{{ __('admin.contracts.type_lease') }}</option>
+                                        <option value="execution" {{ old('contract_type', $contract->contract_type) == 'execution' ? 'selected' : '' }}>{{ __('عقد تنفيذ (مقاولات)') }}</option>
                                     </select>
                                     @error('contract_type')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -68,16 +69,16 @@
                                 </div>
 
                                 <div class="mb-3">
-                                    <label for="status_id" class="form-label">{{ __('admin.contracts.status') }} <span class="text-danger">*</span></label>
-                                    <select class="form-select @error('status_id') is-invalid @enderror" id="status_id" name="status_id" required>
+                                    <label for="status" class="form-label">{{ __('admin.contracts.status') }} <span class="text-danger">*</span></label>
+                                    <select class="form-select @error('status') is-invalid @enderror" id="status" name="status" required>
                                         <option value="">{{ __('admin.contracts.select_status') }}</option>
                                         @foreach($statuses as $status)
-                                            <option value="{{ $status->id }}" {{ old('status_id', $contract->status_id) == $status->id ? 'selected' : '' }}>
-                                                {{ $status->name }}
+                                            <option value="{{ $status->id }}" {{ old('status', $contract->status) == $status->id ? 'selected' : '' }}>
+                                                {{ $status instanceof \App\Models\Status ? ($status->getTranslatedName() ?: $status->name) : $status->name }}
                                             </option>
                                         @endforeach
                                     </select>
-                                    @error('status_id')
+                                    @error('status')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -96,7 +97,7 @@
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <label for="start_date" class="form-label">{{ __('admin.contracts.start_date') }} <span class="text-danger">*</span></label>
-                                            <input type="date" class="form-control @error('start_date') is-invalid @enderror" id="start_date" name="start_date" value="{{ old('start_date', $contract->start_date) }}" required>
+                                            <input type="date" class="form-control @error('start_date') is-invalid @enderror" id="start_date" name="start_date" value="{{ old('start_date', $contract->start_date?->format('Y-m-d')) }}" required>
                                             @error('start_date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -104,8 +105,8 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <label for="end_date" class="form-label">{{ __('admin.contracts.end_date') }} <span class="text-danger">*</span></label>
-                                            <input type="date" class="form-control @error('end_date') is-invalid @enderror" id="end_date" name="end_date" value="{{ old('end_date', $contract->end_date) }}" required>
+                                            <label for="end_date" class="form-label">{{ __('admin.contracts.end_date') }}</label>
+                                            <input type="date" class="form-control @error('end_date') is-invalid @enderror" id="end_date" name="end_date" value="{{ old('end_date', $contract->end_date?->format('Y-m-d')) }}">
                                             @error('end_date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -128,9 +129,9 @@
                                     </div>
                                     <div class="col-md-4">
                                         <div class="mb-3">
-                                            <label for="down_payment" class="form-label">{{ __('admin.contracts.down_payment') }} <span class="text-danger">*</span></label>
+                                            <label for="down_payment" class="form-label">{{ __('admin.contracts.down_payment') }}</label>
                                             <div class="input-group">
-                                                <input type="number" class="form-control @error('down_payment') is-invalid @enderror" id="down_payment" name="down_payment" value="{{ old('down_payment', $contract->down_payment) }}" required min="0" step="0.01">
+                                                <input type="number" class="form-control @error('down_payment') is-invalid @enderror" id="down_payment" name="down_payment" value="{{ old('down_payment', $contract->deposit_amount) }}" min="0" step="0.01">
                                                 <span class="input-group-text">{!! \App\Helpers\LanguageHelper::getSaudiRiyalSymbol() !!}</span>
                                             </div>
                                             @error('down_payment')
@@ -140,9 +141,9 @@
                                     </div>
                                     <div class="col-md-4">
                                         <div class="mb-3">
-                                            <label for="monthly_payment" class="form-label">{{ __('admin.contracts.monthly_payment') }} <span class="text-danger">*</span></label>
+                                            <label for="monthly_payment" class="form-label">{{ __('admin.contracts.monthly_payment') }}</label>
                                             <div class="input-group">
-                                                <input type="number" class="form-control @error('monthly_payment') is-invalid @enderror" id="monthly_payment" name="monthly_payment" value="{{ old('monthly_payment', $contract->monthly_payment) }}" required min="0" step="0.01">
+                                                <input type="number" class="form-control @error('monthly_payment') is-invalid @enderror" id="monthly_payment" name="monthly_payment" value="{{ old('monthly_payment', $contract->monthly_payment) }}" min="0" step="0.01">
                                                 <span class="input-group-text">{!! \App\Helpers\LanguageHelper::getSaudiRiyalSymbol() !!}</span>
                                             </div>
                                             @error('monthly_payment')
@@ -278,6 +279,15 @@ $(document).ready(function() {
 
     // Bind calculation events
     $('#total_amount, #down_payment, #total_installments').change(calculatePayments);
+
+    // Property is required for sale/rent contracts only, not for contracting (execution) ones
+    function toggleProductRequired() {
+        const isExecution = $('#contract_type').val() === 'execution';
+        $('#product_id').prop('required', !isExecution);
+        $('.product-required').toggle(!isExecution);
+    }
+    $('#contract_type').change(toggleProductRequired);
+    toggleProductRequired();
 
     // Set minimum end date based on start date
     $('#start_date').change(function() {

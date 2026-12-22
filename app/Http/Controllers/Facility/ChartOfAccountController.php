@@ -24,7 +24,7 @@ class ChartOfAccountController extends Controller
         
         if (!$facility) {
             return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
+                ->with('error', __('يجب إنشاء منشأة أولا'));
         }
         
         $query = ChartOfAccount::where('facility_id', $facility->id)
@@ -75,7 +75,7 @@ class ChartOfAccountController extends Controller
         
         if (!$facility) {
             return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
+                ->with('error', __('يجب إنشاء منشأة أولا'));
         }
         
         $parentAccounts = ChartOfAccount::where('facility_id', $facility->id)
@@ -99,29 +99,30 @@ class ChartOfAccountController extends Controller
      */
     public function store(Request $request)
     {
+        $facility = Auth::user()->facilities()->first();
+
+        if (!$facility) {
+            return redirect()->route('facility.create')
+                ->with('error', __('يجب إنشاء منشأة أولا'));
+        }
+
         $request->validate([
-            'account_code' => 'required|string|max:20|unique:chart_of_accounts,account_code',
+            // Codes are unique within a company, not across companies
+            'account_code' => ['required', 'string', 'max:20', \Illuminate\Validation\Rule::unique('chart_of_accounts', 'account_code')->where('facility_id', $facility->id)],
             'account_name_ar' => 'required|string|max:255',
             'account_name_en' => 'required|string|max:255',
             'account_type' => 'required|in:asset,liability,equity,revenue,expense,cost_of_sales',
             'account_category' => 'required|string|max:255',
             'normal_balance' => 'required|in:debit,credit',
-            'parent_account_id' => 'nullable|exists:chart_of_accounts,id',
+            'parent_account_id' => ['nullable', \Illuminate\Validation\Rule::exists('chart_of_accounts', 'id')->where('facility_id', $facility->id)],
             'description' => 'nullable|string',
             'opening_balance' => 'nullable|numeric|min:0',
         ]);
 
-        $facility = Auth::user()->facilities()->first();
-        
-        if (!$facility) {
-            return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
-        }
-
         // حساب المستوى
         $level = 1;
         if ($request->parent_account_id) {
-            $parentAccount = ChartOfAccount::find($request->parent_account_id);
+            $parentAccount = ChartOfAccount::where('facility_id', $facility->id)->findOrFail($request->parent_account_id);
             $level = $parentAccount->level + 1;
         }
 
@@ -152,25 +153,38 @@ class ChartOfAccountController extends Controller
     {
         $this->authorize('view', $chartOfAccount);
         
-        $chartOfAccount->load(['parentAccount', 'childAccounts', 'accountingEntries']);
-        
-        // إحصائيات الحساب
+        // Never load every line of the account (a receivable account can hold hundreds of thousands)
+        $chartOfAccount->load(['parentAccount', 'childAccounts']);
+
+        // إحصائيات الحساب — one aggregate query instead of five
+        $agg = (object) \App\Support\Performance\LedgerVersion::remember((int) $chartOfAccount->facility_id, 'account-stats:' . $chartOfAccount->id, fn () => (array) \Illuminate\Support\Facades\DB::table(\Illuminate\Support\Facades\DB::raw(\App\Support\Performance\LedgerVersion::ledgerTable('ae_account_date_cover')))
+            ->where('account_id', $chartOfAccount->id)->selectRaw(
+            "COUNT(*) total, SUM(entry_type = 'debit') debit_n, SUM(entry_type = 'credit') credit_n,
+             COALESCE(SUM(CASE WHEN entry_type = 'debit' THEN amount END), 0) dr, COALESCE(SUM(CASE WHEN entry_type = 'credit' THEN amount END), 0) cr"
+        )->first());
         $stats = [
-            'total_entries' => $chartOfAccount->accountingEntries()->count(),
-            'debit_entries' => $chartOfAccount->accountingEntries()->debit()->count(),
-            'credit_entries' => $chartOfAccount->accountingEntries()->credit()->count(),
-            'total_debit' => $chartOfAccount->accountingEntries()->debit()->sum('amount'),
-            'total_credit' => $chartOfAccount->accountingEntries()->credit()->sum('amount'),
+            'total_entries' => (int) $agg->total,
+            'debit_entries' => (int) $agg->debit_n,
+            'credit_entries' => (int) $agg->credit_n,
+            'total_debit' => (float) $agg->dr,
+            'total_credit' => (float) $agg->cr,
         ];
 
         // آخر القيود
         $recentEntries = $chartOfAccount->accountingEntries()
             ->with(['createdBy', 'period'])
-            ->orderBy('created_at', 'desc')
+            ->orderByDesc('entry_date')->orderByDesc('id')   // served by the (account_id, entry_date) index
             ->limit(10)
             ->get();
 
+        $chartOfAccount->setRelation('children', $chartOfAccount->childAccounts);
+        // The view only checks whether there are entries and lists the latest ones
+        $chartOfAccount->setRelation('entries', $recentEntries);
+        $chartOfAccount->children_count = $chartOfAccount->childAccounts->count();
+        $chartOfAccount->entries_count = $stats['total_entries'];
+        $account = $chartOfAccount;
         return view('facility.accounting.chart-of-accounts.show', compact(
+            'account',
             'chartOfAccount',
             'stats',
             'recentEntries'
@@ -188,7 +202,7 @@ class ChartOfAccountController extends Controller
         
         if (!$facility) {
             return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
+                ->with('error', __('يجب إنشاء منشأة أولا'));
         }
         
         $parentAccounts = ChartOfAccount::where('facility_id', $facility->id)
@@ -201,7 +215,10 @@ class ChartOfAccountController extends Controller
         $accountTypes = ChartOfAccount::getAccountTypes();
         $accountCategories = ChartOfAccount::getAccountCategories();
 
+        $chartOfAccount->entries_count = $chartOfAccount->accountingEntries()->count();
+        $account = $chartOfAccount;
         return view('facility.accounting.chart-of-accounts.edit', compact(
+            'account',
             'chartOfAccount',
             'parentAccounts',
             'accountTypes',
@@ -216,22 +233,33 @@ class ChartOfAccountController extends Controller
     {
         $this->authorize('update', $chartOfAccount);
 
+        $facilityId = (int) $chartOfAccount->facility_id;
         $request->validate([
-            'account_code' => 'required|string|max:20|unique:chart_of_accounts,account_code,' . $chartOfAccount->id,
+            'account_code' => ['required', 'string', 'max:20', \Illuminate\Validation\Rule::unique('chart_of_accounts', 'account_code')->where('facility_id', $facilityId)->ignore($chartOfAccount->id)],
             'account_name_ar' => 'required|string|max:255',
             'account_name_en' => 'required|string|max:255',
             'account_type' => 'required|in:asset,liability,equity,revenue,expense,cost_of_sales',
             'account_category' => 'required|string|max:255',
             'normal_balance' => 'required|in:debit,credit',
-            'parent_account_id' => 'nullable|exists:chart_of_accounts,id',
+            'parent_account_id' => ['nullable', 'not_in:' . $chartOfAccount->id, \Illuminate\Validation\Rule::exists('chart_of_accounts', 'id')->where('facility_id', $facilityId)],
             'description' => 'nullable|string',
             'is_active' => 'boolean',
         ]);
 
+        // System accounts and accounts that automatic postings use keep their code, type and side:
+        // changing them would split the company's ledger between two accounts.
+        if ($chartOfAccount->isPostingProtected()) {
+            $changed = collect(['account_code', 'account_type', 'normal_balance'])
+                ->filter(fn ($f) => (string) $request->input($f) !== (string) $chartOfAccount->{$f});
+            if ($changed->isNotEmpty()) {
+                return back()->withInput()->withErrors(['account_code' => __('هذا حساب نظامي أو مربوط بالترحيل الآلي: لا يمكن تغيير رقمه أو نوعه أو طبيعة رصيده. غير الربط من شاشة "ربط الحسابات" بدلا من ذلك.')]);
+            }
+        }
+
         // حساب المستوى
         $level = 1;
         if ($request->parent_account_id) {
-            $parentAccount = ChartOfAccount::find($request->parent_account_id);
+            $parentAccount = ChartOfAccount::where('facility_id', $facilityId)->findOrFail($request->parent_account_id);
             $level = $parentAccount->level + 1;
         }
 
@@ -297,7 +325,7 @@ class ChartOfAccountController extends Controller
         
         if (!$facility) {
             return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
+                ->with('error', __('يجب إنشاء منشأة أولا'));
         }
         
         $query = ChartOfAccount::where('facility_id', $facility->id)
@@ -351,12 +379,12 @@ class ChartOfAccountController extends Controller
                     $account->account_name_en,
                     $account->account_type,
                     $account->account_category,
-                    $account->normal_balance === 'debit' ? 'مدين' : 'دائن',
+                    $account->normal_balance === 'debit' ? __('مدين') : __('دائن'),
                     $account->parentAccount->account_name ?? '',
                     $account->level,
                     $account->opening_balance,
                     $account->current_balance,
-                    $account->is_active ? 'نشط' : 'غير نشط'
+                    $account->is_active ? __('نشط') : __('غير نشط')
                 ]);
             }
 
@@ -375,7 +403,7 @@ class ChartOfAccountController extends Controller
         
         if (!$facility) {
             return redirect()->route('facility.create')
-                ->with('error', __('يجب إنشاء منشأة أولاً'));
+                ->with('error', __('يجب إنشاء منشأة أولا'));
         }
         
         if (ChartOfAccount::where('facility_id', $facility->id)->exists()) {

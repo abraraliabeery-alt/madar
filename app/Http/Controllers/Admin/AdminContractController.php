@@ -207,7 +207,7 @@ class AdminContractController extends Controller
         $facilities = Facility::all();
         $products = Product::with('translations')->get();
         $offers = Offer::active()->valid()->with('product')->get();
-        $users = User::where('primary_role', 'user')->get();
+        $users = User::whereIn('primary_role', ['user', 'client'])->orderBy('name')->get();
         $owners = User::where('primary_role', 'owner')->get();
         $locales = config('locales.available');
         
@@ -217,8 +217,16 @@ class AdminContractController extends Controller
         ];
 
         $contract->load('translations');
-        
-        return view('admin.contracts.edit', compact('contract', 'facilities', 'products', 'offers', 'users', 'owners', 'contractTypes', 'locales'));
+
+        // حالات العقد (عمود status نصي)
+        $statuses = collect([
+            (object)['id' => 'draft', 'name' => 'مسودة'],
+            (object)['id' => 'active', 'name' => 'نشط'],
+            (object)['id' => 'completed', 'name' => 'مكتمل'],
+            (object)['id' => 'cancelled', 'name' => 'ملغي'],
+        ]);
+
+        return view('admin.contracts.edit', compact('contract', 'statuses', 'facilities', 'products', 'offers', 'users', 'owners', 'contractTypes', 'locales'));
     }
 
     /**
@@ -227,17 +235,19 @@ class AdminContractController extends Controller
     public function update(Request $request, Contract $contract)
     {
         $availableLocales = array_keys(config('locales.available', []));
-        $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'offer_id' => 'required|exists:offers,id',
-            'user_id' => 'required|exists:users,id',
-            'owner_id' => 'required|exists:users,id',
+        // Contracting (execution) contracts have no property or offer; sale/rent ones need a property
+        $data = $request->validate([
+            'product_id' => 'nullable|required_unless:contract_type,execution|exists:products,id',
+            'offer_id' => 'nullable|exists:offers,id',
+            'user_id' => 'nullable|exists:users,id',
+            'owner_id' => 'nullable|exists:users,id',
             'facility_id' => 'required|exists:facilities,id',
-            'contract_type' => 'required|in:sale,rent',
+            'contract_type' => 'required|in:sale,rent,lease,execution',
             'start_date' => 'required|date',
             'end_date' => 'nullable|date|after:start_date',
             'total_amount' => 'required|numeric|min:0',
             'deposit_amount' => 'nullable|numeric|min:0',
+            'down_payment' => 'nullable|numeric|min:0',
             'commission_rate' => 'nullable|numeric|min:0|max:1',
             'status' => 'required|in:draft,active,completed,cancelled',
             'terms_conditions' => 'nullable|string',
@@ -248,9 +258,20 @@ class AdminContractController extends Controller
             'translations.*.content' => 'nullable|string',
         ]);
 
-        $contract->update($request->except(['translations']));
+        // Only real contract columns; the form's down payment is the deposit column
+        $fields = collect($data)->except(['translations', 'terms_conditions_ar', 'down_payment'])->map(fn ($v) => $v === '' ? null : $v)->all();
+        if ($request->filled('down_payment')) {
+            $fields['deposit_amount'] = $data['down_payment'];
+        }
+        // product_id is NOT NULL in the table (for contracting it is the project): keep the current one when left empty
+        if (empty($fields['product_id'])) {
+            unset($fields['product_id']);
+        }
+        $fields['is_active'] = $request->boolean('is_active');
+        $fields['is_verified'] = $request->boolean('is_verified');
+        $contract->update($fields);
         
-        if ($request->has('commission_rate')) {
+        if ($request->filled('commission_rate')) {
             $contract->calculateCommission()->save();
         }
 
@@ -354,7 +375,8 @@ class AdminContractController extends Controller
     {
         $invoices = $contract->invoices()->with(['payments'])->get();
 
-        return view('admin.contracts.invoices', compact('contract', 'invoices'));
+        // No dedicated page: invoices and payments are shown on the contract page
+        return redirect()->route('admin.contracts.show', $contract);
     }
 
     /**
@@ -364,7 +386,8 @@ class AdminContractController extends Controller
     {
         $payments = $contract->payments()->with(['invoice'])->get();
 
-        return view('admin.contracts.payments', compact('contract', 'payments'));
+        // No dedicated page: invoices and payments are shown on the contract page
+        return redirect()->route('admin.contracts.show', $contract);
     }
 
     /**
@@ -376,12 +399,7 @@ class AdminContractController extends Controller
         $remaining = $contract->getRemainingAmount();
         $isFullyPaid = $contract->isFullyPaid();
 
-        return view('admin.contracts.financial-report', compact(
-            'contract', 
-            'totalPaid', 
-            'remaining', 
-            'isFullyPaid'
-        ));
+        return redirect()->route('admin.contracts.show', $contract);
     }
 
     /**
@@ -391,7 +409,7 @@ class AdminContractController extends Controller
     {
         // هنا يمكن إضافة منطق إنشاء PDF للعقد
         return response()->json([
-            'message' => __('سيتم إضافة ميزة تحميل العقد قريباً')
+            'message' => __('سيتم إضافة ميزة تحميل العقد قريبا')
         ]);
     }
 
@@ -435,7 +453,7 @@ class AdminContractController extends Controller
         return response()->streamDownload(function () use ($contracts) {
             $out = fopen('php://output', 'w');
             fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($out, ['رقم العقد', 'العميل', 'المالك', 'العقار', 'المنشأة', 'النوع', 'المبلغ', 'الحالة', 'أُنشئ في']);
+            fputcsv($out, ['رقم العقد', 'العميل', 'المالك', 'العقار', 'المنشأة', 'النوع', 'المبلغ', 'الحالة', 'أنشئ في']);
             foreach ($contracts as $c) {
                 fputcsv($out, [
                     $c->contract_number,

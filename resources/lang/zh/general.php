@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
     /*
     |--------------------------------------------------------------------------
     | General Public Language Lines
@@ -297,4 +297,31 @@ return [
         'go_to_page' => '转到第 :page 页',
         'page' => '页',
     ],
-];
+], [
+    'currency' => [
+        'sar' => '<img src="http://localhost/Saudi_Riyal_Symbol.svg" alt="SAR" class="" width="16" height="16" style="display: inline-block; vertical-align: middle;">',
+    ],
+    'facility_categories' => [
+        'description' => '选择类别以查看其机构',
+        'facilities_in_category' => '此类别中的机构',
+        'no_categories' => '没有类别',
+        'no_categories_description' => '尚未添加机构类别。',
+        'no_facilities' => '没有机构',
+        'no_facilities_description' => '此类别中尚无机构。',
+        'subcategories' => '子类别',
+        'subtitle' => '按类别浏览机构',
+        'title' => '机构类别',
+        'view_all_facilities' => '查看所有机构',
+    ],
+    'navigation' => [
+        'home' => '首页',
+    ],
+    'status' => [
+        'facility' => '机构',
+        'no_rating' => '暂无评分',
+    ],
+    'whatsapp' => [
+        'contact' => '通过 WhatsApp 联系我们',
+    ],
+    'you_are_logged_in' => '您已登录！',
+]);

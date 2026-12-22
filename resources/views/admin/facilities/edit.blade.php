@@ -25,7 +25,8 @@
                                 @include('components.translations-repeater', [
                                     'locales' => $locales ?? config('locales.available', []),
                                     'namePrefix' => 'translations',
-                                    'items' => $facility->translations->map(function ($t) {
+                                    // A facility saved before translations existed keeps its name and description in its own columns
+                                    'items' => $facility->translations->isEmpty() && filled($facility->getRawOriginal('name')) ? [['locale' => config('app.locale', 'ar'), 'name' => $facility->getRawOriginal('name'), 'description' => $facility->getRawOriginal('description')]] : $facility->translations->map(function ($t) {
                                         return [
                                             'locale' => $t->locale,
                                             'name' => $t->name,
@@ -91,8 +92,8 @@
                                             <select class="form-select @error('status_id') is-invalid @enderror" id="status_id" name="status_id" required>
                                                 <option value="">{{ __('admin.facilities.select_status') }}</option>
                                                 @foreach($statuses as $status)
-                                                    <option value="{{ $status->id }}" {{ old('status_id', $facility->status_id) == $status->id ? 'selected' : '' }}>
-                                                        {{ $status->name }}
+                                                    <option value="{{ $status->id }}" {{ old('status_id', $facility->statuses->first()?->id) == $status->id ? 'selected' : '' }}>
+                                                        {{ $status instanceof \App\Models\Status ? ($status->getTranslatedName() ?: $status->name) : $status->name }}
                                                     </option>
                                                 @endforeach
                                             </select>
@@ -166,7 +167,7 @@
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <label for="phone_number" class="form-label">{{ __('admin.facilities.phone') }} <span class="text-danger">*</span></label>
-                                            <input type="tel" class="form-control @error('phone_number') is-invalid @enderror" id="phone_number" name="phone_number" value="{{ old('phone_number', $facility->phone_number) }}" required>
+                                            <input type="tel" class="form-control @error('phone_number') is-invalid @enderror" id="phone_number" name="phone_number" value="{{ old('phone_number', $facility->phone) }}" required>
                                             @error('phone_number')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror

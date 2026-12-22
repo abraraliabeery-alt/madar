@@ -68,7 +68,7 @@
             @if($showPrice)
                 <div class="font-bold text-primary-600 flex items-center">
                     @if($product->hasActiveOffers())
-                        <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-4 h-4 mr-1">
+                        <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="16" height="16" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                         {{ $product->getFormattedPrice() }}
                     @else
                         {{ __('products.actions.price_on_request') }}

@@ -2,12 +2,10 @@
 <html dir="rtl" lang="ar">
 <head>
     <meta charset="UTF-8">
-    <title>عرض سعر {{ $quote->quote_number }}</title>
+    <title>{{ __('عرض سعر') }} {{ $quote->quote_number }}</title>
     <style>
-        @page { margin: 20mm; }
-        body { font-family: DejaVu Sans, sans-serif; font-size: 12px; direction: rtl; color: #1f2937; }
-        .header { border-bottom: 2px solid {{ $customization['colors']['primary'] ?? '#0d9488' }}; padding-bottom: 10px; margin-bottom: 20px; }
-        .header h2 { margin: 0; color: {{ $customization['colors']['primary'] ?? '#0d9488' }}; }
+        @page { size: A4; }
+        body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; font-size: 12px; direction: rtl; color: #1f2937; margin: 0; }
         .meta { margin-bottom: 20px; }
         .meta p { margin: 4px 0; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
@@ -22,29 +20,24 @@
     </style>
 </head>
 <body>
-    <div class="header">
-        <h2>{{ $facility->name }}</h2>
-        <p style="margin:0;">عرض سعر رقم: {{ $quote->quote_number }}</p>
-    </div>
-
     <div class="meta">
-        <p><strong>عنوان العرض:</strong> {{ $quote->title }}</p>
-        <p><strong>العميل:</strong> {{ $quote->client_name ?: '—' }}</p>
-        @if($quote->client_email)<p><strong>البريد:</strong> {{ $quote->client_email }}</p>@endif
-        @if($quote->client_phone)<p><strong>الجوال:</strong> {{ $quote->client_phone }}</p>@endif
-        <p><strong>التاريخ:</strong> {{ $quote->created_at->format('Y-m-d') }}</p>
+        <p><strong>{{ __('عنوان العرض:') }}</strong> {{ $quote->title }}</p>
+        <p><strong>{{ __('العميل:') }}</strong> {{ $quote->client_name ?: '—' }}</p>
+        @if($quote->client_email)<p><strong>{{ __('البريد:') }}</strong> <bdi>{{ $quote->client_email }}</bdi></p>@endif
+        @if($quote->client_phone)<p><strong>{{ __('الجوال:') }}</strong> <bdi>{{ $quote->client_phone }}</bdi></p>@endif
+        <p><strong>{{ __('التاريخ:') }}</strong> <bdi>{{ $quote->created_at->format('Y-m-d') }}</bdi></p>
     </div>
 
-    <div class="section-title">بنود السعر</div>
+    <div class="section-title">{{ __('بنود السعر') }}</div>
     <table>
         <thead>
             <tr>
-                <th>البند</th>
-                <th>الوصف</th>
-                <th>الكمية</th>
-                <th>الوحدة</th>
-                <th>سعر الوحدة</th>
-                <th>الإجمالي</th>
+                <th>{{ __('البند') }}</th>
+                <th>{{ __('الوصف') }}</th>
+                <th>{{ __('الكمية') }}</th>
+                <th>{{ __('الوحدة') }}</th>
+                <th>{{ __('سعر الوحدة') }}</th>
+                <th>{{ __('الإجمالي') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -54,8 +47,8 @@
                     <td>{{ $item->description ?: '—' }}</td>
                     <td>{{ number_format($item->quantity, 2) }}</td>
                     <td>{{ $item->unit ?: '—' }}</td>
-                    <td>{{ number_format($item->unit_price, 2) }} ر.س</td>
-                    <td>{{ number_format($item->line_total, 2) }} ر.س</td>
+                    <td>{{ number_format($item->unit_price, 2) }} {{ __('ر.س') }}</td>
+                    <td>{{ number_format($item->line_total, 2) }} {{ __('ر.س') }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -63,26 +56,30 @@
 
     <table class="totals text-left">
         <tr>
-            <td>المجموع الفرعي</td>
-            <td>{{ number_format($quote->subtotal, 2) }} ر.س</td>
+            <td>{{ __('المجموع الفرعي') }}</td>
+            <td>{{ number_format($quote->subtotal, 2) }} {{ __('ر.س') }}</td>
         </tr>
         <tr>
-            <td>الخصومات</td>
-            <td>{{ number_format($quote->discounts_total, 2) }} ر.س</td>
+            <td>{{ __('الخصومات') }}</td>
+            <td>{{ number_format($quote->discounts_total, 2) }} {{ __('ر.س') }}</td>
+        </tr>
+        <tr>
+            <td>{{ __('الضريبة') }} <span dir="ltr">({{ number_format(($quote->tax_rate ?? 0) * 100, 2) }}%)</span></td>
+            <td>{{ number_format($quote->tax_amount, 2) }} {{ __('ر.س') }}</td>
         </tr>
         <tr class="total">
-            <td>الإجمالي</td>
-            <td>{{ number_format($quote->total, 2) }} ر.س</td>
+            <td>{{ __('الإجمالي شامل الضريبة') }}</td>
+            <td>{{ number_format($quote->total_with_tax, 2) }} {{ __('ر.س') }}</td>
         </tr>
     </table>
 
     @if($quote->terms->count())
-        <div class="section-title">الشروط والأحكام</div>
+        <div class="section-title">{{ __('الشروط والأحكام') }}</div>
         <table>
             <thead>
                 <tr>
-                    <th>البند</th>
-                    <th>الشرط</th>
+                    <th>{{ __('البند') }}</th>
+                    <th>{{ __('الشرط') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -97,13 +94,13 @@
     @endif
 
     @if($quote->discounts->count())
-        <div class="section-title">الخصومات</div>
+        <div class="section-title">{{ __('الخصومات') }}</div>
         <table>
             <thead>
                 <tr>
-                    <th>الخصم</th>
-                    <th>القيمة</th>
-                    <th>شرط الاستحقاق</th>
+                    <th>{{ __('الخصم') }}</th>
+                    <th>{{ __('القيمة') }}</th>
+                    <th>{{ __('شرط الاستحقاق') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -112,7 +109,7 @@
                         <td>{{ $discount->name }}</td>
                         <td>
                             {{ number_format($discount->method === \App\Enums\DiscountMethod::Percentage ? $discount->value : $discount->calculateAmount($quote->subtotal), 2) }}
-                            {{ $discount->method === \App\Enums\DiscountMethod::Percentage ? '%' : 'ر.س' }}
+                            {{ $discount->method === \App\Enums\DiscountMethod::Percentage ? '%' : __('ر.س') }}
                         </td>
                         <td>{{ $discount->condition ?: '—' }}</td>
                     </tr>
@@ -123,7 +120,7 @@
 
     @if($quote->notes)
         <div class="note">
-            <strong>ملاحظات:</strong> {{ $quote->notes }}
+            <strong>{{ __('ملاحظات:') }}</strong> {{ $quote->notes }}
         </div>
     @endif
 </body>

@@ -1,6 +1,6 @@
 @extends('facility.layouts.app')
 
-@section('title', 'إحصائيات العقود')
+@section('title', __('إحصائيات العقود'))
 
 @section('content')
 <div class="container mx-auto px-4 my-10">
@@ -9,10 +9,10 @@
             <div class="bg-white rounded-lg shadow-lg">
                 <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 rounded-t-lg">
                     <div class="flex justify-between items-center">
-                        <h4 class="text-lg font-semibold text-gray-800 mb-0">إحصائيات العقود</h4>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-0">{{ __('إحصائيات العقود') }}</h4>
                         <a href="{{ route('facility.contracts.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                             <i class="fas fa-arrow-right"></i>
-                            <span>رجوع</span>
+                            <span>{{ __('رجوع') }}</span>
                         </a>
                     </div>
                 </div>
@@ -24,7 +24,7 @@
                         <div class="bg-blue-600 text-white rounded-lg p-6">
                             <div class="flex justify-between items-center">
                                 <div>
-                                    <h6 class="text-sm font-medium mb-1">إجمالي العقود</h6>
+                                    <h6 class="text-sm font-medium mb-1">{{ __('إجمالي العقود') }}</h6>
                                     <h3 class="text-2xl font-bold">{{ $stats['total_contracts'] }}</h3>
                                 </div>
                                 <div class="text-4xl opacity-80">
@@ -37,7 +37,7 @@
                         <div class="bg-green-600 text-white rounded-lg p-6">
                             <div class="flex justify-between items-center">
                                 <div>
-                                    <h6 class="text-sm font-medium mb-1">العقود النشطة</h6>
+                                    <h6 class="text-sm font-medium mb-1">{{ __('العقود النشطة') }}</h6>
                                     <h3 class="text-2xl font-bold">{{ $stats['active_contracts'] }}</h3>
                                 </div>
                                 <div class="text-4xl opacity-80">
@@ -50,7 +50,7 @@
                         <div class="bg-cyan-600 text-white rounded-lg p-6">
                             <div class="flex justify-between items-center">
                                 <div>
-                                    <h6 class="text-sm font-medium mb-1">العقود المتحقق منها</h6>
+                                    <h6 class="text-sm font-medium mb-1">{{ __('العقود المتحقق منها') }}</h6>
                                     <h3 class="text-2xl font-bold">{{ $stats['verified_contracts'] }}</h3>
                                 </div>
                                 <div class="text-4xl opacity-80">
@@ -63,8 +63,8 @@
                         <div class="bg-yellow-600 text-white rounded-lg p-6">
                             <div class="flex justify-between items-center">
                                 <div>
-                                    <h6 class="text-sm font-medium mb-1">إجمالي القيمة</h6>
-                                    <h3 class="text-2xl font-bold">{{ number_format($stats['total_value'], 2) }} ر.س</h3>
+                                    <h6 class="text-sm font-medium mb-1">{{ __('إجمالي القيمة') }}</h6>
+                                    <h3 class="text-2xl font-bold">{{ number_format($stats['total_value'], 2) }} {{ __('ر.س') }}</h3>
                                 </div>
                                 <div class="text-4xl opacity-80">
                                     <i class="fas fa-money-bill-wave"></i>
@@ -78,7 +78,7 @@
                         <!-- Draft Contracts -->
                         <div class="bg-gray-100 rounded-lg p-4">
                             <div class="text-center">
-                                <h6 class="text-sm font-medium text-gray-600 mb-1">المسودات</h6>
+                                <h6 class="text-sm font-medium text-gray-600 mb-1">{{ __('المسودات') }}</h6>
                                 <h4 class="text-xl font-bold text-gray-800">{{ $stats['draft_contracts'] }}</h4>
                             </div>
                         </div>
@@ -86,7 +86,7 @@
                         <!-- Completed Contracts -->
                         <div class="bg-blue-100 rounded-lg p-4">
                             <div class="text-center">
-                                <h6 class="text-sm font-medium text-blue-600 mb-1">المكتملة</h6>
+                                <h6 class="text-sm font-medium text-blue-600 mb-1">{{ __('المكتملة') }}</h6>
                                 <h4 class="text-xl font-bold text-blue-800">{{ $stats['completed_contracts'] }}</h4>
                             </div>
                         </div>
@@ -94,7 +94,7 @@
                         <!-- Cancelled Contracts -->
                         <div class="bg-red-100 rounded-lg p-4">
                             <div class="text-center">
-                                <h6 class="text-sm font-medium text-red-600 mb-1">الملغية</h6>
+                                <h6 class="text-sm font-medium text-red-600 mb-1">{{ __('الملغية') }}</h6>
                                 <h4 class="text-xl font-bold text-red-800">{{ $stats['cancelled_contracts'] }}</h4>
                             </div>
                         </div>
@@ -102,8 +102,8 @@
                         <!-- Monthly Revenue -->
                         <div class="bg-green-100 rounded-lg p-4">
                             <div class="text-center">
-                                <h6 class="text-sm font-medium text-green-600 mb-1">إيرادات الشهر</h6>
-                                <h4 class="text-xl font-bold text-green-800">{{ number_format($stats['monthly_revenue'], 2) }} ر.س</h4>
+                                <h6 class="text-sm font-medium text-green-600 mb-1">{{ __('إيرادات الشهر') }}</h6>
+                                <h4 class="text-xl font-bold text-green-800">{{ number_format($stats['monthly_revenue'], 2) }} {{ __('ر.س') }}</h4>
                             </div>
                         </div>
                     </div>
@@ -112,7 +112,7 @@
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                         <!-- Contract Types Distribution -->
                         <div class="bg-white border border-gray-200 rounded-lg p-6">
-                            <h6 class="text-lg font-semibold text-gray-800 mb-4">توزيع أنواع العقود</h6>
+                            <h6 class="text-lg font-semibold text-gray-800 mb-4">{{ __('توزيع أنواع العقود') }}</h6>
                             <div class="h-80">
                                 <canvas id="contractTypesChart"></canvas>
                             </div>
@@ -120,7 +120,7 @@
 
                         <!-- Monthly Revenue Chart -->
                         <div class="bg-white border border-gray-200 rounded-lg p-6">
-                            <h6 class="text-lg font-semibold text-gray-800 mb-4">الإيرادات الشهرية</h6>
+                            <h6 class="text-lg font-semibold text-gray-800 mb-4">{{ __('الإيرادات الشهرية') }}</h6>
                             <div class="h-80">
                                 <canvas id="revenueChart"></canvas>
                             </div>
@@ -130,7 +130,7 @@
                     <!-- Recent Contracts -->
                     <div class="bg-white border border-gray-200 rounded-lg">
                         <div class="px-6 py-4 border-b border-gray-200">
-                            <h6 class="text-lg font-semibold text-gray-800 mb-0">أحدث العقود</h6>
+                            <h6 class="text-lg font-semibold text-gray-800 mb-0">{{ __('أحدث العقود') }}</h6>
                         </div>
                         <div class="p-6">
                             @if($stats['recent_contracts']->count() > 0)
@@ -138,14 +138,14 @@
                                     <table class="min-w-full divide-y divide-gray-200">
                                         <thead class="bg-gray-50">
                                             <tr>
-                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">رقم العقد</th>
-                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">العميل</th>
-                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">العقار</th>
-                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">نوع العقد</th>
-                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">المبلغ</th>
-                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">التاريخ</th>
-                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الحالة</th>
-                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الإجراءات</th>
+                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('رقم العقد') }}</th>
+                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('العميل') }}</th>
+                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('العقار') }}</th>
+                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('نوع العقد') }}</th>
+                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('المبلغ') }}</th>
+                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('التاريخ') }}</th>
+                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الحالة') }}</th>
+                                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الإجراءات') }}</th>
                                             </tr>
                                         </thead>
                                         <tbody class="bg-white divide-y divide-gray-200">
@@ -157,8 +157,8 @@
                                                         </div>
                                                     </td>
                                                     <td class="px-6 py-4 whitespace-nowrap">
-                                                        <div class="text-sm font-medium text-gray-900">{{ $contract->user->name }}</div>
-                                                        <div class="text-sm text-gray-500">{{ $contract->user->email }}</div>
+                                                        <div class="text-sm font-medium text-gray-900">{{ $contract->client_display_name }}</div>
+                                                        <div class="text-sm text-gray-500">{{ $contract->client_display_contact }}</div>
                                                     </td>
                                                     <td class="px-6 py-4 whitespace-nowrap">
                                                         <a href="{{ route('facility.products.show', $contract->product) }}" class="text-sm text-blue-600 hover:text-blue-900">
@@ -167,11 +167,11 @@
                                                     </td>
                                                     <td class="px-6 py-4 whitespace-nowrap">
                                                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {{ $contract->contract_type == 'sale' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800' }}">
-                                                            {{ $contract->contract_type == 'sale' ? 'بيع' : 'إيجار' }}
+                                                            {{ $contract->contract_type == 'sale' ? __('بيع') : __('إيجار') }}
                                                         </span>
                                                     </td>
                                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                        {{ number_format($contract->total_amount, 2) }} ر.س
+                                                        {{ number_format($contract->total_amount, 2) }} {{ __('ر.س') }}
                                                     </td>
                                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                                         {{ $contract->created_at->format('Y-m-d') }}
@@ -179,16 +179,16 @@
                                                     <td class="px-6 py-4 whitespace-nowrap">
                                                         @switch($contract->status)
                                                             @case('draft')
-                                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">مسودة</span>
+                                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">{{ __('مسودة') }}</span>
                                                                 @break
                                                             @case('active')
-                                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">نشط</span>
+                                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">{{ __('نشط') }}</span>
                                                                 @break
                                                             @case('completed')
-                                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">مكتمل</span>
+                                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">{{ __('مكتمل') }}</span>
                                                                 @break
                                                             @case('cancelled')
-                                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">ملغي</span>
+                                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">{{ __('ملغي') }}</span>
                                                                 @break
                                                         @endswitch
                                                     </td>
@@ -205,8 +205,8 @@
                             @else
                                 <div class="text-center py-8">
                                     <i class="fas fa-file-contract text-4xl text-gray-400 mb-4"></i>
-                                    <h5 class="text-lg font-medium text-gray-900 mb-2">لا توجد عقود</h5>
-                                    <p class="text-gray-500">لم يتم إنشاء أي عقود بعد</p>
+                                    <h5 class="text-lg font-medium text-gray-900 mb-2">{{ __('لا توجد عقود') }}</h5>
+                                    <p class="text-gray-500">{{ __('لم يتم إنشاء أي عقود بعد') }}</p>
                                 </div>
                             @endif
                         </div>
@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', function() {
     new Chart(typesCtx, {
         type: 'pie',
         data: {
-            labels: ['بيع', 'إيجار'],
+            labels: [@js(__('بيع')), @js(__('إيجار'))],
             datasets: [{
                 data: [
                     {{ $stats['sale_contracts'] }},
@@ -255,9 +255,9 @@ document.addEventListener('DOMContentLoaded', function() {
     new Chart(revenueCtx, {
         type: 'bar',
         data: {
-            labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+            labels: [@js(__('يناير')), @js(__('فبراير')), @js(__('مارس')), @js(__('أبريل')), @js(__('مايو')), @js(__('يونيو')), @js(__('يوليو')), @js(__('أغسطس')), @js(__('سبتمبر')), @js(__('أكتوبر')), @js(__('نوفمبر')), @js(__('ديسمبر'))],
             datasets: [{
-                label: 'الإيرادات الشهرية',
+                label: @js(__('الإيرادات الشهرية')),
                 data: @json($stats['monthly_data']),
                 backgroundColor: 'rgba(59, 130, 246, 0.5)',
                 borderColor: 'rgb(59, 130, 246)',
@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     beginAtZero: true,
                     ticks: {
                         callback: function(value) {
-                            return value.toLocaleString() + ' ر.س';
+                            return value.toLocaleString() + (' ' + @js(__('ر.س')));
                         }
                     }
                 }

@@ -2,6 +2,10 @@
 
 @section('title', __('facilities.customization.page_title'))
 
+@push('styles')
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Cairo:wght@400;700&family=Almarai:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@400;600&family=El+Messiri:wght@400;600&display=swap" rel="stylesheet">
+@endpush
+
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="mb-8">
@@ -70,12 +74,23 @@
         @csrf
         @method('PUT')
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
             <!-- Main Settings Panel -->
-            <div class="lg:col-span-2 space-y-6">
+            <div class="lg:col-span-3 space-y-6 min-w-0" id="czMain">
+                <div class="cz-tabs" role="tablist" data-no-unify>
+                    @foreach([
+                        'identity' => ['fa-palette', __('الهوية')],
+                        'home' => ['fa-house', __('الصفحة الرئيسية')],
+                        'layout' => ['fa-table-columns', __('الشكل والتخطيط')],
+                        'contact' => ['fa-share-nodes', __('التواصل والظهور')],
+                        'advanced' => ['fa-code', __('متقدم')],
+                    ] as $key => [$icon, $label])
+                        <button type="button" role="tab" class="cz-tab" data-tab="{{ $key }}"><i class="fas {{ $icon }}"></i><span>{{ $label }}</span></button>
+                    @endforeach
+                </div>
 
                 <!-- Color Scheme Section -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="identity" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <div class="flex items-center justify-between mb-6">
                         <h2 class="text-xl font-semibold text-gray-900">
                             <i class="fas fa-palette mr-2 text-blue-600"></i>
@@ -90,7 +105,7 @@
                     <!-- Color Presets (Hidden by default) -->
                     <div id="colorPresets" class="hidden mb-6 p-4 bg-gray-50 rounded-lg">
                         <h3 class="text-sm font-medium text-gray-900 mb-3">{{ __('facilities.customization.choose_preset') }}</h3>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3" data-no-unify>
                             @foreach($presets as $key => $preset)
                                 <button type="button"
                                         onclick="applyPreset('{{ $key }}', '{{ $preset['primary'] }}', '{{ $preset['secondary'] }}', '{{ $preset['accent'] }}')"
@@ -224,7 +239,7 @@
                 </div>
 
                 <!-- Typography Section -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="identity" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-semibold text-gray-900 mb-6">
                         <i class="fas fa-font mr-2 text-purple-600"></i>
                         {{ __('facilities.customization.typography') }}
@@ -234,10 +249,10 @@
                         <label for="font_family" class="block text-sm font-medium text-gray-700 mb-2">
                             {{ __('facilities.customization.font_family') }}
                         </label>
-                        <select id="font_family" name="font_family"
+                        <select id="font_family" name="font_family" data-font-picker
                                 class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                             @foreach($fontOptions as $value => $label)
-                                <option value="{{ $value }}"
+                                <option value="{{ $value }}" style="font-family: {{ $facility->getFontFamilyValue($value) }}"
                                         {{ old('font_family', $facility->font_family ?? 'figtree') === $value ? 'selected' : '' }}>
                                     {{ $label }}
                                 </option>
@@ -247,7 +262,7 @@
                 </div>
 
                 <!-- Hero Section -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="home" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-semibold text-gray-900 mb-6">
                         <i class="fas fa-image mr-2 text-green-600"></i>
                         {{ __('facilities.customization.hero_section') }}
@@ -292,13 +307,13 @@
                                    name="hero_background_image"
                                    accept="image/*"
                                    class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                            <p class="mt-1 text-xs text-gray-500">Maximum file size: 2MB. Supported formats: JPG, PNG, GIF</p>
+                            <p class="mt-1 text-xs text-gray-500">{{ __('أقصى حجم 2 ميجابايت، والصيغ المسموحة JPG وPNG وGIF') }}</p>
                             @error('hero_background_image')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
                             @if($facility->hero_background_type === 'image' && $facility->hero_background_value)
                                 <div class="mt-2">
-                                    <img src="{{ $facility->hero_background_value }}" alt="{{ __('facilities.customization.current_hero_background') }}" class="w-32 h-20 object-cover rounded">
+                                    <img src="{{ $facility->hero_background_url }}" alt="{{ __('facilities.customization.current_hero_background') }}" class="w-32 h-20 object-cover rounded">
                                 </div>
                             @endif
                         </div>
@@ -319,39 +334,39 @@
                 </div>
 
                 <!-- Site Sections Visibility -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="home" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-semibold text-gray-900 mb-6">
                         <i class="fas fa-list-check mr-2 text-teal-600"></i>
-                        عرض/إخفاء أقسام صفحة الموقع
+                        {{ __('عرض/إخفاء أقسام صفحة الموقع') }}
                     </h2>
 
                     @php($sectionSettings = data_get($facility->customization_settings ?? [], 'sections', []))
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         @php($sections = [
-                            'tpl_hero' => 'الهيرو (المقدمة)',
-                            'works' => 'الأعمال',
-                            'kpis' => 'الإحصائيات',
-                            'tiles' => 'المميزات (Tiles)',
-                            'about' => 'عن الشركة',
-                            'band' => 'بانر/عرض',
-                            'services' => 'الخدمات',
-                            'clients' => 'شريط العملاء',
-                            'testimonials' => 'آراء العملاء',
-                            'cta' => 'الدعوة لاتخاذ إجراء (CTA)',
-                            'contact' => 'التواصل',
-                            'why_choose' => 'لماذا تختارنا',
-                            'faq' => 'الأسئلة الشائعة',
-                            'products_carousel' => 'سلايدر الأعمال',
-                            'showcase_a' => 'عرض A',
-                            'showcase_b' => 'عرض B',
-                            'testimony' => 'شهادة عميل',
-                            'installments' => 'بانر التقسيط',
-                            'why_us' => 'لماذا نحن',
-                            'about_brief' => 'نبذة عن الشركة',
-                            'vision_mission' => 'الرؤية والرسالة',
-                            'goals' => 'الأهداف',
-                            'values' => 'القيم',
+                            'tpl_hero' => __('الهيرو (المقدمة)'),
+                            'works' => __('الأعمال'),
+                            'kpis' => __('الإحصائيات'),
+                            'tiles' => __('المميزات (Tiles)'),
+                            'about' => __('عن الشركة'),
+                            'band' => __('بانر/عرض'),
+                            'services' => __('الخدمات'),
+                            'clients' => __('شريط العملاء'),
+                            'testimonials' => __('آراء العملاء'),
+                            'cta' => __('الدعوة لاتخاذ إجراء (CTA)'),
+                            'contact' => __('التواصل'),
+                            'why_choose' => __('لماذا تختارنا'),
+                            'faq' => __('الأسئلة الشائعة'),
+                            'products_carousel' => __('سلايدر الأعمال'),
+                            'showcase_a' => __('عرض A'),
+                            'showcase_b' => __('عرض B'),
+                            'testimony' => __('شهادة عميل'),
+                            'installments' => __('بانر التقسيط'),
+                            'why_us' => __('لماذا نحن'),
+                            'about_brief' => __('نبذة عن الشركة'),
+                            'vision_mission' => __('الرؤية والرسالة'),
+                            'goals' => __('الأهداف'),
+                            'values' => __('القيم'),
                         ])
 
                         @foreach($sections as $key => $label)
@@ -368,20 +383,20 @@
                         @endforeach
                     </div>
 
-                    <p class="mt-3 text-xs text-gray-500">ملاحظة: إذا ألغيت تحديد قسم سيتم إخفاؤه من صفحة الموقع العامة.</p>
+                    <p class="mt-3 text-xs text-gray-500">{{ __('ملاحظة: إذا ألغيت تحديد قسم سيتم إخفاؤه من صفحة الموقع العامة.') }}</p>
                 </div>
 
                 <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-semibold text-gray-900 mb-6">
                         <i class="fas fa-palette mr-2 text-sky-600"></i>
-                        تصاميم الأقسام (4 تصاميم لكل قسم)
+                        {{ __('تصاميم الأقسام (4 تصاميم لكل قسم)') }}
                     </h2>
 
                     @php($variants = data_get($facility->customization_settings ?? [], 'variants', []))
                     @php($variantSections = [
-                        'tpl_hero' => 'الهيرو (المقدمة)',
-                        'works' => 'الأعمال',
-                        'services' => 'الخدمات',
+                        'tpl_hero' => __('الهيرو (المقدمة)'),
+                        'works' => __('الأعمال'),
+                        'services' => __('الخدمات'),
                     ])
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -392,7 +407,7 @@
                                 <select name="variants[{{ $key }}]"
                                         class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                                     @for($i = 1; $i <= 4; $i++)
-                                        <option value="{{ $i }}" {{ $selected === $i ? 'selected' : '' }}>تصميم {{ $i }}</option>
+                                        <option value="{{ $i }}" {{ $selected === $i ? 'selected' : '' }}>{{ __('تصميم') }} {{ $i }}</option>
                                     @endfor
                                 </select>
                             </div>
@@ -400,29 +415,31 @@
                     </div>
                 </div>
 
+                @include('facility.customization._site_content')
+
                 <!-- Site Services Catalog -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="home" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-semibold text-gray-900 mb-6">
                         <i class="fas fa-briefcase mr-2 text-purple-600"></i>
-                        خدمات المقاولات (اختيار الخدمات المعروضة)
+                        {{ __('خدمات المقاولات (اختيار الخدمات المعروضة)') }}
                     </h2>
 
                     @php($servicesEnabled = data_get($facility->customization_settings ?? [], 'content.services.enabled', []))
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         @php($servicesCatalog = [
-                            'general_contracting' => 'مقاولات عامة',
-                            'turnkey' => 'تشطيب وتسليم مفتاح',
-                            'construction' => 'أعمال إنشائية',
-                            'finishing' => 'أعمال التشطيب',
-                            'mep' => 'أعمال كهرباء وميكانيكا (MEP)',
-                            'plumbing' => 'أعمال السباكة',
-                            'electrical' => 'أعمال الكهرباء',
-                            'hvac' => 'التكييف والتهوية (HVAC)',
-                            'steel' => 'الهياكل المعدنية',
-                            'renovation' => 'ترميم وتجديد',
-                            'interior' => 'تصميم وتنفيذ داخلي',
-                            'exterior' => 'واجهات خارجية',
+                            'general_contracting' => __('مقاولات عامة'),
+                            'turnkey' => __('تشطيب وتسليم مفتاح'),
+                            'construction' => __('أعمال إنشائية'),
+                            'finishing' => __('أعمال التشطيب'),
+                            'mep' => __('أعمال كهرباء وميكانيكا (MEP)'),
+                            'plumbing' => __('أعمال السباكة'),
+                            'electrical' => __('أعمال الكهرباء'),
+                            'hvac' => __('التكييف والتهوية (HVAC)'),
+                            'steel' => __('الهياكل المعدنية'),
+                            'renovation' => __('ترميم وتجديد'),
+                            'interior' => __('تصميم وتنفيذ داخلي'),
+                            'exterior' => __('واجهات خارجية'),
                         ])
 
                         @foreach($servicesCatalog as $key => $label)
@@ -439,11 +456,11 @@
                         @endforeach
                     </div>
 
-                    <p class="mt-3 text-xs text-gray-500">ملاحظة: عطّل أي خدمة لإخفائها من صفحة الموقع العامة.</p>
+                    <p class="mt-3 text-xs text-gray-500">{{ __('ملاحظة: عطل أي خدمة لإخفائها من صفحة الموقع العامة.') }}</p>
                 </div>
 
                 <!-- General Layout Settings -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="layout" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-semibold text-gray-900 mb-6">
                         <i class="fas fa-layout mr-2 text-orange-600"></i>
                         {{ __('facilities.customization.general_layout') }}
@@ -517,7 +534,7 @@
                 </div>
 
                 <!-- Navigation & Header -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="layout" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-semibold text-gray-900 mb-6">
                         <i class="fas fa-bars mr-2 text-indigo-600"></i>
                         {{ __('facilities.customization.navigation_header') }}
@@ -559,7 +576,7 @@
                 </div>
 
                 <!-- Logo Settings -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="identity" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-semibold text-gray-900 mb-6">
                         <i class="fas fa-image mr-2 text-blue-600"></i>
                         {{ __('facilities.customization.logo_settings') }}
@@ -573,7 +590,7 @@
                                     {{ __('facilities.customization.current_logo') }}
                                 </label>
                                 <div class="flex items-center space-x-4">
-                                    <img src="{{ $facility->logo_path  }}"
+                                    <img src="{{ $facility->logo_url }}"
                                          alt="Current Logo"
                                          class="w-32 h-16 object-contain border border-gray-200 rounded">
                                     <button type="button"
@@ -623,7 +640,7 @@
                 </div>
 
                 <!-- Interactive Elements -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="layout" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-semibold text-gray-900 mb-6">
                         <i class="fas fa-mouse-pointer mr-2 text-pink-600"></i>
                         {{ __('facilities.customization.interactive_elements') }}
@@ -646,7 +663,7 @@
                             <p class="mt-1 text-xs text-gray-500">{{ __('facilities.customization.button_style_description') }}</p>
 
                             <!-- Button Preview -->
-                            <div class="mt-3 p-3 bg-gray-50 rounded-lg">
+                            <div class="mt-3 p-3 bg-gray-50 rounded-lg" data-no-unify>
                                 <span class="text-xs text-gray-600 mb-2 block">{{ __('facilities.customization.button_preview') }}</span>
                                 <div class="flex space-x-2">
                                     <button type="button" id="button-preview-1" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium transition-colors">
@@ -690,7 +707,7 @@
                 </div>
 
                 <!-- Footer Settings -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="layout" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-semibold text-gray-900 mb-6">
                         <i class="fas fa-grip-lines mr-2 text-gray-600"></i>
                         {{ __('facilities.customization.footer_settings') }}
@@ -714,7 +731,7 @@
                 </div>
 
                 <!-- Custom CSS -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="advanced" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-semibold text-gray-900 mb-6">
                         <i class="fas fa-code mr-2 text-red-600"></i>
                         {{ __('facilities.customization.custom_css') }}
@@ -737,11 +754,12 @@
             </div>
 
             <!-- Sidebar -->
-            <div class="space-y-6">
+            <div class="lg:col-span-2 space-y-6 min-w-0">
 
-                <!-- Save Actions -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <!-- Save Actions (stays visible while scrolling the long settings column) -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 lg:sticky lg:top-24 z-10">
                     <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('facilities.customization.actions') }}</h3>
+                    <p id="czDirty" class="hidden mb-3 text-xs font-semibold tone-text"><i class="fas fa-circle-exclamation ml-1"></i>{{ __('عندك تغييرات ما انحفظت') }}</p>
                     <div class="space-y-3">
                         <button type="submit"
                                 class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors focus:ring-2 focus:ring-blue-500">
@@ -756,10 +774,25 @@
                             {{ __('facilities.customization.preview_changes') }}
                         </button>
                     </div>
+
+                    <div class="mt-5 pt-4 border-t" style="border-color:var(--brand-border)">
+                        <div class="flex items-center justify-between mb-2" data-no-unify>
+                            <span class="text-sm font-semibold"><i class="fas fa-eye ml-1 tone-text"></i>{{ __('معاينة مباشرة') }}</span>
+                            <span class="inline-flex rounded-full overflow-hidden border" style="border-color:var(--brand-border)">
+                                <button type="button" class="cz-device px-3 py-1 text-xs tone-solid" data-device="desktop" title="{{ __('كمبيوتر') }}"><i class="fas fa-desktop"></i></button>
+                                <button type="button" class="cz-device px-3 py-1 text-xs" data-device="mobile" title="{{ __('جوال') }}"><i class="fas fa-mobile-screen"></i></button>
+                            </span>
+                        </div>
+                        <div id="czFrameWrap" class="cz-frame-wrap">
+                            <iframe id="czFrame" title="{{ __('معاينة مباشرة') }}" loading="lazy"></iframe>
+                            <div id="czLoading" class="cz-loading"><i class="fas fa-spinner fa-spin"></i></div>
+                        </div>
+                        <p class="text-[11px] tone-muted mt-2">{{ __('تتحدث المعاينة تلقائيا مع كل تعديل، وما ينحفظ شي إلا لما تضغط حفظ.') }}</p>
+                    </div>
                 </div>
 
                 <!-- Social Media -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="contact" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h3 class="text-lg font-semibold text-gray-900 mb-4">
                         <i class="fas fa-share-alt mr-2 text-blue-600"></i>
                         {{ __('facilities.customization.social_media') }}
@@ -820,7 +853,7 @@
                 </div>
 
                 <!-- SEO Settings -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="contact" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h3 class="text-lg font-semibold text-gray-900 mb-4">
                         <i class="fas fa-search mr-2 text-green-600"></i>
                         {{ __('facilities.customization.seo_settings') }}
@@ -854,7 +887,7 @@
                 </div>
 
                 <!-- Current Preview -->
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div data-cz-tab="remove" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('facilities.customization.current_colors') }}</h3>
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
@@ -934,6 +967,8 @@ function applyPreset(presetKey, primary, secondary, accent) {
     document.getElementById('secondary_color_text').value = secondary;
     document.getElementById('accent_color').value = accent;
     document.getElementById('accent_color_text').value = accent;
+    // let the live preview and the unsaved-changes note react
+    document.getElementById('primary_color').dispatchEvent(new Event('input', { bubbles: true }));
 
     toggleColorPresets();
 }
@@ -994,5 +1029,90 @@ document.addEventListener('DOMContentLoaded', function() {
         updateButtonPreview(); // Initial update
     }
 });
+</script>
+<style>
+    .cz-tabs { display:flex; gap:.35rem; overflow-x:auto; padding:.35rem; border-radius:1rem; background:var(--brand-bg); border:1px solid var(--brand-border); box-shadow:0 .35rem 1rem rgba(var(--brand-brown-rgb), .10); position:sticky; top:4.5rem; z-index:30; scrollbar-width:thin; }
+    .cz-tab { flex:0 0 auto; display:inline-flex; align-items:center; gap:.5rem; white-space:nowrap; padding:.6rem 1rem; border-radius:.75rem; font-weight:600; font-size:.9rem; color:var(--brand-fg); background:transparent; border:0; cursor:pointer; }
+    .cz-tab.is-active { background:var(--brand-brown); color:var(--brand-bg); box-shadow:0 .25rem .75rem rgba(var(--brand-brown-rgb), .25); }
+    .cz-tab:not(.is-active):hover { background:rgba(var(--brand-brown-rgb), .10); }
+    [data-cz-tab].cz-hidden, [data-cz-tab="remove"] { display:none !important; }
+    .cz-frame-wrap { position:relative; height:max(420px, calc(100vh - 22rem)); border-radius:.75rem; overflow:hidden; border:1px solid var(--brand-border); background:var(--brand-bg); }
+    .cz-frame-wrap iframe { position:absolute; top:0; border:0; transform-origin:0 0; background:#fff; }
+    [dir="rtl"] .cz-frame-wrap iframe { right:0; left:auto; transform-origin:100% 0; }
+    .cz-frame-wrap.is-mobile iframe { box-shadow:0 0 0 1px var(--brand-border); }
+    .cz-loading { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(255,255,255,.5); color:var(--brand-brown); font-size:1.4rem; }
+    .cz-frame-wrap.is-loading .cz-loading { display:flex; }
+</style>
+<script>
+(function () {
+    var form = document.getElementById('customizationForm');
+    var main = document.getElementById('czMain');
+    if (!form || !main) return;
+
+    // Social + SEO cards live in the sidebar markup; show them inside the "contact" tab instead
+    document.querySelectorAll('[data-cz-tab="contact"]').forEach(function (card) { main.appendChild(card); });
+
+    // ---- Tabs
+    var tabs = main.querySelectorAll('.cz-tab');
+    function showTab(key) {
+        tabs.forEach(function (t) { t.classList.toggle('is-active', t.dataset.tab === key); t.setAttribute('aria-selected', t.dataset.tab === key); });
+        document.querySelectorAll('[data-cz-tab]').forEach(function (c) { c.classList.toggle('cz-hidden', c.dataset.czTab !== key); });
+        try { sessionStorage.setItem('czTab', key); } catch (e) {}
+    }
+    tabs.forEach(function (t) { t.addEventListener('click', function () { showTab(t.dataset.tab); window.scrollTo({ top: main.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }); }); });
+    // Open the tab holding a validation error, otherwise the last one used
+    var errorField = form.querySelector('.border-red-500, .is-invalid');
+    var start = errorField && errorField.closest('[data-cz-tab]') ? errorField.closest('[data-cz-tab]').dataset.czTab : null;
+    try { start = start || sessionStorage.getItem('czTab'); } catch (e) {}
+    showTab(start || 'identity');
+
+    // ---- Live preview
+    var base = @json(route('facility.customization.preview', $facility));
+    var frame = document.getElementById('czFrame');
+    var wrap = document.getElementById('czFrameWrap');
+    var device = 'desktop';
+    function size() {
+        var w = device === 'mobile' ? 390 : 1280;
+        var scale = wrap.clientWidth / w;
+        frame.style.width = w + 'px';
+        frame.style.height = (wrap.clientHeight / scale) + 'px';
+        frame.style.transform = 'scale(' + scale + ')';
+    }
+    function url() {
+        var params = new URLSearchParams();
+        new FormData(form).forEach(function (v, k) {
+            if (k === '_token' || k === '_method' || k === 'custom_css' || v instanceof File) return;
+            params.append(k, v);
+        });
+        params.set('embed', '1');
+        return base + '?' + params.toString();
+    }
+    var timer;
+    function refresh() {
+        clearTimeout(timer);
+        timer = setTimeout(function () { wrap.classList.add('is-loading'); frame.src = url(); }, 600);
+    }
+    frame.addEventListener('load', function () { wrap.classList.remove('is-loading'); });
+    document.querySelectorAll('.cz-device').forEach(function (b) {
+        b.addEventListener('click', function () {
+            device = b.dataset.device;
+            document.querySelectorAll('.cz-device').forEach(function (x) { x.classList.toggle('tone-solid', x === b); });
+            wrap.classList.toggle('is-mobile', device === 'mobile');
+            size();
+        });
+    });
+    window.addEventListener('resize', size);
+    size();
+    frame.src = url();
+
+    // ---- Unsaved changes
+    var dirty = false;
+    var note = document.getElementById('czDirty');
+    function markDirty() { if (!dirty) { dirty = true; note && note.classList.remove('hidden'); } refresh(); }
+    form.addEventListener('input', markDirty);
+    form.addEventListener('change', markDirty);
+    form.addEventListener('submit', function () { dirty = false; });
+    window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+})();
 </script>
 @endsection

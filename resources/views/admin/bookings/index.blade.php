@@ -16,7 +16,7 @@
                     <select class="form-select" id="statusFilter">
                         <option value="">كل الحالات</option>
                         @foreach($statuses as $status)
-                            <option value="{{ $status->id }}">{{ $status->name }}</option>
+                            <option value="{{ $status->id }}">{{ $status instanceof \App\Models\Status ? ($status->getTranslatedName() ?: $status->name) : $status->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -435,7 +435,7 @@ $(document).ready(function() {
 
         Swal.fire({
             title: 'هل أنت متأكد؟',
-            text: `سيتم حذف الحجز رقم "${bookingNumber}" نهائياً. لا يمكن التراجع عن هذا الإجراء!`,
+            text: `سيتم حذف الحجز رقم "${bookingNumber}" نهائيا. لا يمكن التراجع عن هذا الإجراء!`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',

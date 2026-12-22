@@ -129,7 +129,7 @@
                             <td><span class="fw-semibold">{{ $payment->reference_number ?? '—' }}</span></td>
                             <td>{{ $payment->contract?->client?->name ?? '—' }}</td>
                             <td>{{ $payment->contract?->contract_number ?? '—' }}</td>
-                            <td>{{ $payment->payment_method }}</td>
+                            <td>{{ __('enums.payment_method.' . $payment->payment_method) !== 'enums.payment_method.' . $payment->payment_method ? __('enums.payment_method.' . $payment->payment_method) : $payment->payment_method }}</td>
                             <td><span class="fw-semibold">{{ number_format($payment->amount, 2) }}</span></td>
                             <td>
                                 <span class="badge bg-{{ $payment->status === 'confirmed' ? 'success' : ($payment->status === 'pending' ? 'warning' : 'danger') }}">

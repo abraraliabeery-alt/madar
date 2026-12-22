@@ -357,7 +357,7 @@
                     <!-- Delete Account -->
                     <div class="border-t border-gray-200 pt-6">
                         <h3 class="text-md font-medium text-gray-900 mb-4">حذف الحساب</h3>
-                        <p class="text-sm text-gray-600 mb-4">حذف حسابك نهائياً. لا يمكن التراجع عن هذا الإجراء.</p>
+                        <p class="text-sm text-gray-600 mb-4">حذف حسابك نهائيا. لا يمكن التراجع عن هذا الإجراء.</p>
                         
                         <form method="POST" action="{{ route('user.profile.destroy', $user) }}" 
                               onsubmit="return confirm('هل أنت متأكد من حذف الحساب؟ هذا الإجراء لا يمكن التراجع عنه.')">

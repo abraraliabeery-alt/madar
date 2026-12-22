@@ -21,7 +21,7 @@ class TenderComplianceController extends Controller
             try {
                 $result = $extraction->analyze($tenderText);
             } catch (\Throwable $e) {
-                $error = __('تعذّر تحليل المناقصة، حاول لاحقاً');
+                $error = __('تعذر تحليل المناقصة، حاول لاحقا');
             }
         }
 

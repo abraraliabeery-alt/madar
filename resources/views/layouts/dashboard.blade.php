@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-theme-default="light">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar', 'ur'], true) ? 'rtl' : 'ltr' }}" data-theme-default="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
 
-    @if(app()->getLocale() === 'ar')
+    @if(in_array(app()->getLocale(), ['ar', 'ur'], true))
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     @else
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -28,11 +28,14 @@
     </style>
 
     @stack('styles')
+    @if(request()->routeIs('facility.*'))
+        <link rel="manifest" href="{{ asset('employee.webmanifest') }}">
+    @endif
 </head>
 <body class="bg-light">
 @php
     $u = auth()->user();
-    $isRtl = app()->getLocale() === 'ar';
+    $isRtl = in_array(app()->getLocale(), ['ar', 'ur'], true);
 
     $rolePrefix = null;
     $routePrefix = explode('.', (string) (request()->route()?->getName() ?? ''))[0] ?? null;
@@ -82,10 +85,17 @@
                     <span class="d-none d-lg-inline">{{ __('layout.dashboard_nav.search') }}</span>
                     <kbd class="d-none d-lg-inline" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);font-size:.65rem;">Ctrl K</kbd>
                 </button>
+            @elseif($rolePrefix === 'facility')
+                {{-- بحث المنشأة الشامل: الزر يفتح الـ overlay عبر fast-entry.js --}}
+                <button id="globalSearchBtn" class="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-2" type="button" aria-label="{{ __('layout.dashboard_nav.search') }}">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <span class="d-none d-lg-inline">{{ __('layout.dashboard_nav.search') }}</span>
+                    <kbd class="d-none d-lg-inline" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);font-size:.65rem;">Ctrl K</kbd>
+                </button>
             @endif
 
             @if($rolePrefix === 'admin')
-                <div class="dropdown">
+                <div class="dropdown d-none d-md-block">
                     <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('layout.dashboard_nav.quick_create') }}">
                         <i class="fas fa-plus"></i>
                     </button>
@@ -100,25 +110,41 @@
                     </div>
                 </div>
             @elseif($rolePrefix === 'facility')
-                <div class="dropdown">
+                @php
+                    $quickFacility = auth()->user()?->facilities?->first();
+                    // Contracting items where the company runs projects (a holding may do both), property items
+                    // for real-estate companies; each one only if the user's role may open it
+                    $quickItems = [];
+                    if ($quickFacility && \App\Support\ContractingLedger::isContractor($quickFacility->id)) {
+                        $quickItems[] = ['facility.execution-requests.create', 'fa-gavel', __('طلب تنفيذ')];
+                        $quickItems[] = ['facility.quotes.create', 'fa-file-invoice', __('عرض سعر')];
+                        $quickItems[] = ['facility.procurement.create', 'fa-shopping-cart', __('أمر شراء')];
+                        $quickItems[] = ['facility.tasks.create', 'fa-tasks', __('مهمة')];
+                        $quickItems[] = ['facility.visits.index', 'fa-map-marker-alt', __('زيارة موقع')];
+                        $quickItems[] = ['facility.hr.attendance', 'fa-calendar-check', __('تسجيل الحضور')];
+                        $quickItems[] = ['facility.hr.employees.create', 'fa-id-card', __('موظف جديد')];
+                    }
+                    if ($quickFacility && !$quickFacility->isContractor()) {
+                        $quickItems[] = ['facility.products.create', 'fa-box', __('facility.sidebar.products')];
+                        $quickItems[] = ['facility.leads.create', 'fa-user-plus', __('facility.sidebar.leads')];
+                        $quickItems[] = ['facility.bookings.create', 'fa-calendar-check', __('facility.sidebar.bookings')];
+                        $quickItems[] = ['facility.tenants.create', 'fa-user-check', __('facility.sidebar.tenants')];
+                    }
+                    $quickItems = collect($quickItems)->unique(0)
+                        ->filter(fn ($i) => \Illuminate\Support\Facades\Route::has($i[0]) && \App\Support\FacilityAccess::canOpen($i[0]))->values();
+                @endphp
+                @if($quickItems->isNotEmpty())
+                <div class="dropdown d-none d-md-block">
                     <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('layout.dashboard_nav.quick_create') }}">
                         <i class="fas fa-plus"></i>
                     </button>
                     <div class="dropdown-menu dropdown-menu-end">
-                        @if(\Illuminate\Support\Facades\Route::has('facility.products.create'))
-                            <a class="dropdown-item" href="{{ route('facility.products.create') }}"><i class="fas fa-box me-2"></i>{{ __('facility.sidebar.products') }}</a>
-                        @endif
-                        @if(\Illuminate\Support\Facades\Route::has('facility.leads.create'))
-                            <a class="dropdown-item" href="{{ route('facility.leads.create') }}"><i class="fas fa-user-plus me-2"></i>{{ __('facility.sidebar.leads') }}</a>
-                        @endif
-                        @if(\Illuminate\Support\Facades\Route::has('facility.bookings.create'))
-                            <a class="dropdown-item" href="{{ route('facility.bookings.create') }}"><i class="fas fa-calendar-check me-2"></i>{{ __('facility.sidebar.bookings') }}</a>
-                        @endif
-                        @if(\Illuminate\Support\Facades\Route::has('facility.tenants.create'))
-                            <a class="dropdown-item" href="{{ route('facility.tenants.create') }}"><i class="fas fa-user-check me-2"></i>{{ __('facility.sidebar.tenants') }}</a>
-                        @endif
+                        @foreach($quickItems as [$qRoute, $qIcon, $qLabel])
+                            <a class="dropdown-item" href="{{ route($qRoute) }}"><i class="fas {{ $qIcon }} me-2"></i>{{ $qLabel }}</a>
+                        @endforeach
                     </div>
                 </div>
+                @endif
             @endif
 
             @if(\Illuminate\Support\Facades\Route::has('public.home'))
@@ -149,7 +175,7 @@
                 </div>
             @endif
 
-            <button class="btn btn-sm btn-outline-light" type="button" data-theme-toggle aria-label="Toggle theme">
+            <button class="btn btn-sm btn-outline-light" type="button" data-theme-toggle aria-label="{{ __('تبديل المظهر') }}">
                 <i class="fas fa-moon"></i>
             </button>
 
@@ -164,7 +190,7 @@
                 <div class="dropdown">
                     <button class="btn btn-sm btn-outline-light position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-bell"></i>
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill notif-count {{ $unreadCount > 0 ? '' : 'd-none' }}" style="background: #ffffff; color: var(--brand-brown); border: 1px solid rgba(var(--brand-brown-rgb), 0.35);">
+                        <span class="position-absolute badge rounded-pill bg-danger text-white notif-count {{ $unreadCount > 0 ? '' : 'd-none' }}" style="top: -7px; inset-inline-end: -7px; font-size: .65rem; line-height: 1; padding: .25em .45em; background-color: #dc3545 !important; color: #fff !important;">
                             {{ $unreadCount > 99 ? '99+' : $unreadCount }}
                         </span>
                     </button>
@@ -180,7 +206,7 @@
                         </div>
                         <div class="list-group list-group-flush" style="max-height: 320px; overflow:auto;">
                             @forelse($latestNotifications as $n)
-                                <a class="list-group-item list-group-item-action" href="{{ data_get($n->data, 'action_url') ?: $notificationsRoute }}">
+                                <a class="list-group-item list-group-item-action" href="{{ data_get($n->data, 'action_url') ?: data_get($n->data, 'url') ?: $notificationsRoute }}">
                                     <div class="small text-muted">{{ $n->created_at?->diffForHumans() }}</div>
                                     <div>{{ data_get($n->data, 'message', __('layout.dashboard_nav.new_notification')) }}</div>
                                 </a>
@@ -221,7 +247,9 @@
         </div>
 
         <a class="navbar-brand fw-bold d-inline-flex align-items-center p-1" href="{{ \Illuminate\Support\Facades\Route::has('public.home') ? route('public.home') : '#' }}">
-            <img src="{{ asset('images/madar-negotiation-icon.svg') }}" alt="مدار التفاوض" class="brand-logo" style="width:72px;height:72px">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:42px;height:42px;background:#fff;">
+                <img src="{{ asset('images/madar-negotiation-icon.svg') }}" alt="{{ __('مدار التفاوض') }}" class="brand-logo" style="width:30px;height:30px">
+            </span>
         </a>
     </div>
 </nav>
@@ -232,7 +260,7 @@
             <div class="bg-white {{ $isRtl ? 'border-start' : 'border-end' }} dash-sidebar dash-sidebar-inner">
                 <div class="p-3 border-bottom">
                     <div class="d-flex align-items-center {{ $isRtl ? 'justify-content-end' : 'justify-content-start' }}">
-                        <button class="btn btn-outline-secondary btn-sm d-none d-lg-inline-flex align-items-center" type="button" id="sidebarCollapseToggle" aria-label="Toggle sidebar">
+                        <button class="btn btn-outline-secondary btn-sm d-none d-lg-inline-flex align-items-center" type="button" id="sidebarCollapseToggle" aria-label="{{ __('إظهار القائمة الجانبية أو إخفاؤها') }}">
                             <i class="fas fa-bars" id="sidebarCollapseIcon"></i>
                         </button>
                     </div>
@@ -245,7 +273,7 @@
             </div>
         </div>
 
-        <div class="col py-4 px-3 {{ $isRtl ? 'order-lg-1' : 'order-lg-2' }}">
+        <div class="col py-4 px-3 dash-content {{ $isRtl ? 'order-lg-1' : 'order-lg-2' }}">
             @php
                 $breadcrumbs = [];
                 $currentRouteName = request()->route()?->getName() ?? '';
@@ -255,19 +283,23 @@
                     'client' => [__('client.navigation.dashboard'), 'client.dashboard'],
                     default => null,
                 };
-                $dashboardRoutes = ['admin.dashboard', 'facility.dashboard', 'facility.index', 'client.dashboard'];
+                $dashboardRoutes = ['admin.dashboard', 'facility.dashboard', 'facility.index', 'facility.home-v2', 'client.dashboard'];
                 if ($panelHome && !in_array($currentRouteName, $dashboardRoutes, true) && str_starts_with($currentRouteName, $rolePrefix . '.')) {
                     $section = str_replace('-', '_', explode('.', $currentRouteName)[1] ?? '');
                     $sectionLabel = null;
-                    foreach (["{$rolePrefix}.{$section}.title", "{$rolePrefix}.sidebar.{$section}", "{$rolePrefix}.navigation.{$section}"] as $labelKey) {
+                    foreach (["{$rolePrefix}.{$section}.title", "{$rolePrefix}.sidebar.{$section}", "{$rolePrefix}.navigation.{$section}", "{$rolePrefix}.sidebar.groups.{$section}"] as $labelKey) {
                         $translated = __($labelKey);
                         if ($translated !== $labelKey) {
                             $sectionLabel = $translated;
                             break;
                         }
                     }
-                    $breadcrumbs[] = ['label' => $panelHome[0], 'url' => route($panelHome[1])];
-                    $breadcrumbs[] = ['label' => $sectionLabel ?? ucfirst(str_replace('-', ' ', $section)), 'url' => null];
+                    // No translated section name: use the page title, never the raw route slug (e.g. "Ai_providers")
+                    $sectionLabel ??= trim(strip_tags($__env->yieldContent('title'))) ?: null;
+                    if ($sectionLabel) {
+                        $breadcrumbs[] = ['label' => $panelHome[0], 'url' => route($panelHome[1])];
+                        $breadcrumbs[] = ['label' => $sectionLabel, 'url' => null];
+                    }
                 }
             @endphp
             @if(count($breadcrumbs) > 1)
@@ -284,10 +316,13 @@
                 </nav>
             @endif
             @if(session('success'))
-                <div class="alert alert-success">{{ session('success') }}</div>
+                <div class="alert alert-success" data-layout-flash>{{ session('success') }}</div>
             @endif
             @if(session('error'))
-                <div class="alert alert-danger">{{ session('error') }}</div>
+                <div class="alert alert-danger" data-layout-flash>{{ session('error') }}</div>
+            @endif
+            @if(session('warning'))
+                <div class="alert alert-warning" data-layout-flash>{{ session('warning') }}</div>
             @endif
             @if($errors->any())
                 <div class="alert alert-danger">
@@ -377,6 +412,7 @@
 <script>
 (function () {
     var url = @json(route('dashboard.notifications.count'));
+    if (document.getElementById('employee-live-alert') || @json(request()->routeIs('facility.*'))) return;
     function refresh() {
         fetch(url, {headers: {'Accept': 'application/json'}})
             .then(function (r) { return r.json(); })
@@ -489,6 +525,35 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{ asset('theme.js') }}?v={{ @filemtime(public_path('theme.js')) }}"></script>
+<script>
+// Some admin pages call DataTables/Select2, which this layout does not load.
+// A no-op fallback keeps the rest of each page's script (filters, buttons) running.
+if (window.jQuery) {
+    if (!jQuery.fn.DataTable) {
+        jQuery.fn.DataTable = function () {
+            const api = { columns() { return api; }, column() { return api; }, search() { return api; }, draw() { return api; }, on() { return api; }, order() { return api; } };
+            return api;
+        };
+    }
+    if (!jQuery.fn.select2) {
+        jQuery.fn.select2 = function () { return this; };
+    }
+    // Some pages print the same success/error message themselves: keep theirs and drop the layout copy, so it shows once
+    document.querySelectorAll('[data-layout-flash]').forEach(function (flash) {
+        var text = flash.textContent.trim();
+        var dup = Array.prototype.some.call(document.querySelectorAll('.alert, [role="alert"], div, p'), function (el) {
+            return el !== flash && !flash.contains(el) && !el.contains(flash) && el.textContent.trim() === text;
+        });
+        if (dup) flash.remove();
+    });
+    // Summernote (rich-text editor) is not loaded either; the textarea stays a normal text box
+    if (!jQuery.fn.summernote) {
+        jQuery.fn.summernote = function () { return this; };
+    }
+}
+</script>
+@include('partials.form-assist')
 @stack('scripts')
+@include('facility.partials.live-notifications')
 </body>
 </html>

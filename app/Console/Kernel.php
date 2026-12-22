@@ -32,6 +32,11 @@ class Kernel extends ConsoleKernel
                 ->dailyAt('08:30')
                 ->withoutOverlapping()
                 ->onOneServer();
+
+            $schedule->command('reminders:contracting')
+                ->dailyAt('08:45')
+                ->withoutOverlapping()
+                ->onOneServer();
         }
     }
 

@@ -10,7 +10,7 @@
                 <i class="fas fa-building text-white text-3xl"></i>
             </div>
             <h2 class="text-3xl font-bold text-gray-900">{{ __('facility.create.title') }}</h2>
-            <p class="text-gray-600 mt-2">{{ __('facility.create.subtitle') ?? __('facility.create.title') }}</p>
+            <p class="text-gray-600 mt-2">{{ __('سجل منشأتك وابدأ: المشاريع والعقود والمستخلصات والمحاسبة في مكان واحد.') }}</p>
         </div>
 
         <div class="bg-white rounded-2xl shadow-xl p-8">
@@ -18,6 +18,14 @@
                 @csrf
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    @php $askName = !preg_match('/\p{L}/u', (string) auth()->user()->name); @endphp
+                    @if($askName)
+                    <div class="md:col-span-2">
+                        <label for="owner_name" class="block text-sm font-medium text-gray-700 mb-2">{{ __('اسمك') }}</label>
+                        <input id="owner_name" type="text" name="owner_name" value="{{ old('owner_name') }}" required maxlength="120" class="w-full px-4 py-3 border border-gray-300 rounded-lg @error('owner_name') border-red-500 @enderror" placeholder="{{ __('مثال: عبدالله السبيعي') }}">
+                        @error('owner_name')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                    </div>
+                    @endif
                     <div class="md:col-span-2">
                         <label for="name" class="block text-sm font-medium text-gray-700 mb-2">{{ __('facility.form.name') }}</label>
                         <div class="relative">

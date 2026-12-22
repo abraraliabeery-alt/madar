@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use App\Models\Product;
 use App\Models\ProductTranslation;
-use App\Models\ProductAttributeValue;
 use App\Models\Attribute;
 use App\Models\Category;
 use App\Models\City;
@@ -109,14 +108,10 @@ class Product42UpdateSeeder extends Seeder
             if (!isset($attributes[$key])) {
                 continue;
             }
-            $syncData[$attributes[$key]] = ['value' => $value];
+            $syncData[$attributes[$key]] = $value;
         }
 
-        ProductAttributeValue::where('product_id', $product->id)
-            ->whereIn('attribute_id', array_keys($syncData))
-            ->delete();
-
-        $product->attributes()->syncWithoutDetaching($syncData);
+        \App\Support\ProductAttributes::set($product, $syncData);
 
         // العرض/السعر
         Offer::updateOrCreate(

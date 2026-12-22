@@ -320,7 +320,7 @@
                                 <td>
                                     @switch($payment->payment_method)
                                         @case('cash')
-                                            <span class="badge bg-success">نقداً</span>
+                                            <span class="badge bg-success">نقدا</span>
                                             @break
                                         @case('bank_transfer')
                                             <span class="badge bg-primary">تحويل بنكي</span>
@@ -538,7 +538,7 @@
                         <label class="form-label">طريقة الدفع *</label>
                         <select name="payment_method" class="form-select" required>
                             <option value="">اختر طريقة الدفع</option>
-                            <option value="cash">نقداً</option>
+                            <option value="cash">نقدا</option>
                             <option value="bank_transfer">تحويل بنكي</option>
                             <option value="credit_card">بطاقة ائتمان</option>
                             <option value="check">شيك</option>

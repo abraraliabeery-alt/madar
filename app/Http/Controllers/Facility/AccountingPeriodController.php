@@ -2,64 +2,64 @@
 
 namespace App\Http\Controllers\Facility;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\AccountingPeriod;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\Rule;
 
-class AccountingPeriodController extends Controller
+class AccountingPeriodController extends AccountingResourceController
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    protected const MODEL = AccountingPeriod::class;
+    protected const ROUTES = 'periods';
+    protected const TITLE = 'الفترات المحاسبية';
+    protected const NAME = 'period_name';
+    protected const TRANSLATED = ['period_name', 'notes'];
+
+    protected function fields(): array
     {
-        //
+        return [
+            'period_name' => ['اسم الفترة'],
+            'period_type' => ['نوع الفترة', AccountingPeriod::getPeriodTypes()],
+            'start_date' => ['تاريخ البداية','date'],
+            'end_date' => ['تاريخ النهاية','date'],
+            'notes' => ['ملاحظات'],
+        ];
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    protected function rules(?Model $record): array
     {
-        //
+        return [
+            'period_name'=>'required|string|max:255',
+            'period_type' =>['required',Rule::in(array_keys(AccountingPeriod::getPeriodTypes()))],
+            'start_date' =>'required|date',
+            'end_date' =>'required|date|after_or_equal:start_date',
+            'notes' =>'nullable|string',
+        ];
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    protected function editable(Model $record): bool { return $record->status === 'open'; }
+    protected function removable(Model $record): bool { return $this->editable($record) && !$record->accountingEntries()->exists(); }
+    protected function actions(Model $record): array
     {
-        //
+        return match ($record->status) {
+            'open' => $record->canBeClosed() ? ['close'=>'إغلاق'] : [],
+            'closed' => ['lock'=>'قفل'],
+            'locked' => ['unlock'=>'فك القفل'],
+            default => [],
+        };
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function close(string $id)
     {
-        //
+        return $this->transition($id, 'close');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function lock(string $id)
     {
-        //
+        return $this->transition($id, 'lock');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function unlock(string $id)
     {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return $this->transition($id, 'unlock');
     }
 }

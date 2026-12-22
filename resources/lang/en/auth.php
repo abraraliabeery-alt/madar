@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
     'login' => [
         'title' => 'Login',
         'welcome_back' => 'Welcome back',
@@ -106,4 +106,19 @@ return [
         'request_another' => 'click here to request another',
         'fresh_link_sent' => 'A fresh verification link has been sent to your email address.',
     ],
-];
+], [
+    'confirm' => [
+        'please_confirm' => 'Please confirm your password before continuing.',
+        'title' => 'Confirm password',
+    ],
+    'failed' => 'These credentials do not match our records.',
+    'password' => 'The provided password is incorrect.',
+    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
+    'verification' => [
+        'check_email' => 'Before proceeding, please check your email for a verification link.',
+        'did_not_receive' => 'If you did not receive the email',
+        'fresh_link_sent' => 'A fresh verification link has been sent to your email address.',
+        'request_another' => 'click here to request another',
+        'title' => 'Verify your email address',
+    ],
+]);

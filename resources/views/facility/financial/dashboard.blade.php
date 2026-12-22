@@ -67,7 +67,7 @@
                 <div class="text-cyan-100 text-sm mt-1">{{ __('facility_management.total_revenue') }}</div>
             </div>
             <div class="text-4xl opacity-30">
-                <i class="fas fa-dollar-sign"></i>
+                <i class="fas fa-money-bill-wave"></i>
             </div>
         </div>
         <div class="mt-4 pt-3 border-t border-cyan-400">
@@ -128,47 +128,47 @@
     <div class="bg-white rounded-lg shadow-lg border border-gray-200 p-6">
         <div class="flex items-center justify-between">
             <div>
-                <div class="text-sm text-gray-500 mb-1">إجمالي الذمم</div>
+                <div class="text-sm text-gray-500 mb-1">{{ __('إجمالي الذمم') }}</div>
                 <div class="text-2xl font-bold text-gray-900">{{ number_format($receivablesTotal ?? 0) }}</div>
             </div>
             <i class="fas fa-file-invoice-dollar text-gray-300 text-3xl"></i>
         </div>
         <div class="mt-3">
-            <a href="{{ route('facility.invoices.index') }}" class="text-blue-600 text-sm hover:underline">عرض الفواتير</a>
+            <a href="{{ route('facility.invoices.index') }}" class="text-blue-600 text-sm hover:underline">{{ __('عرض الفواتير') }}</a>
         </div>
     </div>
 
     <div class="bg-white rounded-lg shadow-lg border border-gray-200 p-6">
         <div class="flex items-center justify-between">
             <div>
-                <div class="text-sm text-gray-500 mb-1">عدد الفواتير المتأخرة</div>
+                <div class="text-sm text-gray-500 mb-1">{{ __('عدد الفواتير المتأخرة') }}</div>
                 <div class="text-2xl font-bold text-amber-600">{{ number_format($overdueInvoicesCount ?? 0) }}</div>
             </div>
             <i class="fas fa-exclamation-circle text-amber-300 text-3xl"></i>
         </div>
-        <div class="mt-3 text-sm text-gray-600">قيمة المتأخرات: <span class="font-semibold">{{ number_format($overdueAmount ?? 0) }}</span></div>
+        <div class="mt-3 text-sm text-gray-600">{{ __('قيمة المتأخرات:') }} <span class="font-semibold">{{ number_format($overdueAmount ?? 0) }}</span></div>
         <div class="mt-2">
-            <a href="{{ route('facility.invoices.index', ['status' => 'sent']) }}" class="text-blue-600 text-sm hover:underline">عرض المتأخرات</a>
+            <a href="{{ route('facility.invoices.index', ['status' => 'sent']) }}" class="text-blue-600 text-sm hover:underline">{{ __('عرض المتأخرات') }}</a>
         </div>
     </div>
 
     <div class="bg-white rounded-lg shadow-lg border border-gray-200 p-6">
         <div class="flex items-center justify-between">
             <div>
-                <div class="text-sm text-gray-500 mb-1">معدل التحصيل (30 يوم)</div>
+                <div class="text-sm text-gray-500 mb-1">{{ __('معدل التحصيل (30 يوم)') }}</div>
                 <div class="text-2xl font-bold {{ ($collectionRate ?? 0) >= 75 ? 'text-green-600' : (($collectionRate ?? 0) >= 50 ? 'text-amber-600' : 'text-red-600') }}">{{ number_format($collectionRate ?? 0, 1) }}%</div>
             </div>
             <i class="fas fa-bullseye text-gray-300 text-3xl"></i>
         </div>
         <div class="mt-3">
-            <a href="{{ route('facility.financial.payments') }}" class="text-blue-600 text-sm hover:underline">دفعات المنشأة</a>
+            <a href="{{ route('facility.financial.payments') }}" class="text-blue-600 text-sm hover:underline">{{ __('دفعات المنشأة') }}</a>
         </div>
     </div>
 
     <div class="bg-white rounded-lg shadow-lg border border-gray-200 p-6">
         <div class="flex items-center justify-between">
             <div>
-                <div class="text-sm text-gray-500 mb-1">أعمار الديون (متأخر)</div>
+                <div class="text-sm text-gray-500 mb-1">{{ __('أعمار الديون (متأخر)') }}</div>
                 <div class="text-sm text-gray-700">
                     <span class="inline-block mr-2">0–30: <span class="font-semibold">{{ number_format(($aging['d0_30'] ?? 0)) }}</span></span>
                     <span class="inline-block mr-2">31–60: <span class="font-semibold">{{ number_format(($aging['d31_60'] ?? 0)) }}</span></span>
@@ -254,17 +254,20 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="flex items-center">
                                             <div class="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-semibold mr-3">
-                                                {{ substr($contract->client?->name ?? "—", 0, 1) }}
+                                                {{ mb_substr($contract->client_display_name, 0, 1) }}
                                             </div>
                                             <div>
-                                                <div class="text-sm font-medium text-gray-900">{{ $contract->client?->name ?? "—" }}</div>
-                                                <div class="text-sm text-gray-500">{{ $contract->client?->email ?? "" }}</div>
+                                                <div class="text-sm font-medium text-gray-900">{{ $contract->client_display_name }}</div>
+                                                <div class="text-sm text-gray-500">{{ $contract->client_display_contact ?? "" }}</div>
                                             </div>
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="text-sm font-medium text-gray-900">{{ $contract->offer?->product?->name ?? $contract->product?->name ?? "—" }}</div>
-                                        <div class="text-sm text-gray-500">{{ $contract->offer?->offer_type ?? $contract->contract_type ?? "—" }}</div>
+                                        <div class="text-sm text-gray-500">
+                                            @php $ctype = $contract->offer?->offer_type ?? $contract->contract_type; @endphp
+                                            {{ $ctype ? (__('enums.contract_type.' . $ctype) !== 'enums.contract_type.' . $ctype ? __('enums.contract_type.' . $ctype) : $ctype) : '—' }}
+                                        </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <span class="text-sm font-medium text-gray-900">{{ number_format($contract->total_amount) }}</span>
@@ -328,11 +331,11 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="flex items-center">
                                             <div class="w-8 h-8 bg-gray-500 text-white rounded-full flex items-center justify-center text-sm font-semibold mr-3">
-                                                {{ substr($payment->contract?->client?->name ?? "—", 0, 1) }}
+                                                {{ mb_substr($payment->contract?->client_display_name ?? "—", 0, 1) }}
                                             </div>
                                             <div>
-                                                <div class="text-sm font-medium text-gray-900">{{ $payment->contract?->client?->name ?? "—" }}</div>
-                                                <div class="text-sm text-gray-500">{{ $payment->payment_method }}</div>
+                                                <div class="text-sm font-medium text-gray-900">{{ $payment->contract?->client_display_name ?? "—" }}</div>
+                                                <div class="text-sm text-gray-500">{{ $payment->getPaymentMethodDisplayName() }}</div>
                                             </div>
                                         </div>
                                     </td>
@@ -401,11 +404,11 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="flex items-center">
                                             <div class="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-semibold mr-3">
-                                                {{ substr($contract->client?->name ?? "—", 0, 1) }}
+                                                {{ mb_substr($contract->client_display_name, 0, 1) }}
                                             </div>
                                             <div>
-                                                <div class="text-sm font-medium text-gray-900">{{ $contract->client?->name ?? "—" }}</div>
-                                                <div class="text-sm text-gray-500">{{ $contract->client?->email ?? "" }}</div>
+                                                <div class="text-sm font-medium text-gray-900">{{ $contract->client_display_name }}</div>
+                                                <div class="text-sm text-gray-500">{{ $contract->client_display_contact ?? "" }}</div>
                                             </div>
                                         </div>
                                     </td>
@@ -415,7 +418,8 @@
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
-                                            {{ $contract->offer ? __('facility_management.offer_type_' . $contract->offer->offer_type) : ($contract->contract_type ?? '—') }}
+                                            @php $ctype = $contract->offer?->offer_type ?? $contract->contract_type; @endphp
+                                            {{ $ctype ? (__('enums.contract_type.' . $ctype) !== 'enums.contract_type.' . $ctype ? __('enums.contract_type.' . $ctype) : $ctype) : '—' }}
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
@@ -459,6 +463,7 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Revenue Chart
@@ -470,12 +475,12 @@ document.addEventListener('DOMContentLoaded', function() {
             datasets: [{
                 label: '{{ __('facility_management.revenue') }}',
                 data: {!! json_encode(array_column($monthlyRevenue, 'revenue')) !!},
-                borderColor: '#0d6efd',
+                borderColor: getComputedStyle(document.documentElement).getPropertyValue('--brand-brown').trim(),
                 backgroundColor: 'rgba(13, 110, 253, 0.1)',
                 borderWidth: 3,
                 fill: true,
                 tension: 0.4,
-                pointBackgroundColor: '#0d6efd',
+                pointBackgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--brand-brown').trim(),
                 pointBorderColor: '#ffffff',
                 pointBorderWidth: 2,
                 pointRadius: 6,
@@ -524,8 +529,8 @@ document.addEventListener('DOMContentLoaded', function() {
         
         const svg = `
             <svg width="120" height="120" class="progress-ring">
-                <circle cx="60" cy="60" r="45" fill="transparent" stroke="#e9ecef" stroke-width="8"/>
-                <circle cx="60" cy="60" r="45" fill="transparent" stroke="#198754" stroke-width="8"
+                <circle cx="60" cy="60" r="45" fill="transparent" style="stroke:rgba(var(--brand-brown-rgb),.15)" stroke-width="8"/>
+                <circle cx="60" cy="60" r="45" fill="transparent" style="stroke:var(--brand-brown)" stroke-width="8"
                         stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
                         stroke-linecap="round" transform="rotate(-90 60 60)"/>
             </svg>

@@ -97,9 +97,9 @@ return [
         ],
 
         'reliability' => [
-            'title' => 'قابلِ اعتماد',
-            'description' => 'قابلِ بھروسہ خدمت جس پر آپ بھروسہ کر سکتے ہیں',
-            'trusted_partner' => 'آپ کا قابلِ اعتماد ساتھی',
+            'title' => 'قابل اعتماد',
+            'description' => 'قابل بھروسہ خدمت جس پر آپ بھروسہ کر سکتے ہیں',
+            'trusted_partner' => 'آپ کا قابل اعتماد ساتھی',
         ],
 
         'affordability' => [
@@ -130,7 +130,7 @@ return [
             'years_in_business' => 'کاروبار میں سال',
             'team_members' => 'ٹیم ممبران',
             'countries_served' => 'خدمات کے ممالک',
-            'properties_managed' => 'زیرِ انتظام پراپرٹیاں',
+            'properties_managed' => 'زیر انتظام پراپرٹیاں',
             'transactions_completed' => 'مکمل لین دین',
             'customer_satisfaction' => 'گاہکوں کی اطمینان',
         ],
@@ -151,9 +151,9 @@ return [
             'easy_to_use' => 'استعمال میں آسان',
             'secure' => 'محفوظ',
             'fast' => 'انتہائی تیز',
-            'reliable' => 'قابلِ اعتماد',
-            'customizable' => 'مکمل حسبِ منشا',
-            'scalable' => 'قابلِ توسیع حل',
+            'reliable' => 'قابل اعتماد',
+            'customizable' => 'مکمل حسب منشا',
+            'scalable' => 'قابل توسیع حل',
             'mobile_friendly' => 'موبائل فرینڈلی',
             'cloud_based' => 'کلاؤڈ پر مبنی',
             'automated' => 'مکمل خودکار',
@@ -178,7 +178,7 @@ return [
 
             'contact' => 'ہم سے رابطہ کریں',
             'consultation' => 'مفت مشاورت',
-            'proposal' => 'حسبِ منشا تجویز',
+            'proposal' => 'حسب منشا تجویز',
             'agreement' => 'معاہدے پر دستخط کریں',
             'delivery' => 'ہم فراہم کرتے ہیں',
             'support' => 'مستقل سپورٹ',
@@ -204,7 +204,7 @@ return [
             'starter' => 'اسٹارٹر',
             'professional' => 'پروفیشنل',
             'business' => 'بزنس',
-            'custom' => 'حسبِ منشا',
+            'custom' => 'حسب منشا',
         ],
 
         'billing' => [
@@ -294,7 +294,7 @@ return [
         'ssl_encrypted' => 'SSL انکرپٹڈ',
         'gdpr_compliant' => 'GDPR کے مطابق',
         'verified_secure' => 'تصدیق شدہ اور محفوظ',
-        'trusted_platform' => 'قابلِ اعتماد پلیٹ فارم',
+        'trusted_platform' => 'قابل اعتماد پلیٹ فارم',
         'licensed_insured' => 'لائسنس یافتہ اور بیمہ شدہ',
         'industry_certified' => 'انڈسٹری سرٹیفائیڈ',
         'background_checked' => 'پس منظر کی تصدیق شدہ',

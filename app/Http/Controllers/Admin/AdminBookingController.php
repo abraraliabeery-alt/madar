@@ -230,7 +230,7 @@ class AdminBookingController extends Controller
             'Content-Disposition' => 'attachment; filename="bookings-' . now()->format('Y-m-d') . '.csv"',
         ];
 
-        $columns = ['الرقم', 'العميل', 'العقار', 'المنشأة', 'الحالة', 'المبلغ الإجمالي', 'مدفوع', 'التاريخ المفضل', 'أُنشئ في'];
+        $columns = ['الرقم', 'العميل', 'العقار', 'المنشأة', 'الحالة', 'المبلغ الإجمالي', 'مدفوع', 'التاريخ المفضل', 'أنشئ في'];
 
         return response()->streamDownload(function () use ($bookings, $columns) {
             $out = fopen('php://output', 'w');

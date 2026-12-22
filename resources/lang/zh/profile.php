@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
     'title' => '个人资料',
     'edit_title' => '编辑资料',
     'change_password_title' => '修改密码',
@@ -95,4 +95,23 @@ return [
     'error' => '错误',
     'loading' => '加载中…',
     'saving' => '保存中…',
-];
+], [
+    'facebook' => 'Facebook',
+    'facebook_placeholder' => 'https://facebook.com/username',
+    'google_maps_placeholder' => 'https://maps.google.com/...',
+    'instagram' => 'Instagram',
+    'instagram_placeholder' => 'https://instagram.com/username',
+    'linkedin' => 'LinkedIn',
+    'linkedin_placeholder' => 'https://linkedin.com/in/username',
+    'pinterest' => 'Pinterest',
+    'pinterest_placeholder' => 'https://pinterest.com/username',
+    'snapchat' => 'Snapchat',
+    'telegram' => 'Telegram',
+    'telegram_placeholder' => '@username',
+    'tiktok_placeholder' => 'https://tiktok.com/@username',
+    'twitter' => 'Twitter',
+    'twitter_placeholder' => 'https://twitter.com/username',
+    'whatsapp' => 'WhatsApp',
+    'youtube' => 'YouTube',
+    'youtube_placeholder' => 'https://youtube.com/channel/...',
+]);

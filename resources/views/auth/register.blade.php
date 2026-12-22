@@ -184,9 +184,9 @@
                         >
                         <label for="terms" class="mr-2 block text-sm" style="color:var(--brand-fg);">
                             {{ __('auth.register.terms_agreement') }}
-                            <a href="#" class="font-medium" style="color:var(--brand-brown);">{{ __('auth.register.terms_conditions') }}</a>
+                            <a href="{{ route('public.terms') }}" target="_blank" rel="noopener" class="font-medium" style="color:var(--brand-brown);">{{ __('auth.register.terms_conditions') }}</a>
                             {{ __('auth.login.or') }}
-                            <a href="#" class="font-medium" style="color:var(--brand-brown);">{{ __('auth.register.privacy_policy') }}</a>
+                            <a href="{{ route('public.privacy') }}" target="_blank" rel="noopener" class="font-medium" style="color:var(--brand-brown);">{{ __('auth.register.privacy_policy') }}</a>
                         </label>
                     </div>
                 </div>

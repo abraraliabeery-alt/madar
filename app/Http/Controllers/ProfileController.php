@@ -64,7 +64,8 @@ class ProfileController extends Controller
         // Handle avatar upload
         if ($request->hasFile('avatar')) {
             $avatar = $request->file('avatar');
-            $avatarName = time() . '.' . $avatar->getClientOriginalExtension();
+            // Random name + real extension: two users uploading in the same second no longer overwrite each other
+            $avatarName = time() . '_' . \Illuminate\Support\Str::random(12) . '.' . ($avatar->extension() ?: 'jpg');
             $avatar->move(public_path('avatars'), $avatarName);
             $data['avatar'] = 'avatars/' . $avatarName;
         }

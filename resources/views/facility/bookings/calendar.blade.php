@@ -1,6 +1,6 @@
 @extends('facility.layouts.app')
 
-@section('title', 'تقويم المعاينات')
+@section('title', __('تقويم المعاينات'))
 
 @push('styles')
     <style>
@@ -12,8 +12,8 @@
 @section('content')
 <div class="container-fluid">
     <div class="mb-3">
-        <h1 class="h4 fw-bold mb-1">تقويم المعاينات</h1>
-        <a href="{{ route('facility.bookings.index') }}" class="text-muted small">← العودة للمعاينات</a>
+        <h1 class="h4 fw-bold mb-1">{{ __('تقويم المعاينات') }}</h1>
+        <a href="{{ route('facility.bookings.index') }}" class="text-muted small">{{ __('← العودة للمعاينات') }}</a>
     </div>
 
     <div class="card shadow-sm">
@@ -31,7 +31,7 @@
             const calendar = new FullCalendar.Calendar(document.getElementById('bookingsCalendar'), {
                 initialView: 'dayGridMonth',
                 locale: '{{ app()->getLocale() }}',
-                direction: '{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}',
+                direction: '{{ in_array(app()->getLocale(), ['ar', 'ur'], true) ? 'rtl' : 'ltr' }}',
                 headerToolbar: { start: 'prev,next today', center: 'title', end: 'dayGridMonth,listWeek' },
                 events: @json($bookings),
             });

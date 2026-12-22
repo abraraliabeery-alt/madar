@@ -13,7 +13,7 @@ class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, HasApiTokens;
-    // إضافة softDeletes إذا كان مطلوبًا
+    // إضافة softDeletes إذا كان مطلوبا
     // use SoftDeletes;
 
     /**
@@ -120,7 +120,33 @@ class User extends Authenticatable
     // العلاقات
     public function facilities()
     {
-        return $this->belongsToMany(Facility::class, 'facility_user');
+        $relation = $this->belongsToMany(Facility::class, 'facility_user');
+
+        // A user who belongs to several companies of a group works in the one they picked (الشركة الحالية):
+        // it comes first, so every "the user's company" lookup across the app follows that choice.
+        if ($current = $this->currentFacilityChoice()) {
+            $relation->orderByRaw('facilities.id = ? DESC', [$current])->orderBy('facilities.id');
+        }
+
+        return $relation;
+    }
+
+    /** Session key holding the company the signed-in user switched to. */
+    public const CURRENT_FACILITY_SESSION_KEY = 'current_facility_id';
+
+    /** The company this user picked in the switcher: only for the signed-in user, never in console or for other users. */
+    public function currentFacilityChoice(): ?int
+    {
+        try {
+            if (!app()->bound('session.store') || (int) auth()->id() !== (int) $this->id) {
+                return null;
+            }
+            $id = (int) app('session.store')->get(self::CURRENT_FACILITY_SESSION_KEY);
+
+            return $id > 0 ? $id : null;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**
@@ -183,6 +209,17 @@ class User extends Authenticatable
     public function translations()
     {
         return $this->hasMany(UserTranslation::class);
+    }
+
+    /**
+     * True when user_translations has its columns. On a database where that table is still the empty stub (no
+     * user_id/locale/name), names in other languages are skipped instead of breaking the user screens.
+     */
+    public static function hasNameTranslations(): bool
+    {
+        static $has = null;
+
+        return $has ??= \Illuminate\Support\Facades\Schema::hasColumn('user_translations', 'locale');
     }
 
     public function bookings()
@@ -258,8 +295,9 @@ class User extends Authenticatable
             return true;
         }
 
-        // Check roles relationship
-        return $this->roles()->where('name', $role)->exists();
+        // Platform roles only (admin, facility, client…): a company's own job roles live in the same
+        // table with a facility_id and must never count as a platform role, whatever they are named.
+        return $this->roles()->where('name', $role)->whereNull('roles.facility_id')->exists();
     }
 
     /**

@@ -94,18 +94,20 @@ class ClientBookingController extends Controller
         // حساب السعر الإجمالي
         $totalAmount = $request->total_amount ?? $product->price;
 
+        $autoConfirm = (bool) $product->facility?->auto_approve_bookings;
         $booking = Booking::create([
+            'facility_id' => $product->facility_id,
             'user_id' => $user->id,
             'product_id' => $request->product_id,
             'total_amount' => $totalAmount,
             'payment_method' => $request->payment_method,
-            'status' => 'reserved', // pending status
-            'is_confirmed' => false,
+            'status' => $autoConfirm ? 'confirmed' : 'reserved',
+            'is_confirmed' => $autoConfirm,
             'is_paid' => false,
         ]);
 
         return redirect()->route('client.bookings.index')
-            ->with('success', __('تم إنشاء الحجز بنجاح. سنتواصل معك قريباً لتأكيد الحجز.'));
+            ->with('success', $autoConfirm ? __('تم تأكيد الحجز بنجاح.') : __('تم إنشاء الحجز بنجاح. سنتواصل معك قريبا لتأكيد الحجز.'));
     }
 
     /**
@@ -199,7 +201,7 @@ class ClientBookingController extends Controller
         ]);
 
         // هنا يمكن إضافة التقييم إلى جدول منفصل للتقارير
-        // سيتم تنفيذ هذا لاحقاً
+        // سيتم تنفيذ هذا لاحقا
 
         return redirect()->back()->with('success', __('تم إرسال تقييمك بنجاح'));
     }

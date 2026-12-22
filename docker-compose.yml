@@ -1,0 +1,75 @@
+# Dedicated instance for one company. See docs/dedicated-instance.md
+#   cp .env.dedicated.example .env.dedicated   (fill it in)
+#   docker compose --env-file .env.dedicated up -d --build
+services:
+  app:
+    build: .
+    image: aqar-app
+    command: app
+    env_file: .env.dedicated
+    environment:
+      RUN_MIGRATIONS: "true"
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - storage:/var/www/html/storage/app
+      - logs:/var/www/html/storage/logs
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_started }
+    restart: unless-stopped
+
+  queue:
+    image: aqar-app
+    command: queue
+    env_file: .env.dedicated
+    environment:
+      RUN_MIGRATIONS: "false"
+    volumes:
+      - storage:/var/www/html/storage/app
+      - logs:/var/www/html/storage/logs
+    depends_on: [app]
+    restart: unless-stopped
+
+  scheduler:
+    image: aqar-app
+    command: scheduler
+    env_file: .env.dedicated
+    environment:
+      RUN_MIGRATIONS: "false"
+    volumes:
+      - storage:/var/www/html/storage/app
+      - logs:/var/www/html/storage/logs
+    depends_on: [app]
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    env_file: .env.dedicated
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-aqar}
+      MYSQL_USER: ${DB_USERNAME:-aqar}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.dedicated}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env.dedicated}
+    command: ["--innodb-buffer-pool-size=${MYSQL_BUFFER_POOL:-2G}", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+    restart: unless-stopped
+
+volumes:
+  storage:
+  logs:
+  mysql:
+  redis:

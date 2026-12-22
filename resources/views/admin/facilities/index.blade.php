@@ -172,8 +172,19 @@
                                                 <i class="fas fa-star {{ $facility->is_featured ? 'text-warning' : '' }}"></i>
                                             </button>
                                         </form>
+
+                                        @php($aiOn = \App\Support\FacilityAiAssistant::isEnabledFor($facility))
+                                        <form action="{{ route('admin.facilities.toggle-ai-assistant', $facility) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit"
+                                                    class="btn btn-sm {{ $aiOn ? 'btn-primary' : 'btn-outline-primary' }} action-btn-mobile"
+                                                    data-bs-toggle="tooltip"
+                                                    title="{{ $aiOn ? 'إيقاف المساعد الذكي' : 'تفعيل المساعد الذكي' }}">
+                                                <i class="fas fa-robot"></i>
+                                            </button>
+                                        </form>
                                     </div>
-                                    
+
                                     <!-- Desktop View: Vertical Layout -->
                                     <div class="d-none d-md-flex flex-column gap-1">
                                         <!-- Primary Actions Row -->
@@ -229,6 +240,16 @@
                                                         data-bs-toggle="tooltip"
                                                         title="{{ $facility->is_featured ? 'إلغاء التمييز' : 'تمييز المنشأة' }}">
                                                     <i class="fas fa-star {{ $facility->is_featured ? 'text-warning' : '' }}"></i>
+                                                </button>
+                                            </form>
+
+                                            <form action="{{ route('admin.facilities.toggle-ai-assistant', $facility) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                <button type="submit"
+                                                        class="btn btn-sm {{ $aiOn ? 'btn-primary' : 'btn-outline-primary' }}"
+                                                        data-bs-toggle="tooltip"
+                                                        title="{{ $aiOn ? 'إيقاف المساعد الذكي' : 'تفعيل المساعد الذكي' }}">
+                                                    <i class="fas fa-robot"></i>
                                                 </button>
                                             </form>
                                         </div>
@@ -459,7 +480,7 @@ $(document).ready(function() {
 
         Swal.fire({
             title: 'هل أنت متأكد؟',
-            text: `سيتم حذف المنشأة "${facilityName}" نهائياً. لا يمكن التراجع عن هذا الإجراء!`,
+            text: `سيتم حذف المنشأة "${facilityName}" نهائيا. لا يمكن التراجع عن هذا الإجراء!`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',

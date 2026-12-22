@@ -7,12 +7,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MaintenanceRequest extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, \App\Models\Concerns\TranslatesFields;
 
     protected $fillable = [
         'facility_id',
         'product_id',
         'tenant_id',
+        're_sale_id',
+        'warranty_scope',
         'assigned_to',
         'created_by',
         'title',
@@ -30,6 +32,20 @@ class MaintenanceRequest extends Model
         'completed_at' => 'datetime',
         'cost' => 'decimal:2',
     ];
+
+    /** Under which developer warranty a request on a handed-over unit falls (none = outside the warranty, charged to the buyer). */
+    public const WARRANTY_SCOPES = ['structure', 'finishes', 'none'];
+
+    public static function warrantyScopeLabels(): array
+    {
+        return ['structure' => __('ضمان الهيكل'), 'finishes' => __('ضمان التشطيبات والتركيبات'), 'none' => __('خارج الضمان')];
+    }
+
+    /** The buyer's sale contract of a handed-over development unit. */
+    public function sale()
+    {
+        return $this->belongsTo(ReSale::class, 're_sale_id');
+    }
 
     public const TYPES = ['maintenance', 'cleaning', 'other'];
     public const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
@@ -63,5 +79,10 @@ class MaintenanceRequest extends Model
     public function scopeOpen($query)
     {
         return $query->whereIn('status', ['open', 'in_progress']);
+    }
+
+    public function translations()
+    {
+        return $this->hasMany(MaintenanceRequestTranslation::class);
     }
 }

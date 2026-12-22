@@ -13,6 +13,8 @@ class Statusable extends Model
         'status_id',
         'statusable_type',
         'statusable_id',
+        'user_id',
+        'notes',
     ];
 
     // العلاقات
@@ -24,5 +26,10 @@ class Statusable extends Model
     public function statusable()
     {
         return $this->morphTo();
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }

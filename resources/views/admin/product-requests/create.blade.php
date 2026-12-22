@@ -49,7 +49,7 @@
             <span class="badge bg-info">AI دفعة</span>
         </div>
         <div class="card-body">
-            <p class="text-muted small">ارفع ملف <code>.txt</code> المصدّر من محادثة واتساب (دردشة أو قروب). الذكاء يستخرج رسائل اليوم التي تخص العقارات ويحفظها كطلبات جديدة، ثم يحذف الملف مباشرة.</p>
+            <p class="text-muted small">ارفع ملف <code>.txt</code> المصدر من محادثة واتساب (دردشة أو قروب). الذكاء يستخرج رسائل اليوم التي تخص العقارات ويحفظها كطلبات جديدة، ثم يحذف الملف مباشرة.</p>
             <div class="input-group mb-2">
                 <input type="file" id="whatsapp-file" accept=".txt" class="form-control form-control-sm">
                 <button type="button" id="import-whatsapp" class="btn btn-success btn-sm" style="color:#fff !important;">استيراد رسائل اليوم</button>
@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const btn = document.getElementById('analyze-text');
         const original = btn.textContent;
         btn.disabled = true;
-        btn.textContent = 'جارٍ التحليل...';
+        btn.textContent = 'جار التحليل...';
         try {
             const res = await fetch(analyzeTextUrl, {
                 method: 'POST',
@@ -254,11 +254,11 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('analyze-image')?.addEventListener('click', async () => {
         const input = document.getElementById('screenshot-input');
         const file = input?.files[0];
-        if (!file) { alert('اختر صورة أولاً.'); return; }
+        if (!file) { alert('اختر صورة أولا.'); return; }
         const btn = document.getElementById('analyze-image');
         const original = btn.textContent;
         btn.disabled = true;
-        imageStatus.textContent = 'جارٍ قراءة الصورة...';
+        imageStatus.textContent = 'جار قراءة الصورة...';
         try {
             const formData = new FormData();
             formData.append('image', file);
@@ -303,7 +303,7 @@ document.addEventListener('DOMContentLoaded', function () {
             listening = true;
             voiceStart.disabled = true;
             voiceStop.disabled = false;
-            voiceStatus.textContent = 'جارٍ الاستماع...';
+            voiceStatus.textContent = 'جار الاستماع...';
         });
 
         voiceStop.addEventListener('click', stop);
@@ -325,13 +325,13 @@ document.addEventListener('DOMContentLoaded', function () {
     if (importBtn && importFile) {
         importBtn.addEventListener('click', async () => {
             const file = importFile.files[0];
-            if (!file) { alert('اختر ملف .txt أولاُ.'); return; }
+            if (!file) { alert('اختر ملف .txt أولا.'); return; }
 
             const formData = new FormData();
             formData.append('chat_file', file);
 
             importBtn.disabled = true;
-            importStatus.textContent = 'جارٍ قراءة وتحليل الملف...';
+            importStatus.textContent = 'جار قراءة وتحليل الملف...';
 
             try {
                 const res = await fetch(importUrl, {

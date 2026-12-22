@@ -208,7 +208,7 @@ class ClientFinancialController extends Controller
             // التحقق من أن العرض نشط
             if (!$offer->is_active || !$offer->product->is_active) {
                 return redirect()->route('client.financial.offers')
-                    ->with('error', __('هذا العرض غير متاح حالياً'));
+                    ->with('error', __('هذا العرض غير متاح حاليا'));
             }
 
             // عروض مشابهة
@@ -260,7 +260,7 @@ class ClientFinancialController extends Controller
 
             // التحقق من أن العرض متاح
             if (!$offer->is_active || !$offer->product->is_active) {
-                return redirect()->back()->with('error', __('هذا العرض غير متاح حالياً'));
+                return redirect()->back()->with('error', __('هذا العرض غير متاح حاليا'));
             }
 
             // التحقق من عدم وجود عقد سابق
@@ -578,7 +578,7 @@ class ClientFinancialController extends Controller
             })->findOrFail($id);
 
             // هنا يمكن إضافة منطق تحميل الفاتورة
-            // مثلاً تحويل إلى PDF وتحميل
+            // مثلا تحويل إلى PDF وتحميل
 
             return response()->download($invoicePath ?? '');
 

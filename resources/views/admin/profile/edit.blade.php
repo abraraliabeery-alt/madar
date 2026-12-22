@@ -21,7 +21,7 @@
                                         <img src="{{ asset($user->avatar) }}" alt="avatar" class="rounded-circle img-thumbnail" style="width: 150px; height: 150px; object-fit: cover;">
                                     @else
                                         <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 150px; height: 150px;">
-                                            <span class="display-4">{{ substr($user->name, 0, 1) }}</span>
+                                            <span class="display-4">{{ mb_substr($user->name, 0, 1) }}</span>
                                         </div>
                                     @endif
                                     <label for="avatar" class="position-absolute bottom-0 end-0 btn btn-sm btn-primary rounded-circle" style="width: 35px; height: 35px;">

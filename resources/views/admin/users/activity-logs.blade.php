@@ -112,7 +112,7 @@
                                         <div class="d-flex align-items-center">
                                             <div class="avatar-sm me-2">
                                                 <span class="avatar-title bg-light text-primary rounded">
-                                                    {{ substr($log->user->name ?? 'U', 0, 1) }}
+                                                    {{ mb_substr($log->user->name ?? 'U', 0, 1) }}
                                                 </span>
                                             </div>
                                             <div>

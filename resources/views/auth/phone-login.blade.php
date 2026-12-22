@@ -88,7 +88,7 @@
             </form>
 
             <div class="mt-8 text-center">
-                <span class="text-gray-600">إذا لم يكن لديك حساب، سيتم إنشاء حساب تلقائياً</span>
+                <span class="text-gray-600">إذا لم يكن لديك حساب، سيتم إنشاء حساب تلقائيا</span>
             </div>
         </div>
 

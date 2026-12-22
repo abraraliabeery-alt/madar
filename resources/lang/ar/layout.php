@@ -23,6 +23,7 @@ return [
     ],
 
     'dashboard_nav' => [
+        'no_notifications' => 'لا توجد إشعارات',
         'visit_site' => 'زيارة الموقع',
         'help' => 'المساعدة',
         'notifications' => 'الإشعارات',
@@ -34,6 +35,8 @@ return [
         'search_placeholder' => 'ابحث عن مستخدم، منشأة، منتج، حجز…',
         'search_no_results' => 'لا توجد نتائج',
         'quick_create' => 'إنشاء سريع',
+        'mark_all_read' => 'تعليم الكل كمقروء',
+        'new_notification' => 'إشعار جديد',
     ],
     
     'notifications' => [
@@ -59,6 +62,7 @@ return [
         'logout' => 'تسجيل الخروج',
         'login' => 'تسجيل الدخول',
         'create_account' => 'إنشاء حساب',
+        'settings' => 'الإعدادات',
     ],
     
     'footer' => [
@@ -72,4 +76,12 @@ return [
         'contact_us' => 'اتصل بنا',
         'all_rights_reserved' => 'جميع الحقوق محفوظة.',
     ],
+  'fl_group_dashboard' => 'لوحة المجموعة',
+  'fl_execution_projects' => 'مشاريع التنفيذ',
+  'fl_visits_reps' => 'الزيارات والمناديب',
+  'fl_procurement_suppliers' => 'المشتريات والموردون',
+  'fl_search_contractor' => 'ابحث: مشروع، عقد، مستخلص، مورد، عميل...',
+  'fl_search_real_estate' => 'ابحث: عقار، عقد، مستأجر، مالك، عميل...',
+  'fl_search_min_chars' => 'اكتب حرفين على الأقل',
+  'fl_search_no_results' => 'لا نتائج',
 ];

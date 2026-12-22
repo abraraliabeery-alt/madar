@@ -8,6 +8,7 @@ use Carbon\Carbon;
 
 class AccountingPeriod extends Model
 {
+    use \App\Models\Concerns\Auditable, \App\Models\Concerns\TranslatesFields;
     use HasFactory;
 
     protected $fillable = [
@@ -86,11 +87,25 @@ class AccountingPeriod extends Model
         return $this->start_date->format('Y-m-d') . ' - ' . $this->end_date->format('Y-m-d');
     }
 
+    /** Name shown to users: auto-generated English month names ("December 2026") follow the app language. */
+    public function getDisplayNameAttribute(): string
+    {
+        $name = (string) $this->period_name;
+        if ($this->start_date && preg_match('/^[A-Za-z]+ \d{4}$/', $name)) {
+            return $this->start_date->locale(app()->getLocale())->translatedFormat('F Y');
+        }
+
+        return $name;
+    }
+
     // Methods
     public function canBeClosed()
     {
-        return $this->status === 'open' && 
-               $this->accountingEntries()->count() > 0;
+        // A month can be closed once it has ended, whether or not it had any activity
+        // (an empty month still has to be locked against back-dated entries).
+        return $this->status === 'open'
+            && $this->end_date !== null
+            && $this->end_date->lt(now()->startOfDay());
     }
 
     public function close()
@@ -179,19 +194,19 @@ class AccountingPeriod extends Model
     public static function getPeriodTypes()
     {
         return [
-            'monthly' => 'شهري',
-            'quarterly' => 'ربع سنوي',
-            'yearly' => 'سنوي',
-            'custom' => 'مخصص',
+            'monthly' => __('شهري'),
+            'quarterly' => __('ربع سنوي'),
+            'yearly' => __('سنوي'),
+            'custom' => __('مخصص'),
         ];
     }
 
     public static function getStatuses()
     {
         return [
-            'open' => 'مفتوح',
-            'closed' => 'مغلق',
-            'locked' => 'مقفل',
+            'open' => __('مفتوح'),
+            'closed' => __('مغلق'),
+            'locked' => __('مقفل'),
         ];
     }
 
@@ -245,5 +260,10 @@ class AccountingPeriod extends Model
         }
         
         return $periods;
+    }
+
+    public function translations()
+    {
+        return $this->hasMany(AccountingPeriodTranslation::class);
     }
 }

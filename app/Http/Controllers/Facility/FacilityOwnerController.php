@@ -19,8 +19,8 @@ class FacilityOwnerController extends Controller
 
     private function rules(): array
     {
-        return [
-            'name' => 'required|string|max:255',
+        return \App\Support\Translations::rules(['name', 'contact_person', 'address', 'notes']) + [
+            'name' => 'required_without:translations|nullable|string|max:255',
             'phone' => 'nullable|string|max:30',
             'email' => 'nullable|email|max:255',
             'national_id' => 'nullable|string|max:50',
@@ -61,12 +61,14 @@ class FacilityOwnerController extends Controller
     {
         $facility = $this->facility();
         $data = $request->validate($this->rules());
+        $data['name'] ??= collect($data['translations'] ?? [])->pluck('name')->filter()->first();
 
-        Owner::create($data + [
+        $owner = Owner::create(collect($data)->except('translations')->all() + [
             'facility_id' => $facility->id,
             'is_company' => $data['is_company'] === '1',
             'is_active' => $request->boolean('is_active', true),
         ]);
+        \App\Support\Translations::syncFromRequest($owner, $request, ['name', 'contact_person', 'address', 'notes']);
 
         return redirect()->route('facility.owners.index')->with('success', __('تم إضافة المالك بنجاح'));
     }
@@ -125,11 +127,13 @@ class FacilityOwnerController extends Controller
         $facility = $this->facility();
         abort_unless($owner->facility_id === $facility->id, 404);
         $data = $request->validate($this->rules());
+        $data['name'] ??= collect($data['translations'] ?? [])->pluck('name')->filter()->first() ?? $owner->name;
 
-        $owner->update($data + [
+        $owner->update(collect($data)->except('translations')->all() + [
             'is_company' => $data['is_company'] === '1',
             'is_active' => $request->boolean('is_active'),
         ]);
+        \App\Support\Translations::syncFromRequest($owner, $request, ['name', 'contact_person', 'address', 'notes']);
 
         return redirect()->route('facility.owners.index')->with('success', __('تم تحديث المالك بنجاح'));
     }

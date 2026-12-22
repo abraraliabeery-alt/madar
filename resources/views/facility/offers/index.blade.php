@@ -1,22 +1,22 @@
 @extends('facility.layouts.app')
 
 @section('title')
-    {{ request('type') === 'sale' ? 'إدارة البيع' : 'إدارة خطط الإيجار' }}
+    {{ request('type') === 'sale' ? __('إدارة البيع') : __('إدارة خطط الإيجار') }}
 @endsection
 
 @section('content')
 <div class="w-full px-4 my-6">
     <div class="bg-white rounded-lg shadow-lg p-6">
         <div class="flex justify-between items-center mb-6">
-            <h3 class="text-2xl font-bold text-gray-800">{{ request('type') === 'sale' ? 'إدارة البيع' : 'إدارة خطط الإيجار' }}</h3>
+            <h3 class="text-2xl font-bold text-gray-800">{{ request('type') === 'sale' ? __('إدارة البيع') : __('إدارة خطط الإيجار') }}</h3>
             <div class="flex space-x-3 space-x-reverse">
                 <a href="{{ route('facility.offers.create') }}" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 space-x-reverse transition-colors">
                     <i class="fas fa-plus"></i>
-                    <span>{{ request('type') === 'sale' ? 'إضافة عرض بيع' : 'إضافة خطة إيجار' }}</span>
+                    <span>{{ request('type') === 'sale' ? __('إضافة عرض بيع') : __('إضافة خطة إيجار') }}</span>
                 </a>
                 <a href="{{ route('facility.offers.statistics') }}" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 space-x-reverse transition-colors">
                     <i class="fas fa-chart-bar"></i>
-                    <span>الإحصائيات</span>
+                    <span>{{ __('الإحصائيات') }}</span>
                 </a>
             </div>
         </div>
@@ -26,27 +26,27 @@
             <form method="GET" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div>
                     <select name="type" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500">
-                        <option value="">جميع الأنواع</option>
-                        <option value="sale" {{ request('type') == 'sale' ? 'selected' : '' }}>بيع</option>
-                        <option value="rent_monthly" {{ request('type') == 'rent_monthly' ? 'selected' : '' }}>إيجار شهري</option>
-                        <option value="rent_yearly" {{ request('type') == 'rent_yearly' ? 'selected' : '' }}>إيجار سنوي</option>
-                        <option value="rent_daily" {{ request('type') == 'rent_daily' ? 'selected' : '' }}>إيجار يومي</option>
+                        <option value="">{{ __('جميع الأنواع') }}</option>
+                        <option value="sale" {{ request('type') == 'sale' ? 'selected' : '' }}>{{ __('بيع') }}</option>
+                        <option value="rent_monthly" {{ request('type') == 'rent_monthly' ? 'selected' : '' }}>{{ __('إيجار شهري') }}</option>
+                        <option value="rent_yearly" {{ request('type') == 'rent_yearly' ? 'selected' : '' }}>{{ __('إيجار سنوي') }}</option>
+                        <option value="rent_daily" {{ request('type') == 'rent_daily' ? 'selected' : '' }}>{{ __('إيجار يومي') }}</option>
                     </select>
                 </div>
                 <div>
                     <select name="status" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500">
-                        <option value="">جميع الحالات</option>
-                        <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>نشط</option>
-                        <option value="expired" {{ request('status') == 'expired' ? 'selected' : '' }}>منتهي الصلاحية</option>
-                        <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>غير نشط</option>
+                        <option value="">{{ __('جميع الحالات') }}</option>
+                        <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>{{ __('نشط') }}</option>
+                        <option value="expired" {{ request('status') == 'expired' ? 'selected' : '' }}>{{ __('منتهي الصلاحية') }}</option>
+                        <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>{{ __('غير نشط') }}</option>
                     </select>
                 </div>
                 <div class="lg:col-span-2">
-                    <input type="text" name="search" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="البحث في خطط الإيجار..." value="{{ request('search') }}">
+                    <input type="text" name="search" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="{{ __('البحث في خطط الإيجار...') }}" value="{{ request('search') }}">
                 </div>
                 <div>
                     <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg transition-colors">
-                        <i class="fas fa-search mr-2"></i>بحث
+                        <i class="fas fa-search mr-2"></i>{{ __('بحث') }}
                     </button>
                 </div>
             </form>
@@ -57,14 +57,14 @@
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الخطة</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">العقار</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">النوع</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">السعر</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">العمولة</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الحالة</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الأولوية</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الإجراءات</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الخطة') }}</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('العقار') }}</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('النوع') }}</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('السعر') }}</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('العمولة') }}</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الحالة') }}</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الأولوية') }}</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('الإجراءات') }}</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
@@ -73,9 +73,9 @@
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div>
                                         <div class="flex items-center">
-                                            <strong class="text-gray-900">{{ $offer->offer_title ?: 'خطة ' . $offer->offer_type }}</strong>
+                                            <strong class="text-gray-900">{{ $offer->offer_title ?: __('خطة ') . $offer->offer_type }}</strong>
                                             @if($offer->is_featured)
-                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 mr-2">مميز</span>
+                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 mr-2">{{ __('مميز') }}</span>
                                             @endif
                                         </div>
                                         @if($offer->offer_description)
@@ -95,10 +95,10 @@
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
                                         @switch($offer->offer_type)
-                                            @case('sale') بيع @break
-                                            @case('rent_monthly') إيجار شهري @break
-                                            @case('rent_yearly') إيجار سنوي @break
-                                            @case('rent_daily') إيجار يومي @break
+                                            @case('sale') {{ __('بيع') }} @break
+                                            @case('rent_monthly') {{ __('إيجار شهري') }} @break
+                                            @case('rent_yearly') {{ __('إيجار سنوي') }} @break
+                                            @case('rent_daily') {{ __('إيجار يومي') }} @break
                                         @endswitch
                                     </span>
                                 </td>
@@ -106,12 +106,12 @@
                                     <div>
                                         <strong class="text-gray-900 flex items-center">
                                             {{ number_format($offer->price, 2) }}
-                                            <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-4 h-4 mr-1">
+                                            <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="16" height="16" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                                         </strong>
                                         @if($offer->deposit_amount)
                                             <p class="text-sm text-gray-500 mt-1 flex items-center">
-                                                عربون: {{ number_format($offer->deposit_amount, 2) }}
-                                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-3 h-3 mr-1">
+                                                {{ __('عربون:') }} {{ number_format($offer->deposit_amount, 2) }}
+                                                <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="12" height="12" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                                             </p>
                                         @endif
                                     </div>
@@ -122,7 +122,7 @@
                                     @elseif($offer->commission_amount)
                                         <span class="flex items-center">
                                             {{ number_format($offer->commission_amount, 2) }}
-                                            <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" class="w-3 h-3 mr-1">
+                                            <img src="{{ asset('Saudi_Riyal_Symbol.svg') }}" alt="SAR" width="12" height="12" style="display:inline-block;vertical-align:middle;margin-inline-end:.25rem">
                                         </span>
                                     @else
                                         -
@@ -130,11 +130,11 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     @if($offer->isActive())
-                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">نشط</span>
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">{{ __('نشط') }}</span>
                                     @elseif($offer->isExpired())
-                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">منتهي</span>
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">{{ __('منتهي') }}</span>
                                     @else
-                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">غير نشط</span>
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">{{ __('غير نشط') }}</span>
                                     @endif
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
@@ -157,14 +157,14 @@
                                         <form method="POST" action="{{ route('facility.offers.copy', $offer) }}" class="inline flex items-center gap-1">
                                             @csrf
                                             <select name="product_id" class="border rounded px-2 py-1 text-xs">
-                                                <option value="">نسخ إلى عقار</option>
+                                                <option value="">{{ __('نسخ إلى عقار') }}</option>
                                                 @foreach($productsList as $p)
                                                     @if($p->id !== $offer->product_id)
                                                         <option value="{{ $p->id }}">#{{ $p->id }}</option>
                                                     @endif
                                                 @endforeach
                                             </select>
-                                            <button type="submit" class="bg-indigo-500 hover:bg-indigo-600 text-white px-2 py-1 rounded text-xs" title="نسخ الخطة">
+                                            <button type="submit" class="bg-indigo-500 hover:bg-indigo-600 text-white px-2 py-1 rounded text-xs" title="{{ __('نسخ الخطة') }}">
                                                 <i class="fas fa-copy"></i>
                                             </button>
                                         </form>
@@ -175,7 +175,7 @@
                                                 <i class="fas fa-{{ $offer->is_active ? 'pause' : 'play' }}"></i>
                                             </button>
                                         </form>
-                                        <form method="POST" action="{{ route('facility.offers.destroy', $offer) }}" class="inline" onsubmit="return confirm('هل أنت متأكد من حذف هذه الخطة؟')">
+                                        <form method="POST" action="{{ route('facility.offers.destroy', $offer) }}" class="inline" onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('هل أنت متأكد من حذف هذه الخطة؟')) }})">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs transition-colors">
@@ -197,10 +197,10 @@
         @else
             <div class="text-center py-12">
                 <i class="fas fa-gift text-gray-400 text-6xl mb-4"></i>
-                <h5 class="text-lg font-semibold text-gray-500 mb-2">لا توجد خطط إيجار</h5>
-                <p class="text-gray-400 mb-6">ابدأ بإنشاء خطة إيجار جديدة لمشروعك</p>
+                <h5 class="text-lg font-semibold text-gray-500 mb-2">{{ __('لا توجد خطط إيجار') }}</h5>
+                <p class="text-gray-400 mb-6">{{ __('ابدأ بإنشاء خطة إيجار جديدة لمشروعك') }}</p>
                 <a href="{{ route('facility.offers.create') }}" class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg transition-colors">
-                    <i class="fas fa-plus mr-2"></i>إضافة خطة إيجار
+                    <i class="fas fa-plus mr-2"></i>{{ __('إضافة خطة إيجار') }}
                 </a>
             </div>
         @endif

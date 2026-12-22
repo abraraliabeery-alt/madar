@@ -36,7 +36,7 @@
                         @if(app()->getLocale() === 'en')
                             This page content is being prepared. Please check back later.
                         @else
-                            يتم إعداد محتوى هذه الصفحة. يرجى التحقق لاحقاً.
+                            يتم إعداد محتوى هذه الصفحة. يرجى التحقق لاحقا.
                         @endif
                     </p>
                 </div>

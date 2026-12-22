@@ -20,10 +20,10 @@
             <div class="card shadow-sm py-3"><div class="text-muted small">عقاراتك</div><div class="h4 fw-bold">{{ $totals['properties'] }}</div></div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card shadow-sm py-3"><div class="text-muted small">المحصّل من عقاراتك</div><div class="h4 fw-bold text-success">{{ number_format($totals['collected'], 0) }}</div></div>
+            <div class="card shadow-sm py-3"><div class="text-muted small">المحصل من عقاراتك</div><div class="h4 fw-bold text-success">{{ number_format($totals['collected'], 0) }}</div></div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card shadow-sm py-3"><div class="text-muted small">سُدّد لك</div><div class="h4 fw-bold">{{ number_format($totals['paid'], 0) }}</div></div>
+            <div class="card shadow-sm py-3"><div class="text-muted small">سدد لك</div><div class="h4 fw-bold">{{ number_format($totals['paid'], 0) }}</div></div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card shadow-sm py-3 {{ $totals['due'] > 0 ? 'border-danger' : '' }}">
@@ -56,7 +56,7 @@
                 <div class="card-body p-0">
                     <table class="table table-sm mb-0">
                         <thead class="table-light">
-                            <tr><th class="ps-3">العقد</th><th>العقار</th><th>المحصّل</th><th>الحالة</th></tr>
+                            <tr><th class="ps-3">العقد</th><th>العقار</th><th>المحصل</th><th>الحالة</th></tr>
                         </thead>
                         <tbody>
                             @forelse($contracts as $contract)
@@ -97,7 +97,7 @@
         </div>
     </div>
 
-    <div class="text-center text-muted small mt-4">بيانات لحظية — بوابة آمنة برابط موقّع</div>
+    <div class="text-center text-muted small mt-4">بيانات لحظية — بوابة آمنة برابط موقع</div>
 </div>
 </body>
 </html>

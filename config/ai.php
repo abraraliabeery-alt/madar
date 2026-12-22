@@ -5,13 +5,14 @@ return [
 
     'llm' => [
         'provider' => env('AI_LLM_PROVIDER', 'openai'), // openai|anthropic|azure
-        'model' => env('AI_LLM_MODEL', 'gpt-4o-mini'),
+        'model' => env('AI_LLM_MODEL', env('OPENAI_MODEL', 'gpt-4o-mini')),
         'api_key' => env('OPENAI_API_KEY'),
         'base_url' => env('OPENAI_BASE_URL'),
     ],
 
     'images' => [
         'provider' => env('AI_IMG_PROVIDER', 'openai'), // openai|stability
+        'model' => env('AI_IMG_MODEL', 'gpt-image-2'),
         'api_key' => env('STABILITY_API_KEY'),
         'openai_api_key' => env('OPENAI_API_KEY'),
         'size' => env('AI_IMG_SIZE', '1024x1024'),

@@ -16,7 +16,7 @@ class LandStudyService
         $enabled = config('ai.enabled');
         if (!$enabled) {
             $study->status = 'disabled';
-            $study->report = 'الميزة غير مفعلة حالياً.';
+            $study->report = 'الميزة غير مفعلة حاليا.';
             $study->save();
             return $study;
         }
@@ -30,8 +30,9 @@ class LandStudyService
             $scenarios = null;
             $images = null;
 
-            if ($llmKey && $provider === 'openai') {
-                [$report, $scenarios] = $this->generateWithOpenAI($inputs, $model, $llmKey);
+            // يستخدم المزود المختار من الأدمن (OpenAI / Claude / Gemini) مع التحويل التلقائي
+            if (AiGateway::available()) {
+                [$report, $scenarios] = $this->generateWithOpenAI($inputs, (string) $model, (string) $llmKey);
             }
 
             if (!$report) {
@@ -64,27 +65,15 @@ class LandStudyService
     private function generateWithOpenAI(array $inputs, string $model, string $apiKey): array
     {
         try {
-            $timeout = (int) config('ai.cost.timeout_seconds', 45);
-            $base = config('ai.llm.base_url', 'https://api.openai.com');
+            // $model / $apiKey kept for signature compatibility; the gateway picks provider, key and model
+            $timeout = max(90, (int) config('ai.cost.timeout_seconds', 45));
             $prompt = $this->buildPrompt($inputs);
 
-            $resp = Http::withToken($apiKey)
-                ->timeout($timeout)
-                ->post(rtrim($base, '/').'/v1/chat/completions', [
-                    'model' => $model,
-                    'messages' => [
-                        ['role' => 'system', 'content' => 'أنت خبير تطوير مشاريعي. اكتب بالعربية الفصحى وباقتضاب مهني.'],
-                        ['role' => 'user', 'content' => $prompt],
-                    ],
-                    'temperature' => 0.3,
-                ]);
-
-            if (!$resp->ok()) {
-                Log::warning('OpenAI chat error', ['status' => $resp->status(), 'body' => $resp->body()]);
-                return [null, null];
-            }
-
-            $content = optional($resp->json('choices.0.message'))['content'] ?? null;
+            $content = (new AiGateway)->chat(
+                'أنت خبير تطوير مشاريعي. اكتب بالعربية الفصحى وباقتضاب مهني.',
+                [['role' => 'user', 'content' => $prompt]],
+                ['temperature' => 0.3, 'timeout' => $timeout, 'effort' => 'medium']
+            );
             if (!$content) return [null, null];
 
             // Try to split report and scenarios if JSON present; otherwise heuristic
@@ -106,7 +95,7 @@ class LandStudyService
         $horizon = $inputs['horizon'] ?? '';
         $prefs = $inputs['preferences'] ?? '';
 
-        return "مدخلات الأرض:\n- الموقع: {$location}\n- المساحة م²: {$area}\n- التصنيف: {$zoning}\n- عرض الشارع: {$street}\n- الميزانية: {$budget}\n- الأفق الزمني: {$horizon}\n- التفضيلات: {$prefs}\n\nأنتج تقريراً مهنياً مختصراً يتضمن:\n1) فقرة تحليل الموقع والسوق.\n2) ثلاث سيناريوهات استثمارية (عنوان، ملاحظات، تقدير CAPEX تقريبي، عائد/ROI تقريبي).\nأعد النتيجة بصيغة JSON بالمفتاحين: report (نص) و scenarios (مصفوفة عناصر بكل عنصر: title, notes, capex_estimate, roi).";
+        return "مدخلات الأرض:\n- الموقع: {$location}\n- المساحة م²: {$area}\n- التصنيف: {$zoning}\n- عرض الشارع: {$street}\n- الميزانية: {$budget}\n- الأفق الزمني: {$horizon}\n- التفضيلات: {$prefs}\n\nأنتج تقريرا مهنيا مختصرا يتضمن:\n1) فقرة تحليل الموقع والسوق.\n2) ثلاث سيناريوهات استثمارية (عنوان، ملاحظات، تقدير CAPEX تقريبي، عائد/ROI تقريبي).\nأعد النتيجة بصيغة JSON بالمفتاحين: report (نص) و scenarios (مصفوفة عناصر بكل عنصر: title, notes, capex_estimate, roi).";
     }
 
     private function parseModelOutput(string $content): array
@@ -143,21 +132,36 @@ class LandStudyService
 
     private function generateImagesOpenAI(array $scenarios, string $apiKey, string $size): array
     {
-        $base = config('ai.llm.base_url', 'https://api.openai.com');
-        $timeout = (int) config('ai.cost.timeout_seconds', 45);
+        $endpoint = rtrim(config('ai.llm.base_url') ?: 'https://api.openai.com/v1', '/');
+        if (!preg_match('#/v1$#', $endpoint)) {
+            $endpoint .= '/v1';
+        }
+        // Image generation is slower than chat; give it more time
+        $timeout = max(120, (int) config('ai.cost.timeout_seconds', 45));
+        $imageModel = config('ai.images.model') ?: 'gpt-image-2';
         $result = [];
         foreach ($scenarios as $i => $sc) {
             $prompt = 'تصميم مفاهيمي خارجي لـ: '.($sc['title'] ?? 'اقتراح').'. أسلوب واقعي بسيط.';
             try {
                 $resp = Http::withToken($apiKey)
                     ->timeout($timeout)
-                    ->post(rtrim($base, '/').'/v1/images/generations', [
+                    ->post($endpoint.'/images/generations', [
+                        'model' => $imageModel,
                         'prompt' => $prompt,
                         'n' => 1,
                         'size' => $size,
                     ]);
+                if (!$resp->ok()) {
+                    Log::warning('OpenAI image error', ['status' => $resp->status(), 'body' => mb_substr($resp->body(), 0, 500)]);
+                }
                 if ($resp->ok()) {
                     $url = $resp->json('data.0.url');
+                    // Newer image models return base64 instead of a URL: store it on the public disk
+                    if (!$url && ($b64 = $resp->json('data.0.b64_json'))) {
+                        $path = 'land-studies/'.date('Y/m').'/'.\Illuminate\Support\Str::uuid().'.png';
+                        \Illuminate\Support\Facades\Storage::disk('public')->put($path, base64_decode($b64));
+                        $url = \Illuminate\Support\Facades\Storage::disk('public')->url($path);
+                    }
                     $result[] = [
                         'scenario' => $sc['title'] ?? ('سيناريو '.($i+1)),
                         'urls' => $url ? [$url] : [],
@@ -185,7 +189,7 @@ class LandStudyService
         $zoning = $inputs['zoning'] ?? 'غير محدد';
         $budget = $inputs['budget'] ?? 'غير محددة';
 
-        return "تقرير مبدئي آلي\n\nالموقع: {$location}\nالمساحة: {$area} م²\nالتصنيف: {$zoning}\nالميزانية: {$budget}\n\nتحليل موجز: الموقع يبدو مناسباً لتطوير متعدد الاستخدامات وفقاً للمعايير العامة. يرجى تفعيل مزود الذكاء الاصطناعي لإخراج أكثر دقة.";
+        return "تقرير مبدئي آلي\n\nالموقع: {$location}\nالمساحة: {$area} م²\nالتصنيف: {$zoning}\nالميزانية: {$budget}\n\nتحليل موجز: الموقع يبدو مناسبا لتطوير متعدد الاستخدامات وفقا للمعايير العامة. يرجى تفعيل مزود الذكاء الاصطناعي لإخراج أكثر دقة.";
     }
 
     private function buildFallbackScenarios(array $inputs): array

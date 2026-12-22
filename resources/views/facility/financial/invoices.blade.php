@@ -121,7 +121,7 @@
                             <td class="px-6 py-3">
                                 <span class="px-2 py-1 rounded-full text-xs font-semibold
                                     {{ $invoice->status === 'paid' ? 'bg-green-100 text-green-700' : ($invoice->isOverdue() ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-700') }}">
-                                    {{ $invoice->status }}
+                                    {{ __('enums.invoice_status.' . $invoice->status) !== 'enums.invoice_status.' . $invoice->status ? __('enums.invoice_status.' . $invoice->status) : $invoice->status }}
                                 </span>
                             </td>
                         </tr>

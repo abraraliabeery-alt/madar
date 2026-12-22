@@ -89,7 +89,7 @@ return [
         'facebook' => 'فیس بک',
         'twitter' => 'ٹوئٹر',
         'instagram' => 'انسٹاگرام',
-        'linkedin' => 'لنکڈ اِن',
+        'linkedin' => 'لنکڈ ان',
     ],
 
     'common' => [

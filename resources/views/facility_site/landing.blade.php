@@ -398,7 +398,7 @@
         <div class="container grid-2" style="align-items:center">
           <div>
             <h1 class="tpl-title">{{ $facility->name }}<br><span class="tpl-emph">{{ $facility->meta_description ?? 'نحو تنفيذ احترافي وتسليم موثوق' }}</span></h1>
-            <p class="tpl-lead">{{ $facility->description ?? 'نقدّم خدمات متكاملة في المقاولات والتنفيذ وإدارة المشاريع وفق أفضل الممارسات.' }}</p>
+            <p class="tpl-lead">{{ $facility->description ?? 'نقدم خدمات متكاملة في المقاولات والتنفيذ وإدارة المشاريع وفق أفضل الممارسات.' }}</p>
             <div class="hero-actions">
               <a href="#contact" class="btn btn-primary magnet">اطلب عرض الآن</a>
               <a href="#services" class="btn btn-subtle magnet">استعرض الخدمات</a>
@@ -417,7 +417,7 @@
         <div class="container" style="max-width: 920px">
           <h1 class="tpl-title">{{ $facility->name }}</h1>
           <p class="tpl-lead">{{ $facility->meta_description ?? 'نحو تنفيذ احترافي وتسليم موثوق' }}</p>
-          <p class="narrow" style="margin-inline:auto">{{ $facility->description ?? 'نقدّم خدمات متكاملة في المقاولات والتنفيذ وإدارة المشاريع وفق أفضل الممارسات.' }}</p>
+          <p class="narrow" style="margin-inline:auto">{{ $facility->description ?? 'نقدم خدمات متكاملة في المقاولات والتنفيذ وإدارة المشاريع وفق أفضل الممارسات.' }}</p>
           <div class="hero-actions" style="justify-content:center">
             <a href="#contact" class="btn btn-primary magnet">اطلب عرض الآن</a>
             <a href="#services" class="btn btn-subtle magnet">الخدمات</a>
@@ -429,7 +429,7 @@
         <div class="container" style="display:grid; gap:16px">
           <div>
             <h1 class="tpl-title">{{ $facility->name }} <span class="tpl-emph">{{ $facility->meta_description ?? 'نحو تنفيذ احترافي وتسليم موثوق' }}</span></h1>
-            <p class="tpl-lead">{{ $facility->description ?? 'نقدّم خدمات متكاملة في المقاولات والتنفيذ وإدارة المشاريع وفق أفضل الممارسات.' }}</p>
+            <p class="tpl-lead">{{ $facility->description ?? 'نقدم خدمات متكاملة في المقاولات والتنفيذ وإدارة المشاريع وفق أفضل الممارسات.' }}</p>
             <div class="hero-actions">
               <a href="#contact" class="btn btn-primary magnet">اطلب عرض الآن</a>
               <a href="#works" class="btn btn-subtle magnet">أعمالنا</a>
@@ -448,7 +448,7 @@
         <div class="container grid-2" style="align-items:center">
           <div>
             <h1 class="tpl-title">{{ $facility->name }}<br><span class="tpl-emph">{{ $facility->meta_description ?? 'نحو تنفيذ احترافي وتسليم موثوق' }}</span></h1>
-            <p class="tpl-lead">{{ $facility->description ?? 'نقدّم خدمات متكاملة في المقاولات والتنفيذ وإدارة المشاريع وفق أفضل الممارسات.' }}</p>
+            <p class="tpl-lead">{{ $facility->description ?? 'نقدم خدمات متكاملة في المقاولات والتنفيذ وإدارة المشاريع وفق أفضل الممارسات.' }}</p>
             <div class="hero-actions">
               <a href="#contact" class="btn btn-primary magnet">اطلب عرض الآن</a>
               <a href="#services" class="btn btn-subtle magnet">استعرض الخدمات</a>
@@ -592,7 +592,7 @@
         <div class="kpi-grid">
           <div class="kpi"><span class="num" data-to="10">0</span><span class="lbl">سنوات خبرة</span></div>
           <div class="kpi"><span class="num" data-to="250">0</span><span class="lbl">عميل سعيد</span></div>
-          <div class="kpi"><span class="num" data-to="1500">0</span><span class="lbl">طلب مُنجز</span></div>
+          <div class="kpi"><span class="num" data-to="1500">0</span><span class="lbl">طلب منجز</span></div>
           <div class="kpi"><span class="num" data-to="24">0</span><span class="lbl">دعم ومتابعة</span></div>
         </div>
       </div>
@@ -606,7 +606,7 @@
         <article class="tile light">
           <span class="ico"><i class="fa-solid fa-chart-line"></i></span>
           <h3>ابتكار ونمو</h3>
-          <p>حلول مناسبة للسوق المحلي ورؤية للتوسّع الإقليمي.</p>
+          <p>حلول مناسبة للسوق المحلي ورؤية للتوسع الإقليمي.</p>
         </article>
         <article class="tile dark featured">
           <span class="ico" style="background: color-mix(in oklab, var(--primary), #fff 35%)"><i class="fa-solid fa-shield-check"></i></span>
@@ -638,7 +638,7 @@
         <div><img src="/assets/showcase/feature-a.jpg" alt="عرض" class="band-img" loading="lazy" decoding="async" onerror="this.style.display='none'" /></div>
         <div>
           <h3 class="tpl-band-title">حلول متكاملة تواكب احتياجات السوق</h3>
-          <p>نحرص على اختيار أفضل العلامات وتقديم ابتكارات تسهّل العمل وتقلل الهدر وتضمن الأمان والكفاءة.</p>
+          <p>نحرص على اختيار أفضل العلامات وتقديم ابتكارات تسهل العمل وتقلل الهدر وتضمن الأمان والكفاءة.</p>
           <a href="#contact" class="btn btn-primary">تواصل الآن</a>
         </div>
       </div>
@@ -771,7 +771,7 @@
     <section class="tpl-comm section">
       <div class="container grid-2" style="align-items:center">
         <div>
-          <h3>نسعى للتميّز بخدمة احترافية</h3>
+          <h3>نسعى للتميز بخدمة احترافية</h3>
           <p>فريقنا المتخصص يعمل بروح التعاون والالتزام لتحقيق رضا العملاء وبناء علاقات متينة ومستدامة معهم.</p>
           <a href="#contact" class="btn btn-primary">اتصل بنا</a>
         </div>
@@ -825,7 +825,7 @@
       <div class="container cta-inner">
         <div>
           <h4>{{ data_get($opts,'cta_title','لنبدأ اليوم!') }}</h4>
-          <p>{{ data_get($opts,'cta_subtitle','أخبرنا باحتياجك لنقدّم لك أفضل عرض.') }}</p>
+          <p>{{ data_get($opts,'cta_subtitle','أخبرنا باحتياجك لنقدم لك أفضل عرض.') }}</p>
         </div>
         <div class="cta-actions">
           <a href="#contact" class="btn btn-primary">اطلب عرض</a>
@@ -910,7 +910,7 @@
         <div class="hero-copy">
           <span class="eyebrow">{{ $facility->name }}</span>
           <h1>{{ $facility->meta_description ?? 'حلول متكاملة للمقاولات والتنفيذ' }}</h1>
-          <p>{{ $facility->description ?? 'نقدّم خدمات تنفيذ احترافية تُسهم في إنجاز المشاريع بدقة وكفاءة.' }}</p>
+          <p>{{ $facility->description ?? 'نقدم خدمات تنفيذ احترافية تسهم في إنجاز المشاريع بدقة وكفاءة.' }}</p>
           <ul>
             <li class="glow">تنفيذ</li>
             <li class="glow">جودة</li>
@@ -919,7 +919,7 @@
             <li class="glow">تسليم</li>
           </ul>
           <div class="cta">
-            <a class="btn btn-primary" href="#services">تعرّف على أعمالنا</a>
+            <a class="btn btn-primary" href="#services">تعرف على أعمالنا</a>
             <a class="btn btn-outline" href="#contact">تواصل معنا</a>
           </div>
         </div>
@@ -958,7 +958,7 @@
           <div class="card hover"><div class="body"><div class="badge">01</div><span class="icon-inline"><i class="fa-solid fa-box-open"></i></span><strong>أفضل تشكيلة</strong><p class="m-0">كل ما تحتاجه من أدوات البناء والسباكة والصحية والكهربائية والعدد.</p></div></div>
           <div class="card hover"><div class="body"><div class="badge">02</div><span class="icon-inline"><i class="fa-solid fa-shield-halved"></i></span><strong>جودة موثوقة</strong><p class="m-0">علامات معروفة ومطابقة للمواصفات.</p></div></div>
           <div class="card hover"><div class="body"><div class="badge">03</div><span class="icon-inline"><i class="fa-solid fa-truck-fast"></i></span><strong>توريد سريع</strong><p class="m-0">توفير المواد مع خدمة توصيل مرنة.</p></div></div>
-          <div class="card hover"><div class="body"><div class="badge">04</div><span class="icon-inline"><i class="fa-solid fa-handshake"></i></span><strong>شراكة طويلة</strong><p class="m-0">نضع العميل أولًا ونبني علاقة مستدامة.</p></div></div>
+          <div class="card hover"><div class="body"><div class="badge">04</div><span class="icon-inline"><i class="fa-solid fa-handshake"></i></span><strong>شراكة طويلة</strong><p class="m-0">نضع العميل أولا ونبني علاقة مستدامة.</p></div></div>
         </div>
       </div>
     </section>
@@ -970,7 +970,7 @@
       <div class="container">
         <h2><span class="title-deco">الأسئلة الشائعة</span></h2>
         <details class="item">
-          <summary>هل توفّرون البيع بالآجل؟</summary>
+          <summary>هل توفرون البيع بالآجل؟</summary>
           <div class="content">نعم، نوفر خطط دفع مرنة حسب فئة الطلب والكمية بعد دراسة بسيطة لاحتياج العميل.</div>
         </details>
         <details class="item">
@@ -979,7 +979,7 @@
         </details>
         <details class="item">
           <summary>هل العقارات أصلية ومضمونة؟</summary>
-          <div class="content">جميع عقاراتنا معتمدة ومطابقة للمواصفات وبضمان مصنّع حيث ينطبق.</div>
+          <div class="content">جميع عقاراتنا معتمدة ومطابقة للمواصفات وبضمان مصنع حيث ينطبق.</div>
         </details>
       </div>
     </section>
@@ -1042,7 +1042,7 @@
               </article>
             @endforeach
           @else
-            <div class="card" style="min-width:280px"><div class="body">لا توجد عقارات لعرضها حاليًا.</div></div>
+            <div class="card" style="min-width:280px"><div class="body">لا توجد عقارات لعرضها حاليا.</div></div>
           @endif
         </div>
       </div>
@@ -1185,7 +1185,7 @@
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 12a5 5 0 1010 0 5 5 0 10-10 0z" stroke="currentColor" stroke-width="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.5"/></svg>
             </div>
             <h4 style="display:inline">البيع بالآجل ودفعات ميسرة</h4>
-            <p>نوفّر إمكانية البيع بالآجل مع خطط سداد ميسّرة لتلبية احتياجاتكم المختلفة بسهولة ومرونة.</p>
+            <p>نوفر إمكانية البيع بالآجل مع خطط سداد ميسرة لتلبية احتياجاتكم المختلفة بسهولة ومرونة.</p>
             <ul class="list-compact">
               <li>خطط تقسيط مرنة</li>
               <li>إجراءات سهلة وسريعة</li>
@@ -1204,7 +1204,7 @@
       <div class="container">
         <div class="card" style="padding:16px; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap">
           <div>
-            <h2 style="margin:.2rem 0">البيع بالآجل والسداد على دفعات ميسّرة</h2>
+            <h2 style="margin:.2rem 0">البيع بالآجل والسداد على دفعات ميسرة</h2>
             <p class="m-0">اختر الخطة المناسبة وابدأ بتجهيز مشروعك اليوم مع خيارات دفع مرنة وسهلة.</p>
           </div>
           <div>
@@ -1237,10 +1237,10 @@
         <h2>عن {{ $facility->name }}</h2>
         <div class="grid-2" style="align-items:start">
           <div>
-            <p class="m-0">نؤمن بأن الثقة تُبنى على الجودة والالتزام. نقدم خدمات وعقارات تساعد عملاءنا على إنجاز مشاريعهم بسلاسة وكفاءة، مع حلول مرنة للدفع.</p>
+            <p class="m-0">نؤمن بأن الثقة تبنى على الجودة والالتزام. نقدم خدمات وعقارات تساعد عملاءنا على إنجاز مشاريعهم بسلاسة وكفاءة، مع حلول مرنة للدفع.</p>
           </div>
           <div>
-            <p class="m-0">نقدّم خدمات متكاملة في المقاولات والتنفيذ وإدارة المشاريع وفق أفضل الممارسات. تلبية احتياجات عملائنا المتنوعة. نسعى لتوفير عقارات عالية الجودة وموثوقة تسهم في إنجاز المشاريع بدقة وكفاءة. كما نتيح لعملائنا <strong>البيع بالآجل والسداد على دفعات ميسّرة</strong>.</p>
+            <p class="m-0">نقدم خدمات متكاملة في المقاولات والتنفيذ وإدارة المشاريع وفق أفضل الممارسات. تلبية احتياجات عملائنا المتنوعة. نسعى لتوفير عقارات عالية الجودة وموثوقة تسهم في إنجاز المشاريع بدقة وكفاءة. كما نتيح لعملائنا <strong>البيع بالآجل والسداد على دفعات ميسرة</strong>.</p>
           </div>
         </div>
       </div>
@@ -1271,7 +1271,7 @@
         <div class="grid-4" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem">
           <div class="card hover glow tilt"><div class="body"><div class="badge">01</div><span class="icon-inline"><i data-lucide="target"></i></span><strong>الريادة</strong><p class="m-0">أن نكون الخيار الأول في مجالات السباكة والبناء والصحية والكهربائية والعدد.</p></div></div>
           <div class="card hover glow tilt"><div class="body"><div class="badge">02</div><span class="icon-inline"><i data-lucide="award"></i></span><strong>الجودة</strong><p class="m-0">تقديم عقارات عالية الجودة وخدمات متميزة بثقة واستمرارية.</p></div></div>
-          <div class="card hover glow tilt"><div class="body"><div class="badge">03</div><span class="icon-inline"><i data-lucide="expand"></i></span><strong>التوسّع</strong><p class="m-0">توسيع مجموعة العقارات لتلبية احتياجات قطاعات السوق المختلفة.</p></div></div>
+          <div class="card hover glow tilt"><div class="body"><div class="badge">03</div><span class="icon-inline"><i data-lucide="expand"></i></span><strong>التوسع</strong><p class="m-0">توسيع مجموعة العقارات لتلبية احتياجات قطاعات السوق المختلفة.</p></div></div>
           <div class="card hover glow tilt"><div class="body"><div class="badge">04</div><span class="icon-inline"><i data-lucide="gauge"></i></span><strong>الكفاءة</strong><p class="m-0">تحسين العمليات الداخلية لضمان جودة عالية وأسعار تنافسية.</p></div></div>
         </div>
       </div>

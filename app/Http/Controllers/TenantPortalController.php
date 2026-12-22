@@ -13,7 +13,7 @@ use App\Services\MoyasarService;
 class TenantPortalController extends Controller
 {
     /**
-     * صفحة العقد للمستأجر — تفتح برابط موقّع بدون تسجيل دخول
+     * صفحة العقد للمستأجر — تفتح برابط موقع بدون تسجيل دخول
      */
     public function show(Contract $contract, MoyasarService $moyasar)
     {
@@ -21,6 +21,7 @@ class TenantPortalController extends Controller
 
         $maintenanceRequests = MaintenanceRequest::where('facility_id', $contract->facility_id)
             ->where('product_id', $contract->product_id)
+            ->with('translations')
             ->latest()
             ->take(20)
             ->get();
@@ -43,13 +44,15 @@ class TenantPortalController extends Controller
             'description' => 'nullable|string|max:2000',
         ]);
 
-        MaintenanceRequest::create($data + [
+        $maintenance = MaintenanceRequest::create($data + [
             'facility_id' => $contract->facility_id,
             'product_id' => $contract->product_id,
             'tenant_id' => $contract->tenant_id,
             'status' => 'open',
             'priority' => 'medium',
         ]);
+        // The request is kept in the language the tenant wrote it in, like every other text in the platform
+        $maintenance->translations()->updateOrCreate(['locale' => app()->getLocale()], ['title' => $data['title'], 'description' => $data['description'] ?? null]);
 
         return back()->with('success', __('تم استلام طلب الصيانة بنجاح'));
     }
@@ -75,7 +78,7 @@ class TenantPortalController extends Controller
     }
 
     /**
-     * عودة بوابة الدفع — التحقق يتم من مزوّد الدفع نفسه
+     * عودة بوابة الدفع — التحقق يتم من مزود الدفع نفسه
      */
     public function paymentCallback(Request $request, MoyasarService $moyasar)
     {

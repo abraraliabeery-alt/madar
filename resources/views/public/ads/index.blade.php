@@ -67,7 +67,7 @@
                             @if(empty($hasKeywordSearch))
                                 <div class="mt-2 text-sm text-gray-600 dark:text-gray-300">بحث عام يحتاج تفعيل مزود البحث في .env (SERPAPI_KEY أو GOOGLE_CSE_KEY + GOOGLE_CSE_CX).</div>
                             @else
-                                <div class="mt-2 text-sm text-gray-600 dark:text-gray-300">لا توجد نتائج حالياً، جرّب كلمة مختلفة.</div>
+                                <div class="mt-2 text-sm text-gray-600 dark:text-gray-300">لا توجد نتائج حاليا، جرب كلمة مختلفة.</div>
                             @endif
                         @else
                             <div class="mt-2 text-sm text-gray-600 dark:text-gray-300">اكتب كلمة في "بحث عام" أو استخدم الفلاتر ثم اضغط بحث.</div>

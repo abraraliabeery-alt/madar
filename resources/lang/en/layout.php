@@ -23,6 +23,7 @@ return [
     ],
 
     'dashboard_nav' => [
+        'no_notifications' => 'No notifications',
         'visit_site' => 'Visit Site',
         'help' => 'Help',
         'notifications' => 'Notifications',
@@ -34,6 +35,8 @@ return [
         'search_placeholder' => 'Search users, facilities, products, bookings…',
         'search_no_results' => 'No results found',
         'quick_create' => 'Quick Create',
+        'mark_all_read' => 'Mark all as read',
+        'new_notification' => 'New notification',
     ],
     
     'notifications' => [
@@ -59,6 +62,7 @@ return [
         'logout' => 'Logout',
         'login' => 'Login',
         'create_account' => 'Create Account',
+        'settings' => 'Settings',
     ],
     
     'footer' => [
@@ -72,4 +76,12 @@ return [
         'contact_us' => 'Contact Us',
         'all_rights_reserved' => 'All rights reserved.',
     ],
+  'fl_group_dashboard' => 'Group dashboard',
+  'fl_execution_projects' => 'Execution projects',
+  'fl_visits_reps' => 'Visits & field reps',
+  'fl_procurement_suppliers' => 'Procurement & suppliers',
+  'fl_search_contractor' => 'Search: project, contract, claim, supplier, client...',
+  'fl_search_real_estate' => 'Search: property, contract, tenant, owner, client...',
+  'fl_search_min_chars' => 'Type at least two characters',
+  'fl_search_no_results' => 'No results',
 ];

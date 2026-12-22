@@ -117,8 +117,8 @@
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label text-muted">المالك</label>
                                     <p class="fs-5">
-                                        <a href="{{ route('admin.users.show', $product->owner) }}">
-                                            {{ $product->owner->name }}
+                                        <a href="{{ $product->owner ? route('admin.users.show', $product->owner) : '#' }}">
+                                            {{ $product->owner?->name ?? '—' }}
                                         </a>
                                     </p>
                                 </div>
@@ -315,8 +315,8 @@
                                         <tr>
                                             <td>{{ $booking->booking_number }}</td>
                                             <td>
-                                                <a href="{{ route('admin.users.show', $booking->user) }}">
-                                                    {{ $booking->user->name }}
+                                                <a href="{{ $booking->user ? route('admin.users.show', $booking->user) : '#' }}">
+                                                    {{ $booking->user?->name ?? '—' }}
                                                 </a>
                                             </td>
                                             <td>{{ $booking->booking_date }}</td>

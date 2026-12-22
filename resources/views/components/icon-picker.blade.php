@@ -2,15 +2,15 @@
     'nameIcon' => 'icon_name',
     'nameImage' => 'icon',
     'valueIconName' => null,
-    'labelIcon' => 'أيقونة Font Awesome (اختيارية)',
-    'labelImage' => 'أيقونة كصورة (اختياري)',
+    'labelIcon' => __('أيقونة Font Awesome (اختيارية)'),
+    'labelImage' => __('أيقونة كصورة (اختياري)'),
     'currentImagePath' => null,
-    'showCurrentImageLabel' => 'الأيقونة الحالية (صورة)',
-    'imageHelpText' => 'يمكنك إما استخدام اسم أيقونة Font Awesome بالأعلى أو رفع صورة SVG/PNG صغيرة',
-    'pickerButtonText' => 'استعراض الأيقونات', // لن يُستخدم حالياً بعد إزالة المودال
-    'pickerTitle' => 'اختيار الأيقونة', // لن يُستخدم حالياً بعد إزالة المودال
-    'searchPlaceholder' => 'ابحث باسم الأيقونة', // لن يُستخدم حالياً بعد إزالة المودال
-    'modalId' => 'iconPickerModal-' . uniqid(), // لن يُستخدم حالياً بعد إزالة المودال
+    'showCurrentImageLabel' => __('الأيقونة الحالية (صورة)'),
+    'imageHelpText' => __('يمكنك إما استخدام اسم أيقونة Font Awesome بالأعلى أو رفع صورة SVG/PNG صغيرة'),
+    'pickerButtonText' => __('استعراض الأيقونات'), // لن يستخدم حاليا بعد إزالة المودال
+    'pickerTitle' => __('اختيار الأيقونة'), // لن يستخدم حاليا بعد إزالة المودال
+    'searchPlaceholder' => __('ابحث باسم الأيقونة'), // لن يستخدم حاليا بعد إزالة المودال
+    'modalId' => 'iconPickerModal-' . uniqid(), // لن يستخدم حاليا بعد إزالة المودال
     'iconInputId' => null,
     'imageInputId' => null,
 ])
@@ -35,11 +35,11 @@
         value="{{ old($nameIcon, $valueIconName) }}"
     >
     <div id="{{ $previewIconWrapperId }}" class="mt-2" style="display: none;">
-        <span class="text-muted d-block mb-1">معاينة الأيقونة المختارة:</span>
+        <span class="text-muted d-block mb-1">{{ __('معاينة الأيقونة المختارة:') }}</span>
         <span id="{{ $previewIconId }}" class="fa-2x"></span>
     </div>
     <button type="button" class="btn btn-outline-secondary btn-sm mt-2" onclick="window.aqarOpenIconPickerOverlay('{{ $modalId }}')">
-        اختيار الأيقونة من المكتبة
+        {{ __('اختيار الأيقونة من المكتبة') }}
     </button>
     @error($nameIcon)
         <div class="invalid-feedback">{{ $message }}</div>
@@ -81,7 +81,7 @@
     <div class="aqar-icon-overlay-backdrop" style="width:100%; height:100%;" onclick="window.aqarCloseIconPickerOverlay(event, '{{ $modalId }}')">
         <div class="aqar-icon-overlay-panel bg-white rounded-3 shadow-lg" style="position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); max-width:860px; width:90%; max-height:90vh; display:flex; flex-direction:column; overflow:hidden;" onclick="event.stopPropagation()">
             <div class="border-bottom px-4 py-3 d-flex align-items-center justify-content-between">
-                <h5 class="mb-0 fw-bold">اختيار الأيقونة</h5>
+                <h5 class="mb-0 fw-bold">{{ __('اختيار الأيقونة') }}</h5>
                 <button type="button" class="btn btn-light btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width:32px; height:32px;" onclick="window.aqarHideIconPickerOverlay('{{ $modalId }}')">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -92,7 +92,7 @@
                     <span class="position-absolute top-50 translate-middle-y" style="left:0.75rem; color:#9ca3af;">
                         <i class="fas fa-search"></i>
                     </span>
-                    <input type="text" class="form-control ps-5" id="{{ $searchInputId }}" placeholder="ابحث عن اسم الأيقونة...">
+                    <input type="text" class="form-control ps-5" id="{{ $searchInputId }}" placeholder="{{ __('ابحث عن اسم الأيقونة...') }}">
                 </div>
             </div>
 

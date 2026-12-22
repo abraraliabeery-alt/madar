@@ -7,5 +7,5 @@ use Illuminate\Http\Request;
 
 class ApiReportController extends Controller
 {
-    // أضف الدوال لاحقاً
+    // أضف الدوال لاحقا
 }

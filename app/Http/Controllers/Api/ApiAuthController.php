@@ -84,7 +84,7 @@ class ApiAuthController extends Controller
 
         $phone = $request->phone_number;
 
-        // إيجاد أو إنشاء مستخدم مبدئي بناءً على رقم الجوال فقط
+        // إيجاد أو إنشاء مستخدم مبدئي بناء على رقم الجوال فقط
         $user = User::where('phone_number', $phone)->first();
 
         if (!$user) {
@@ -96,7 +96,7 @@ class ApiAuthController extends Controller
             ]);
         }
 
-        // توليد كود OTP بسيط من 6 أرقام وتخزينه مع وقت انتهاء (مثلاً 5 دقائق)
+        // توليد كود OTP بسيط من 6 أرقام وتخزينه مع وقت انتهاء (مثلا 5 دقائق)
         $otp = (string) random_int(100000, 999999);
 
         $user->otp_code = $otp;
@@ -118,7 +118,7 @@ class ApiAuthController extends Controller
         if ($sms->isConfigured() && !$smsSent) {
             return response()->json([
                 'success' => false,
-                'message' => __('تعذر إرسال رمز التحقق، حاول لاحقاً'),
+                'message' => __('تعذر إرسال رمز التحقق، حاول لاحقا'),
                 'data' => [
                     'phone_number' => $phone,
                 ],
@@ -131,14 +131,14 @@ class ApiAuthController extends Controller
             'message' => __('تم إرسال رمز التحقق بنجاح'),
             'data' => [
                 'phone_number' => $phone,
-                // في بيئة التطوير يمكن إظهار الكود للاختبار، وفي الإنتاج لا يُعاد
+                // في بيئة التطوير يمكن إظهار الكود للاختبار، وفي الإنتاج لا يعاد
                 'otp' => app()->environment('local') ? $otp : null,
             ],
         ]);
     }
 
     /**
-     * التحقق من رمز OTP وتسجيل الدخول أو إنشاء مستخدم جديد تلقائياً
+     * التحقق من رمز OTP وتسجيل الدخول أو إنشاء مستخدم جديد تلقائيا
      */
     public function verifyOtp(Request $request)
     {
@@ -162,7 +162,7 @@ class ApiAuthController extends Controller
         if (!$user) {
             return response()->json([
                 'success' => false,
-                'message' => __('رقم الجوال غير معروف، الرجاء طلب الكود أولاً'),
+                'message' => __('رقم الجوال غير معروف، الرجاء طلب الكود أولا'),
             ], 404);
         }
 
@@ -198,7 +198,7 @@ class ApiAuthController extends Controller
             ], 400);
         }
 
-        // مسح الكود بعد استخدامه واعتبار الهاتف موثّقاً
+        // مسح الكود بعد استخدامه واعتبار الهاتف موثقا
         $user->otp_code = null;
         $user->otp_expires_at = null;
         $user->phone_verified_at = Carbon::now();
@@ -231,7 +231,8 @@ class ApiAuthController extends Controller
             'email' => 'required|email|unique:users,email',
             'phone_number' => 'required|string|unique:users,phone_number',
             'password' => 'required|string|min:8|confirmed',
-            'role_id' => 'nullable|exists:roles,id',
+            // Self sign-up may only become a client or a facility account — never admin/moderator or a company job role
+            'role_id' => ['nullable', \Illuminate\Validation\Rule::exists('roles', 'id')->whereNull('facility_id')->whereIn('name', ['client', 'facility'])],
             'device_name' => 'nullable|string',
         ]);
 
@@ -243,7 +244,8 @@ class ApiAuthController extends Controller
             ], 422);
         }
 
-        $userData = $request->except(['password', 'password_confirmation', 'device_name']);
+        // Only the fields the form is meant to set (no mass-assigning extra columns from the request)
+        $userData = $request->only(['name', 'email', 'phone_number']);
         $userData['password'] = Hash::make($request->password);
 
         $user = User::create($userData);
@@ -448,7 +450,7 @@ class ApiAuthController extends Controller
         }
 
         // هنا يمكن إرسال رمز إعادة تعيين كلمة المرور عبر البريد الإلكتروني أو SMS
-        // سيتم تنفيذ هذا لاحقاً
+        // سيتم تنفيذ هذا لاحقا
 
         return response()->json([
             'success' => true,
@@ -476,7 +478,7 @@ class ApiAuthController extends Controller
         }
 
         // هنا يمكن التحقق من الرمز وإعادة تعيين كلمة المرور
-        // سيتم تنفيذ هذا لاحقاً
+        // سيتم تنفيذ هذا لاحقا
 
         return response()->json([
             'success' => true,

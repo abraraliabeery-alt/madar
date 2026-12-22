@@ -1,9 +1,9 @@
 <?php
 
-return [
+return array_replace_recursive( [
     'hero' => [
         'title' => 'رئیل اسٹیٹ سہولتیں',
-        'subtitle' => 'مملکت کی بہترین تصدیق شدہ اور قابلِ اعتماد رئیل اسٹیٹ سہولتیں دریافت کریں',
+        'subtitle' => 'مملکت کی بہترین تصدیق شدہ اور قابل اعتماد رئیل اسٹیٹ سہولتیں دریافت کریں',
     ],
 
     'search' => [
@@ -76,7 +76,7 @@ return [
         'facility_stats' => 'سہولت کے اعداد و شمار',
         'properties_count' => 'پراپرٹیوں کی تعداد',
         'rating' => 'درجہ بندی',
-        'creation_date' => 'تاریخِ انشاء',
+        'creation_date' => 'تاریخ انشاء',
         'established' => 'قائم',
         'not_specified' => 'غیر متعین',
         'similar_facilities' => 'ملتی جلتی سہولتیں',
@@ -136,7 +136,7 @@ return [
         'why_featured' => 'نمایاں سہولتیں کیوں؟',
         'why_featured_subtitle' => 'نمایاں سہولتیں اپنے شعبے میں بہترین ہیں',
         'high_quality' => 'اعلیٰ معیار',
-        'high_quality_desc' => 'تصدیق شدہ اور قابلِ اعتماد سہولتیں جو اعلیٰ معیار کی خدمات فراہم کرتی ہیں',
+        'high_quality_desc' => 'تصدیق شدہ اور قابل اعتماد سہولتیں جو اعلیٰ معیار کی خدمات فراہم کرتی ہیں',
         'officially_verified' => 'سرکاری طور پر تصدیق شدہ',
         'officially_verified_desc' => 'تمام نمایاں سہولتیں سرکاری حکام سے تصدیق شدہ ہیں',
         'customer_experience' => 'گاہک کا تجربہ',
@@ -212,7 +212,7 @@ return [
         'budget' => 'متوقع بجٹ',
         'budget_placeholder' => 'مثال: 500,000 سعودی ریال تک',
         'details' => 'تفصیلات',
-        'details_placeholder' => 'اپنی درخواست اور ضروریات مختصراً بیان کریں',
+        'details_placeholder' => 'اپنی درخواست اور ضروریات مختصرا بیان کریں',
         'submit_request' => 'درخواست جمع کریں',
         'back_to_facility' => 'سہولت پر واپس جائیں',
         'facility_info' => 'سہولت کی معلومات',
@@ -446,7 +446,7 @@ return [
         ],
 
         // Custom CSS
-        'custom_css' => 'حسبِ منشا CSS',
+        'custom_css' => 'حسب منشا CSS',
         'additional_css' => 'اضافی CSS کوڈ',
         'optional' => 'اختیاری',
         'css_warning' => 'ڈیزائن خراب ہونے سے بچنے کے لیے محفوظ کرنے سے پہلے CSS کوڈ کی درستگی یقینی بنائیں',
@@ -490,4 +490,25 @@ return [
         'remove_logo' => 'لوگو ہٹائیں',
         'no_logo_uploaded' => 'کوئی لوگو اپ لوڈ نہیں',
     ],
-];
+], [
+    'customization' => [
+        'css_placeholder' => '.custom-class { color: #333; }',
+        'facebook_placeholder' => 'https://facebook.com/...',
+        'fonts' => [
+            'inter' => 'Inter',
+            'lato' => 'Lato',
+            'open_sans' => 'Open Sans',
+            'poppins' => 'Poppins',
+            'roboto' => 'Roboto',
+        ],
+        'instagram_placeholder' => 'https://instagram.com/...',
+        'linkedin_placeholder' => 'https://linkedin.com/...',
+        'twitter_placeholder' => 'https://twitter.com/...',
+    ],
+    'product' => [
+        'currency' => '<img src="http://localhost/Saudi_Riyal_Symbol.svg" alt="SAR" class="" width="16" height="16" style="display: inline-block; vertical-align: middle;">',
+    ],
+    'show' => [
+        'currency' => '<img src="http://localhost/Saudi_Riyal_Symbol.svg" alt="SAR" class="" width="16" height="16" style="display: inline-block; vertical-align: middle;">',
+    ],
+]);

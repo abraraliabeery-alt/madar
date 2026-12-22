@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
     'title' => 'پروفائل',
     'edit_title' => 'پروفائل میں ترمیم کریں',
     'change_password_title' => 'پاس ورڈ تبدیل کریں',
@@ -41,7 +41,7 @@ return [
     'twitter_placeholder' => 'https://twitter.com/username',
     'instagram' => 'انسٹاگرام',
     'instagram_placeholder' => 'https://instagram.com/username',
-    'linkedin' => 'لنکڈ اِن',
+    'linkedin' => 'لنکڈ ان',
     'linkedin_placeholder' => 'https://linkedin.com/in/username',
     'snapchat' => 'اسنیپ چیٹ',
     'snapchat_placeholder' => 'username',
@@ -95,4 +95,6 @@ return [
     'error' => 'خرابی',
     'loading' => 'لوڈ ہو رہا ہے...',
     'saving' => 'محفوظ ہو رہا ہے...',
-];
+], [
+    'snapchat_placeholder' => 'صارف نام',
+]);

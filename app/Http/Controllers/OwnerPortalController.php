@@ -10,7 +10,7 @@ use App\Models\OwnerPayout;
 class OwnerPortalController extends Controller
 {
     /**
-     * كشف حساب المالك — يفتح برابط موقّع بدون تسجيل دخول
+     * كشف حساب المالك — يفتح برابط موقع بدون تسجيل دخول
      */
     public function show(Owner $owner)
     {

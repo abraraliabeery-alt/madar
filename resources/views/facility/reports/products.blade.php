@@ -6,19 +6,19 @@
 <div class="container-fluid">
     <div class="mb-3">
         <h1 class="h4 fw-bold mb-1">{{ __('facility.sidebar.reports_products') }}</h1>
-        <a href="{{ route('facility.reports') }}" class="text-muted small">← العودة للتقارير</a>
+        <a href="{{ route('facility.reports') }}" class="text-muted small">{{ __('← العودة للتقارير') }}</a>
     </div>
 
     <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">
             <div class="card shadow-sm h-100"><div class="card-body">
-                <div class="text-muted small">إجمالي المنتجات</div>
+                <div class="text-muted small">{{ __('إجمالي المنتجات') }}</div>
                 <div class="h4 fw-bold mb-0">{{ $stats['total'] }}</div>
             </div></div>
         </div>
         <div class="col-6 col-xl-3">
             <div class="card shadow-sm h-100"><div class="card-body">
-                <div class="text-muted small">النشطة</div>
+                <div class="text-muted small">{{ __('النشطة') }}</div>
                 <div class="h4 fw-bold mb-0">{{ $stats['active'] }}</div>
             </div></div>
         </div>
@@ -30,10 +30,10 @@
                 <thead class="table-light">
                     <tr>
                         <th>#</th>
-                        <th>المنتج</th>
-                        <th>عدد الحجوزات</th>
-                        <th>المشاهدات</th>
-                        <th>التاريخ</th>
+                        <th>{{ __('المنتج') }}</th>
+                        <th>{{ __('عدد الحجوزات') }}</th>
+                        <th>{{ __('المشاهدات') }}</th>
+                        <th>{{ __('التاريخ') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -46,7 +46,7 @@
                             <td>{{ $product->created_at?->format('Y-m-d') }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="text-center text-muted py-4">لا توجد منتجات</td></tr>
+                        <tr><td colspan="5" class="text-center text-muted py-4">{{ __('لا توجد منتجات') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

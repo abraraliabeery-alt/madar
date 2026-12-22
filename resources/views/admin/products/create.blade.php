@@ -58,7 +58,7 @@
                                     <button type="button" id="ai-generate-description" class="btn btn-sm btn-info">
                                         <i class="fas fa-magic me-2"></i>توليد الوصف بالذكاء الاصطناعي
                                     </button>
-                                    <small class="text-muted d-block mt-1">املأ الاسم والفئة والموقع أولاً للحصول على وصف أفضل.</small>
+                                    <small class="text-muted d-block mt-1">املأ الاسم والفئة والموقع أولا للحصول على وصف أفضل.</small>
                                 </div>
 
                                 @include('components.translations-repeater', [
@@ -152,7 +152,7 @@
                                                 <option value="">{{ __('admin.products.select_status') }}</option>
                                                 @foreach($statuses as $status)
                                                     <option value="{{ $status->id }}" {{ old('status_id') == $status->id ? 'selected' : '' }}>
-                                                        {{ $status->name }}
+                                                        {{ $status instanceof \App\Models\Status ? ($status->getTranslatedName() ?: $status->name) : $status->name }}
                                                     </option>
                                                 @endforeach
                                             </select>
@@ -166,7 +166,7 @@
                                             <label for="owner_user_id" class="form-label">{{ __('admin.products.owner') }} <span class="text-danger">*</span></label>
                                             <select class="form-select @error('owner_user_id') is-invalid @enderror" id="owner_user_id" name="owner_user_id" required>
                                                 <option value="">{{ __('admin.products.select_owner') }}</option>
-                                                @foreach($facilities as $facility)
+                                                @foreach($facilities->filter(fn ($f) => $f->owner) as $facility)
                                                     <option value="{{ $facility->owner->id }}" {{ old('owner_user_id') == $facility->owner->id ? 'selected' : '' }}>
                                                         {{ $facility->owner->name }}
                                                     </option>
@@ -391,8 +391,8 @@ $(document).ready(function() {
             loadAttributesByCategory(categoryId);
             loadFeaturesByCategory(categoryId);
         } else {
-            $('#attributes-container').html('<p class="text-muted">اختر فئة أولاً لعرض الخصائص المتاحة</p>');
-            $('#features-container').html('<p class="text-muted">اختر فئة أولاً لعرض المميزات المتاحة</p>');
+            $('#attributes-container').html('<p class="text-muted">اختر فئة أولا لعرض الخصائص المتاحة</p>');
+            $('#features-container').html('<p class="text-muted">اختر فئة أولا لعرض المميزات المتاحة</p>');
         }
     });
 

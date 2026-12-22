@@ -35,6 +35,13 @@ Route::get('/migration', function () {
 });
 
 // Facility rentals management
+// AI help inside forms (write a field, translate from Arabic)
+Route::middleware(['auth', 'throttle:20,1'])->group(function () {
+    Route::post('/form-assist/write', [App\Http\Controllers\FormAssistController::class, 'write'])->name('form-assist.write');
+    Route::post('/form-assist/translate', [App\Http\Controllers\FormAssistController::class, 'translate'])->name('form-assist.translate');
+    Route::post('/form-assist/fill', [App\Http\Controllers\FormAssistController::class, 'fill'])->name('form-assist.fill');
+});
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/facility/rentals', [App\Http\Controllers\Facility\FacilityRentalController::class, 'index'])
         ->name('facility.rentals.index');
@@ -42,7 +49,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('referrals.index');
 });
 
-// بوابة المستأجر — روابط موقّعة بدون تسجيل دخول
+// بوابة المستأجر — روابط موقعة بدون تسجيل دخول
 Route::middleware(['signed'])->group(function () {
     Route::get('/tenant-portal/contract/{contract}', [App\Http\Controllers\TenantPortalController::class, 'show'])
         ->name('tenant-portal.contract');
@@ -60,7 +67,8 @@ Route::get('/tenant-portal/payment/callback', [App\Http\Controllers\TenantPortal
 
 
 Route::get('/migration-seeder', function () {
-    if (!app()->isLocal()) {
+    // Wipes and reseeds the whole database from a plain GET link: off unless explicitly enabled on a local machine
+    if (!app()->isLocal() || !env('ALLOW_WEB_DB_RESET', false)) {
         abort(404);
     }
     try {
@@ -107,6 +115,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/login/phone', [PhoneOtpAuthController::class, 'showPhoneForm'])
         ->name('phone.otp.login.form');
     Route::post('/login/phone', [PhoneOtpAuthController::class, 'passwordLogin'])
+        ->middleware('throttle:password-login')
         ->name('phone.otp.login.send');
     Route::get('/login/phone/verify', [PhoneOtpAuthController::class, 'showVerifyForm'])
         ->name('phone.otp.verify.form');
@@ -114,6 +123,15 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:otp-verify')
         ->name('phone.otp.verify');
 });
+
+// Dev-only quick login (local environment)
+if (app()->environment('local') && config('app.debug')) {
+    Route::get('/dev-login/{user}', function (\App\Models\User $user) {
+        Auth::login($user);
+
+        return redirect()->route('facility.dashboard');
+    })->name('dev.login');
+}
 
 // Facility onboarding (public-style, auth-only)
 Route::middleware(['auth'])->group(function () {
@@ -133,7 +151,7 @@ Route::post('/smart-broker/match', [SmartBrokerController::class, 'match'])->mid
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 // Compatibility route for landing contact form (touralbina template)
-Route::post('/contact-home', [App\Http\Controllers\Public\ContactController::class, 'sendMessage'])
+Route::post('/contact-home', [App\Http\Controllers\Public\ContactController::class, 'sendMessage'])->middleware('throttle:10,1')
     ->name('contact.home.store');
 
 // General dashboard route (redirects to role-specific dashboard)
@@ -236,6 +254,7 @@ Route::get('/execution/requests/{executionRequest}/bids/pdf/download', [App\Http
 Route::get('/investment-studies', [LandStudyController::class, 'form'])
     ->name('web.investment-studies.form');
 Route::post('/investment-studies', [LandStudyController::class, 'submit'])
+    ->middleware('throttle:5,60')
     ->name('web.investment-studies.submit');
 
 // Public tender compliance checker
@@ -250,6 +269,7 @@ Route::post('/investment-studies', [LandStudyController::class, 'submit'])
 
 // AI investment chat endpoint (used by investment-studies chat UI)
 Route::post('/ai/investment-chat', [App\Http\Controllers\AI\InvestmentChatController::class, 'handle'])
+    ->middleware('throttle:20,60')
     ->name('ai.investment.chat');
 
 Route::get('/site/{facility}', [App\Http\Controllers\FacilitySite\SiteController::class, 'home'])

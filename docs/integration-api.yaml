@@ -1,0 +1,395 @@
+openapi: 3.0.3
+info:
+  title: Madar Integration API
+  version: "1.0.0"
+  description: |
+    Integration API for enterprise systems (ERP, BI, banks, payroll).
+
+    * **Auth** — `Authorization: Bearer <api key>`. Keys are created per company by its owner/admin
+      under Company settings → Integrations. A key only ever sees its own company's data.
+    * **Scopes** — each endpoint needs a scope (`invoices:read`, ...). `x:write` implies `x:read`.
+    * **Rate limit** — per key (default 120 requests/minute). Over the limit: `429` with `Retry-After`.
+    * **Pagination** — cursor based. Lists are ordered by `(updated_at, id)`; pass `meta.next_cursor`
+      as `cursor` to get the next page. Combine with `updated_since` for incremental sync.
+    * **Idempotency** — send `Idempotency-Key: <unique string>` on every POST. Retrying with the same key
+      returns the original response (header `Idempotent-Replayed: true`) instead of creating a duplicate.
+    * **Errors** — always `{"error": {"code", "message", "details?"}}`.
+    * **Language** — `Accept-Language: ar` for Arabic validation messages (English by default).
+    * **Money** — strings with two decimals, SAR. Dates `YYYY-MM-DD`, timestamps ISO-8601.
+
+    ### Webhooks
+    Configure endpoints under Company settings → Integrations. Each delivery is a POST with JSON body
+    `{"id", "type", "created_at", "data"}` and headers:
+    `X-Madar-Event`, `X-Madar-Delivery` (event id — dedupe on it), `X-Madar-Attempt`,
+    `X-Madar-Signature: t=<unix>,v1=<hex>` where `v1 = HMAC_SHA256(secret, "<t>.<raw body>")`.
+    Reply 2xx within 15 seconds. Failed deliveries are retried after 30s, 2m, 10m, 30m, 2h, 6h, 12h;
+    an endpoint that fails 15 deliveries in a row is disabled (re-enable it from the settings page).
+    Events: invoice.created, invoice.paid, invoice.cancelled, payment.created,
+    payment_certificate.approved, purchase_order.created, employee.created.
+servers:
+  - url: /api/integration/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Meta
+  - name: Invoices
+  - name: Payments
+  - name: Customers
+  - name: Suppliers
+  - name: Projects
+  - name: Payment certificates
+  - name: Accounting
+  - name: Employees
+paths:
+  /me:
+    get:
+      tags: [Meta]
+      summary: The calling key, its company and scopes
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+  /invoices:
+    get:
+      tags: [Invoices]
+      summary: List sales invoices
+      description: "Scope: invoices:read"
+      parameters:
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/cursor"
+        - $ref: "#/components/parameters/updated_since"
+        - { name: status, in: query, schema: { type: string, enum: [draft, sent, paid, overdue, cancelled] } }
+        - { name: type, in: query, schema: { type: string } }
+        - { name: contract_id, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: A page of invoices
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListMeta"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Invoice" } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Invoices]
+      summary: Create an invoice (draft, or issued with "issue": true)
+      description: |
+        Scope: invoices:write. VAT = (amount − discount) × tax_rate for the standard category, 0 otherwise.
+        total = amount + VAT + late fee − discount. Issuing posts revenue, receivable and output VAT to the ledger.
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InvoiceCreate" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Invoice" } } }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+  /invoices/{id}:
+    get:
+      tags: [Invoices]
+      summary: One invoice
+      parameters: [ { $ref: "#/components/parameters/id" } ]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Invoice" } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /payments:
+    get:
+      tags: [Payments]
+      summary: List payments (receipts)
+      description: "Scope: payments:read"
+      parameters:
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/cursor"
+        - $ref: "#/components/parameters/updated_since"
+        - { name: invoice_id, in: query, schema: { type: integer } }
+        - { name: contract_id, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { type: string, enum: [pending, confirmed, failed, refunded] } }
+      responses:
+        "200":
+          description: A page of payments
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListMeta"
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Payment" } }
+    post:
+      tags: [Payments]
+      summary: Record a payment
+      description: |
+        Scope: payments:write. The invoice must be issued and not cancelled, and the amount at most
+        what is still owed. With "received": true (default) the payment is confirmed at once: the invoice
+        is settled, entries are posted and a receipt voucher issued.
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PaymentCreate" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: "#/components/schemas/Payment" } } }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+  /payments/{id}:
+    get:
+      tags: [Payments]
+      summary: One payment
+      parameters: [ { $ref: "#/components/parameters/id" } ]
+      responses:
+        "200": { description: OK }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /customers:
+    get:
+      tags: [Customers]
+      summary: List customers / tenants
+      description: "Scope: customers:read"
+      parameters: [ { $ref: "#/components/parameters/limit" }, { $ref: "#/components/parameters/cursor" }, { $ref: "#/components/parameters/updated_since" } ]
+      responses: { "200": { description: OK } }
+  /customers/{id}:
+    get:
+      tags: [Customers]
+      summary: One customer
+      parameters: [ { $ref: "#/components/parameters/id" } ]
+      responses: { "200": { description: OK }, "404": { $ref: "#/components/responses/NotFound" } }
+  /suppliers:
+    get:
+      tags: [Suppliers]
+      summary: List suppliers
+      description: "Scope: suppliers:read"
+      parameters: [ { $ref: "#/components/parameters/limit" }, { $ref: "#/components/parameters/cursor" }, { $ref: "#/components/parameters/updated_since" } ]
+      responses: { "200": { description: OK } }
+  /suppliers/{id}:
+    get:
+      tags: [Suppliers]
+      summary: One supplier
+      parameters: [ { $ref: "#/components/parameters/id" } ]
+      responses: { "200": { description: OK }, "404": { $ref: "#/components/responses/NotFound" } }
+  /projects:
+    get:
+      tags: [Projects]
+      summary: List projects
+      description: "Scope: projects:read"
+      parameters: [ { $ref: "#/components/parameters/limit" }, { $ref: "#/components/parameters/cursor" }, { $ref: "#/components/parameters/updated_since" } ]
+      responses: { "200": { description: OK } }
+  /projects/{id}:
+    get:
+      tags: [Projects]
+      summary: One project with a money summary (contract value, invoiced, collected, outstanding)
+      parameters: [ { $ref: "#/components/parameters/id" } ]
+      responses: { "200": { description: OK }, "404": { $ref: "#/components/responses/NotFound" } }
+  /payment-certificates:
+    get:
+      tags: [Payment certificates]
+      summary: List payment certificates (المستخلصات)
+      description: "Scope: certificates:read"
+      parameters:
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/cursor"
+        - $ref: "#/components/parameters/updated_since"
+        - { name: status, in: query, schema: { type: string } }
+        - { name: project_id, in: query, schema: { type: integer } }
+      responses: { "200": { description: OK } }
+  /payment-certificates/{id}:
+    get:
+      tags: [Payment certificates]
+      summary: One certificate with its BOQ lines
+      parameters: [ { $ref: "#/components/parameters/id" } ]
+      responses: { "200": { description: OK }, "404": { $ref: "#/components/responses/NotFound" } }
+  /journal-entries:
+    get:
+      tags: [Accounting]
+      summary: List journal entries (read-only)
+      description: "Scope: journals:read"
+      parameters:
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/cursor"
+        - $ref: "#/components/parameters/updated_since"
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: status, in: query, schema: { type: string, enum: [draft, posted, reversed] } }
+        - { name: include_lines, in: query, schema: { type: boolean } }
+      responses: { "200": { description: OK } }
+  /journal-entries/{id}:
+    get:
+      tags: [Accounting]
+      summary: One journal entry with its lines
+      parameters: [ { $ref: "#/components/parameters/id" } ]
+      responses: { "200": { description: OK }, "404": { $ref: "#/components/responses/NotFound" } }
+  /accounts:
+    get:
+      tags: [Accounting]
+      summary: Chart of accounts (read-only)
+      description: "Scope: accounts:read"
+      parameters: [ { $ref: "#/components/parameters/limit" }, { $ref: "#/components/parameters/cursor" }, { $ref: "#/components/parameters/updated_since" } ]
+      responses: { "200": { description: OK } }
+  /employees:
+    get:
+      tags: [Employees]
+      summary: List employees (read-only; no ID documents or bank details)
+      description: "Scope: employees:read"
+      parameters: [ { $ref: "#/components/parameters/limit" }, { $ref: "#/components/parameters/cursor" }, { $ref: "#/components/parameters/updated_since" } ]
+      responses: { "200": { description: OK } }
+  /employees/{id}:
+    get:
+      tags: [Employees]
+      summary: One employee
+      parameters: [ { $ref: "#/components/parameters/id" } ]
+      responses: { "200": { description: OK }, "404": { $ref: "#/components/responses/NotFound" } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: integer } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+    cursor: { name: cursor, in: query, schema: { type: string }, description: "meta.next_cursor of the previous page" }
+    updated_since: { name: updated_since, in: query, schema: { type: string, format: date-time }, description: "Only records changed at or after this time" }
+    idempotencyKey: { name: Idempotency-Key, in: header, schema: { type: string, maxLength: 191 }, description: "Unique per logical request; retries with the same key are not executed twice" }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unauthenticated:
+      description: Missing, invalid, revoked or expired key (codes unauthenticated, key_revoked, key_expired)
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Forbidden:
+      description: Key lacks the scope (code insufficient_scope)
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Not found (also for another company's records)
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    ValidationFailed:
+      description: "code validation_failed; details: {field: [messages]}"
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    RateLimited:
+      description: Too many requests (code rate_limited)
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: validation_failed }
+            message: { type: string }
+            details: { type: object, additionalProperties: true }
+    ListMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            per_page: { type: integer }
+            next_cursor: { type: string, nullable: true }
+            prev_cursor: { type: string, nullable: true }
+            has_more: { type: boolean }
+        links:
+          type: object
+          properties:
+            next: { type: string, nullable: true }
+            prev: { type: string, nullable: true }
+    Invoice:
+      type: object
+      properties:
+        id: { type: integer }
+        object: { type: string, example: invoice }
+        number: { type: string, example: INV-2026-0001 }
+        type: { type: string }
+        kind: { type: string, enum: [standard, simplified] }
+        status: { type: string, enum: [draft, sent, paid, overdue, cancelled] }
+        contract_id: { type: integer, nullable: true }
+        currency: { type: string, example: SAR }
+        amount: { type: string, example: "1000.00" }
+        discount_amount: { type: string }
+        late_fee_amount: { type: string }
+        tax_category: { type: string, enum: [standard, zero_rated, export, exempt, out_of_scope] }
+        tax_rate: { type: string, example: "0.15" }
+        tax_amount: { type: string }
+        total: { type: string }
+        paid_amount: { type: string }
+        remaining_amount: { type: string }
+        due_date: { type: string, format: date }
+        buyer:
+          type: object
+          properties:
+            name: { type: string, nullable: true }
+            vat_number: { type: string, nullable: true }
+            cr_number: { type: string, nullable: true }
+            address: { type: string, nullable: true }
+        notes: { type: string, nullable: true }
+        zatca: { type: object, properties: { uuid: { type: string, nullable: true }, status: { type: string, nullable: true } } }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    InvoiceCreate:
+      type: object
+      required: [type, amount, due_date]
+      properties:
+        contract_id: { type: integer }
+        type: { type: string, enum: [rent, sale, deposit, commission, refund, variation] }
+        amount: { type: number, example: 1000 }
+        due_date: { type: string, format: date }
+        discount_amount: { type: number }
+        late_fee_amount: { type: number }
+        tax_rate: { type: number, example: 0.15, description: "Fraction, 0.15 = 15%" }
+        tax_category: { type: string, enum: [standard, zero_rated, export, exempt, out_of_scope] }
+        kind: { type: string, enum: [standard, simplified], description: "A buyer VAT number always makes it standard (B2B)" }
+        buyer_name: { type: string }
+        buyer_vat_number: { type: string, description: "15 digits starting and ending with 3" }
+        buyer_cr_number: { type: string }
+        buyer_address: { type: string }
+        installment_number: { type: integer }
+        payment_terms_days: { type: integer }
+        notes: { type: string }
+        issue: { type: boolean, default: false }
+    Payment:
+      type: object
+      properties:
+        id: { type: integer }
+        object: { type: string, example: payment }
+        invoice_id: { type: integer, nullable: true }
+        contract_id: { type: integer, nullable: true }
+        status: { type: string }
+        method: { type: string }
+        amount: { type: string }
+        currency: { type: string }
+        payment_date: { type: string, format: date }
+        reference_number: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    PaymentCreate:
+      type: object
+      required: [method, amount, payment_date]
+      properties:
+        invoice_id: { type: integer }
+        contract_id: { type: integer }
+        method: { type: string, enum: [cash, bank_transfer, credit_card, check, online] }
+        amount: { type: number }
+        payment_date: { type: string, format: date }
+        reference_number: { type: string }
+        bank_name: { type: string }
+        check_number: { type: string }
+        transaction_id: { type: string }
+        notes: { type: string }
+        received: { type: boolean, default: true, description: "false = record as pending (e.g. post-dated cheque)" }

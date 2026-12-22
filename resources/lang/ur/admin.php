@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
 
     'dashboard' => [
         'title' => 'ڈیش بورڈ',
@@ -223,7 +223,7 @@ return [
         'deactivate' => 'غیر فعال کریں',
         'role' => 'کردار',
         'status' => 'حیثیت',
-        'created_at' => 'تاریخِ انشاء',
+        'created_at' => 'تاریخ انشاء',
         'actions' => 'اقدامات',
         'profile' => 'صارف کا پروفائل',
         'permissions' => 'اجازتیں',
@@ -519,7 +519,7 @@ return [
             'description' => 'تفصیل',
             'ip_address' => 'IP پتہ',
             'user_agent' => 'یوزر ایجنٹ',
-            'created_at' => 'تاریخِ انشاء',
+            'created_at' => 'تاریخ انشاء',
             'actions' => 'اقدامات',
             'no_activity_logs' => 'کوئی سرگرمی کا لاگ نہیں ملا',
         ],
@@ -822,4 +822,38 @@ return [
     'active_features' => 'فعال خصوصیات',
     'features_with_products' => 'پراپرٹیوں والی خصوصیات',
     'top_features' => 'بہترین خصوصیات',
-];
+], [
+    'cities' => [
+        'slug' => 'سلگ',
+    ],
+], [
+    'active' => 'فعال',
+    'all_facilities' => 'تمام ادارے',
+    'back' => 'واپس',
+    'categories' => [
+        'main_category' => 'مرکزی زمرہ (بغیر اوپر والے کے)',
+    ],
+    'change_password' => 'پاس ورڈ تبدیل کریں',
+    'description' => 'تفصیل',
+    'edit' => 'ترمیم',
+    'export' => 'برآمد',
+    'facility' => 'ادارہ',
+    'featured' => 'نمایاں',
+    'filter' => 'فلٹر',
+    'forms' => [
+        'placeholders' => [
+            'permission_guard' => 'web',
+        ],
+    ],
+    'inactive' => 'غیر فعال',
+    'no_data' => 'کوئی ڈیٹا نہیں',
+    'permissions' => [
+        'guard_placeholder' => 'web',
+    ],
+    'price' => 'قیمت',
+    'product' => 'پروڈکٹ',
+    'save' => 'محفوظ کریں',
+    'search' => 'تلاش',
+    'type' => 'قسم',
+    'view' => 'دیکھیں',
+]);

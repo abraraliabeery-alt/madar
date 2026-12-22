@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
     'document_type' => '房产资料',
 
     'slides' => [
@@ -97,4 +97,11 @@ return [
         'no' => '否',
         'currency' => '沙特里亚尔',
     ],
-];
+], [
+    'socials' => [
+        'facebook' => 'Facebook',
+        'instagram' => 'Instagram',
+        'linkedin' => 'LinkedIn',
+        'twitter' => 'Twitter',
+    ],
+]);

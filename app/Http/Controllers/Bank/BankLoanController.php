@@ -22,7 +22,7 @@ class BankLoanController extends Controller
             $q->where('bank_user_id', $user->id);
         }])->latest();
 
-        // يمكن لاحقًا تضييق النتائج حسب البنك أو الحالة
+        // يمكن لاحقا تضييق النتائج حسب البنك أو الحالة
         if ($request->filled('status')) {
             $query->where('status', $request->get('status'));
         }
@@ -51,7 +51,7 @@ class BankLoanController extends Controller
         $profitRate = $data['profit_rate'];
         $termMonths = $data['term_months'];
 
-        // حساب تقريبي للقسط الشهري (بسيط فقط كمؤشر، يمكن تعديله لاحقًا)
+        // حساب تقريبي للقسط الشهري (بسيط فقط كمؤشر، يمكن تعديله لاحقا)
         $totalProfit = $amount * ($profitRate / 100) * ($termMonths / 12);
         $totalAmount = $amount + $totalProfit;
         $monthlyPayment = $termMonths > 0 ? $totalAmount / $termMonths : null;

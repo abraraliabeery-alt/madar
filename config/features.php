@@ -18,6 +18,7 @@ return [
     'facility_lifecycle_widgets' => env('FACILITY_LIFECYCLE_WIDGETS', false),
     'facility_nba_widget' => env('FACILITY_NBA_WIDGET', false),
     'facility_ui_v2' => env('FACILITY_UI_V2', false),
+    'facility_home_v2' => env('FACILITY_HOME_V2', false),
 
     'contracting_rebrand' => true,
 ];

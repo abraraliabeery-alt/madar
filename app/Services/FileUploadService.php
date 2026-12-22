@@ -24,7 +24,8 @@ class FileUploadService
         }
 
         // Generate unique filename
-        $filename = time() . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
+        // Extension from the file's real content, never the name the uploader chose (blocks .php/.html smuggling)
+        $filename = time() . '_' . Str::random(10) . '.' . ($file->extension() ?: 'bin');
 
         // Store file
         $filePath = $file->storeAs($path, $filename, 'public');

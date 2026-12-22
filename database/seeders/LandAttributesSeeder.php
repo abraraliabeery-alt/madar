@@ -6,7 +6,6 @@ use Illuminate\Database\Seeder;
 use App\Models\Attribute;
 use App\Models\AttributeTranslation;
 use App\Models\Category;
-use App\Models\ProductAttributeValue;
 
 class LandAttributesSeeder extends Seeder
 {
@@ -290,13 +289,13 @@ class LandAttributesSeeder extends Seeder
             }
         }
 
-        // حذف الخصائص القديمة غير المطلوبة للأرض نهائيًا
+        // حذف الخصائص القديمة غير المطلوبة للأرض نهائيا
         $oldAttributeIds = $landCategory->attributes()
             ->whereNotIn('key', array_column($attributes, 'key'))
             ->pluck('id');
 
         if ($oldAttributeIds->isNotEmpty()) {
-            ProductAttributeValue::whereIn('attribute_id', $oldAttributeIds)->delete();
+            \App\Models\AttributeValue::where('entity_type', 'product')->whereIn('attribute_id', $oldAttributeIds)->delete();
             AttributeTranslation::whereIn('attribute_id', $oldAttributeIds)->delete();
             Attribute::whereIn('id', $oldAttributeIds)->delete();
         }

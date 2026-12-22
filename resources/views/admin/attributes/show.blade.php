@@ -191,7 +191,7 @@
                                     @else
                                         <div class="text-center text-muted">
                                             <i class="fas fa-box-open fa-3x mb-3"></i>
-                                            <p>لا توجد عقارات تستخدم هذه الخاصية حالياً</p>
+                                            <p>لا توجد عقارات تستخدم هذه الخاصية حاليا</p>
                                         </div>
                                     @endif
                                 </div>

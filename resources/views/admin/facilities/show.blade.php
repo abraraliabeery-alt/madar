@@ -72,6 +72,16 @@
                                     </button>
                                 </form>
 
+                                @php($aiOn = \App\Support\FacilityAiAssistant::isEnabledFor($facility))
+                                <form action="{{ route('admin.facilities.toggle-ai-assistant', $facility) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn {{ $aiOn ? 'btn-outline-primary' : 'btn-primary' }} w-100">
+                                        <i class="fas fa-robot me-2"></i>
+                                        {{ $aiOn ? 'إيقاف المساعد الذكي' : 'تفعيل المساعد الذكي' }}
+                                    </button>
+                                    <div class="small text-muted mt-1 text-center">المساعد الذكي في لوحة المنشأة: {{ $aiOn ? 'مفعل' : 'مطفأ' }}</div>
+                                </form>
+
                                 <form action="{{ route('admin.facilities.destroy', $facility) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
@@ -318,9 +328,13 @@
                                         <tr>
                                             <td>{{ $booking->booking_number }}</td>
                                             <td>
+                                                @if($booking->user)
                                                 <a href="{{ route('admin.users.show', $booking->user) }}">
                                                     {{ $booking->user->name }}
                                                 </a>
+                                                @else
+                                                {{ $booking->name ?? '—' }}
+                                                @endif
                                             </td>
                                             <td>
                                                 <a href="{{ route('admin.products.show', $booking->product) }}">

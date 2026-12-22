@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Facility extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Models\Concerns\TranslatesFields;
 
     protected $fillable = [
         'name',
@@ -17,6 +17,10 @@ class Facility extends Model
         'phone',
         'email',
         'collection_target',
+        'notification_email',
+        'booking_advance_days',
+        'max_booking_duration',
+        'auto_approve_bookings',
         'website',
         'license_number',
         'license_expiry',
@@ -58,6 +62,14 @@ class Facility extends Model
         'linkedin_url',
         'meta_keywords',
         'meta_description',
+        'tax_number',
+        'saudi_ownership_pct', // نسبة ملكية السعوديين والخليجيين (للزكاة)
+        'accounting_framework', // ifrs_full | ifrs_sme
+        'fiscal_year_start_month', // 1..12
+        'established_year',
+        'commercial_register_number',
+        'contractor_classification',
+        'iban',
         'customization_settings',
     ];
 
@@ -80,11 +92,15 @@ class Facility extends Model
     {
         static::created(function (Facility $facility) {
             try {
+                $createdBy = $facility->owner_user_id
+                    ?? \Illuminate\Support\Facades\Auth::id()
+                    ?? \App\Models\User::orderBy('id')->value('id');
                 if (!ChartOfAccount::where('facility_id', $facility->id)->exists()) {
-                    ChartOfAccount::createDefaultAccounts($facility->id, $facility->owner_user_id);
+                    ChartOfAccount::createDefaultAccounts($facility->id, $createdBy);
                 }
+                \App\Support\ContractingLedger::ensureAll($facility->id);
                 if (!AccountingPeriod::where('facility_id', $facility->id)->exists()) {
-                    AccountingPeriod::createMonthlyPeriods(now()->year, $facility->id, $facility->owner_user_id);
+                    AccountingPeriod::createMonthlyPeriods(now()->year, $facility->id, $createdBy);
                 }
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::warning('Facility accounting seed failed: ' . $e->getMessage());
@@ -96,6 +112,27 @@ class Facility extends Model
     public function facilityCategory()
     {
         return $this->belongsTo(FacilityCategory::class);
+    }
+
+    /** The lines of business this company has switched on (see BusinessActivity). */
+    public function activities()
+    {
+        return $this->belongsToMany(BusinessActivity::class, 'facility_activities')->withTimestamps();
+    }
+
+    /** Active activity codes of this company, read once per model instance (the menu asks several times a page). */
+    private ?array $activeActivityCodes = null;
+
+    public function hasActivity(string $code): bool
+    {
+        $this->activeActivityCodes ??= $this->activities()->where('business_activities.is_active', true)->pluck('business_activities.code')->all();
+
+        return in_array($code, $this->activeActivityCodes, true);
+    }
+
+    public function forgetActivities(): void
+    {
+        $this->activeActivityCodes = null;
     }
 
     // Alias for backward compatibility in views expecting $facility->category
@@ -124,6 +161,30 @@ class Facility extends Model
     public function users()
     {
         return $this->belongsToMany(User::class, 'facility_user');
+    }
+
+    /** ifrs_full (full IFRS as endorsed by SOCPA) or ifrs_sme (IFRS for SMEs). Unset = ifrs_full. */
+    public function accountingFramework(): string
+    {
+        return $this->accounting_framework === 'ifrs_sme' ? 'ifrs_sme' : 'ifrs_full';
+    }
+
+    public function isSmeFramework(): bool
+    {
+        return $this->accountingFramework() === 'ifrs_sme';
+    }
+
+    /** First month of the company's fiscal year (1 = January). */
+    public function fiscalYearStartMonth(): int
+    {
+        $m = (int) $this->fiscal_year_start_month;
+
+        return $m >= 1 && $m <= 12 ? $m : 1;
+    }
+
+    public function isContractor(): bool
+    {
+        return $this->facilityCategory?->platform_mode === 'contracting';
     }
 
     public function products()
@@ -176,6 +237,26 @@ class Facility extends Model
         return $this->hasMany(Offer::class);
     }
 
+    /**
+     * Facility staff = linked users who are not client-only users
+     * (clients appear in facility_user for CRM but must not be assignable).
+     */
+    public function staff()
+    {
+        $clientRoleId = \Illuminate\Support\Facades\DB::table('roles')->where('name', 'client')->value('id');
+        $staffRoleIds = \Illuminate\Support\Facades\DB::table('roles')->whereIn('name', ['facility', 'admin', 'moderator'])->pluck('id');
+
+        return $this->users()->where(function ($q) use ($clientRoleId, $staffRoleIds) {
+            $q->whereDoesntHave('roles', fn ($r) => $r->where('roles.id', $clientRoleId))
+                ->orWhereHas('roles', fn ($r) => $r->whereIn('roles.id', $staffRoleIds));
+        });
+    }
+
+    public function executionBids()
+    {
+        return $this->hasMany(\App\Models\ExecutionBid::class, 'executor_facility_id');
+    }
+
     public function invoices()
     {
         return $this->hasMany(Invoice::class);
@@ -193,14 +274,30 @@ class Facility extends Model
 
     public function tasks()
     {
-        // Tasks are not directly related to facilities, so return empty query builder
-        // This prevents errors while maintaining the interface
-        return \App\Models\Task::whereRaw('1 = 0'); // Returns empty query builder
+        // Tasks have no facility_id: a task belongs to the facility when one of its
+        // users created it or is assigned to it (same scope as FacilityTaskController).
+        $userIds = $this->users()->pluck('users.id');
+
+        return \App\Models\Task::query()->where(function ($scope) use ($userIds) {
+            $scope->whereIn('created_by', $userIds)
+                ->orWhereHas('users', fn ($q) => $q->whereIn('users.id', $userIds));
+        });
+    }
+
+    /** Editable headings of the public site, one row per language. */
+    public function siteTexts()
+    {
+        return $this->hasMany(FacilitySiteTextTranslation::class);
     }
 
     public function translations()
     {
         return $this->hasMany(FacilityTranslation::class);
+    }
+
+    public function trName(): string
+    {
+        return $this->tr('name') ?: (string) $this->name;
     }
 
     public function roles()
@@ -315,7 +412,7 @@ class Facility extends Model
     public function getLogoUrlAttribute()
     {
         $logoPath = $this->getRawOriginal('logo_path');
-        return $logoPath ? asset('storage/' . $logoPath) : asset('images/default-facility.jpg');
+        return $logoPath ? asset('storage/' . $logoPath) : asset('images/madar-negotiation-logo.svg');
     }
 
     public function getLogoPathAttribute()
@@ -381,6 +478,19 @@ class Facility extends Model
         ];
     }
 
+    public function getHeroBackgroundUrlAttribute(): ?string
+    {
+        $value = $this->getRawOriginal('hero_background_value');
+        if (!$value) {
+            return null;
+        }
+        // القيم القديمة قد تكون URL كاملة؛ الجديدة مسار نسبي على قرص public
+        if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
+            return $value;
+        }
+        return asset('storage/' . $value);
+    }
+
     public function getHeroBackgroundStyleAttribute()
     {
         $hero = $this->customization['hero'];
@@ -389,7 +499,8 @@ class Facility extends Model
             case 'color':
                 return "background-color: {$hero['background_value']};";
             case 'image':
-                return "background-image: url('{$hero['background_value']}'); background-size: cover; background-position: center;";
+                $url = $this->hero_background_url;
+                return $url ? "background-image: url('{$url}'); background-size: cover; background-position: center;" : '';
             case 'gradient':
             default:
                 $primary = $this->primary_color ?? '#2563eb';
@@ -401,14 +512,21 @@ class Facility extends Model
     public function getFontFamilyValue($fontFamily)
     {
         $fontMap = [
-            'figtree' => "'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-            'inter' => "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-            'poppins' => "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", 
-            'roboto' => "'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif",
-            'open-sans' => "'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-            'lato' => "'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+            // Arabic-first fonts
+            'tajawal' => "'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif",
+            'almarai' => "'Almarai', 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif",
+            'ibm-plex-arabic' => "'IBM Plex Sans Arabic', 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif",
+            'readex' => "'Readex Pro', 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif",
+            'el-messiri' => "'El Messiri', 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif",
+            // Latin fonts (Arabic letters fall back to Tajawal)
+            'figtree' => "'Figtree', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+            'inter' => "'Inter', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+            'poppins' => "'Poppins', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", 
+            'roboto' => "'Roboto', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif",
+            'open-sans' => "'Open Sans', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+            'lato' => "'Lato', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
             'cairo' => "'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif",
-            'default' => "'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+            'default' => "'Tajawal', 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
         ];
         
         return $fontMap[$fontFamily] ?? $fontMap['default'];

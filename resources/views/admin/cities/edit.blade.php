@@ -11,17 +11,20 @@
                 @csrf
                 @method('PUT')
                 <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label">{{ __('admin.cities.name') }}</label>
-                        <input type="text" name="name" class="form-control" value="{{ old('name', $city->name) }}" required>
+                    <div class="col-12">
+                        @include('components.translations-repeater', [
+                            'locales' => config('locales.available', []),
+                            'namePrefix' => 'translations',
+                            'items' => \App\Support\Translations::items($city, ['name', 'description']),
+                            'fields' => [
+                                ['key' => 'name', 'label' => __('admin.cities.name'), 'requiredFirst' => true],
+                                ['key' => 'description', 'label' => __('admin.cities.description'), 'type' => 'textarea', 'rows' => 3],
+                            ],
+                        ])
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">{{ __('admin.cities.slug') }}</label>
                         <input type="text" name="slug" class="form-control" value="{{ old('slug', $city->slug) }}">
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">{{ __('admin.cities.description') }}</label>
-                        <textarea name="description" class="form-control" rows="3">{{ old('description', $city->description) }}</textarea>
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">{{ __('admin.cities.image_url') }}</label>

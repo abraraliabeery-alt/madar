@@ -1,6 +1,6 @@
 @extends('facility.layouts.app')
 
-@section('title', 'تعديل الحساب - ' . $account->account_name)
+@section('title', __('تعديل الحساب - ') . $account->account_name)
 
 @section('content')
 <div class="container mx-auto px-4 my-10">
@@ -9,15 +9,15 @@
             <div class="bg-white rounded-lg shadow-lg">
                 <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 rounded-t-lg">
                     <div class="flex justify-between items-center">
-                        <h4 class="text-lg font-semibold text-gray-800 mb-0">تعديل الحساب: {{ $account->account_name }}</h4>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-0">{{ __('تعديل الحساب:') }} {{ $account->account_name }}</h4>
                         <div class="flex space-x-2 rtl:space-x-reverse">
                             <a href="{{ route('facility.accounting.chart-of-accounts.show', $account) }}" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                 <i class="fas fa-eye"></i>
-                                <span>عرض</span>
+                                <span>{{ __('عرض') }}</span>
                             </a>
                             <a href="{{ route('facility.accounting.chart-of-accounts.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                 <i class="fas fa-arrow-right"></i>
-                                <span>العودة للقائمة</span>
+                                <span>{{ __('العودة للقائمة') }}</span>
                             </a>
                         </div>
                     </div>
@@ -32,21 +32,21 @@
                             <div>
                                 <div class="bg-white border border-gray-200 rounded-lg">
                                     <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 rounded-t-lg">
-                                        <h5 class="text-lg font-semibold text-gray-800 mb-0">المعلومات الأساسية</h5>
+                                        <h5 class="text-lg font-semibold text-gray-800 mb-0">{{ __('المعلومات الأساسية') }}</h5>
                                     </div>
                                     <div class="p-6">
                                         <div class="mb-4">
-                                            <label for="account_code" class="block text-sm font-medium text-gray-700 mb-2">كود الحساب <span class="text-red-500">*</span></label>
+                                            <label for="account_code" class="block text-sm font-medium text-gray-700 mb-2">{{ __('كود الحساب') }} <span class="text-red-500">*</span></label>
                                             <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('account_code') border-red-500 @enderror" 
                                                    id="account_code" name="account_code" value="{{ old('account_code', $account->account_code) }}" required>
                                             @error('account_code')
                                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                                             @enderror
-                                            <p class="mt-1 text-sm text-gray-500">يجب أن يكون فريداً وغير مكرر</p>
+                                            <p class="mt-1 text-sm text-gray-500">{{ __('يجب أن يكون فريدا وغير مكرر') }}</p>
                                         </div>
 
                                         <div class="mb-4">
-                                            <label for="account_name" class="block text-sm font-medium text-gray-700 mb-2">اسم الحساب <span class="text-red-500">*</span></label>
+                                            <label for="account_name" class="block text-sm font-medium text-gray-700 mb-2">{{ __('اسم الحساب') }} <span class="text-red-500">*</span></label>
                                             <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('account_name') border-red-500 @enderror" 
                                                    id="account_name" name="account_name" value="{{ old('account_name', $account->account_name) }}" required>
                                             @error('account_name')
@@ -55,10 +55,10 @@
                                         </div>
 
                                         <div class="mb-4">
-                                            <label for="account_type" class="block text-sm font-medium text-gray-700 mb-2">نوع الحساب <span class="text-red-500">*</span></label>
+                                            <label for="account_type" class="block text-sm font-medium text-gray-700 mb-2">{{ __('نوع الحساب') }} <span class="text-red-500">*</span></label>
                                             <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('account_type') border-red-500 @enderror" 
                                                     id="account_type" name="account_type" required>
-                                                <option value="">اختر نوع الحساب</option>
+                                                <option value="">{{ __('اختر نوع الحساب') }}</option>
                                                 @foreach($accountTypes as $key => $value)
                                                     <option value="{{ $key }}" {{ old('account_type', $account->account_type) == $key ? 'selected' : '' }}>
                                                         {{ $value }}
@@ -71,10 +71,10 @@
                                         </div>
 
                                         <div class="mb-4">
-                                            <label for="account_category" class="block text-sm font-medium text-gray-700 mb-2">فئة الحساب</label>
+                                            <label for="account_category" class="block text-sm font-medium text-gray-700 mb-2">{{ __('فئة الحساب') }}</label>
                                             <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('account_category') border-red-500 @enderror" 
                                                     id="account_category" name="account_category">
-                                                <option value="">اختر فئة الحساب</option>
+                                                <option value="">{{ __('اختر فئة الحساب') }}</option>
                                                 @foreach($accountCategories as $key => $value)
                                                     <option value="{{ $key }}" {{ old('account_category', $account->account_category) == $key ? 'selected' : '' }}>
                                                         {{ $value }}
@@ -87,10 +87,10 @@
                                         </div>
 
                                         <div class="mb-4">
-                                            <label for="parent_id" class="block text-sm font-medium text-gray-700 mb-2">الحساب الأب</label>
+                                            <label for="parent_id" class="block text-sm font-medium text-gray-700 mb-2">{{ __('الحساب الأب') }}</label>
                                             <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('parent_id') border-red-500 @enderror" 
                                                     id="parent_id" name="parent_id">
-                                                <option value="">بدون حساب أب</option>
+                                                <option value="">{{ __('بدون حساب أب') }}</option>
                                                 @foreach($parentAccounts as $parentAccount)
                                                     @if($parentAccount->id != $account->id)
                                                         <option value="{{ $parentAccount->id }}" {{ old('parent_id', $account->parent_id) == $parentAccount->id ? 'selected' : '' }}>
@@ -111,16 +111,16 @@
                             <div>
                                 <div class="bg-white border border-gray-200 rounded-lg">
                                     <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 rounded-t-lg">
-                                        <h5 class="text-lg font-semibold text-gray-800 mb-0">الإعدادات الإضافية</h5>
+                                        <h5 class="text-lg font-semibold text-gray-800 mb-0">{{ __('الإعدادات الإضافية') }}</h5>
                                     </div>
                                     <div class="p-6">
                                         <div class="mb-4">
-                                            <label for="normal_balance" class="block text-sm font-medium text-gray-700 mb-2">الرصيد الطبيعي <span class="text-red-500">*</span></label>
+                                            <label for="normal_balance" class="block text-sm font-medium text-gray-700 mb-2">{{ __('الرصيد الطبيعي') }} <span class="text-red-500">*</span></label>
                                             <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('normal_balance') border-red-500 @enderror" 
                                                     id="normal_balance" name="normal_balance" required>
-                                                <option value="">اختر الرصيد الطبيعي</option>
-                                                <option value="debit" {{ old('normal_balance', $account->normal_balance) == 'debit' ? 'selected' : '' }}>مدين</option>
-                                                <option value="credit" {{ old('normal_balance', $account->normal_balance) == 'credit' ? 'selected' : '' }}>دائن</option>
+                                                <option value="">{{ __('اختر الرصيد الطبيعي') }}</option>
+                                                <option value="debit" {{ old('normal_balance', $account->normal_balance) == 'debit' ? 'selected' : '' }}>{{ __('مدين') }}</option>
+                                                <option value="credit" {{ old('normal_balance', $account->normal_balance) == 'credit' ? 'selected' : '' }}>{{ __('دائن') }}</option>
                                             </select>
                                             @error('normal_balance')
                                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -128,22 +128,22 @@
                                         </div>
 
                                         <div class="mb-4">
-                                            <label for="opening_balance" class="block text-sm font-medium text-gray-700 mb-2">الرصيد الافتتاحي</label>
+                                            <label for="opening_balance" class="block text-sm font-medium text-gray-700 mb-2">{{ __('الرصيد الافتتاحي') }}</label>
                                             <div class="relative">
                                                 <input type="number" step="0.01" class="w-full px-3 py-2 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('opening_balance') border-red-500 @enderror" 
                                                        id="opening_balance" name="opening_balance" value="{{ old('opening_balance', $account->opening_balance) }}">
                                                 <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                                                    <span class="text-gray-500 text-sm">ر.س</span>
+                                                    <span class="text-gray-500 text-sm">{{ __('ر.س') }}</span>
                                                 </div>
                                             </div>
                                             @error('opening_balance')
                                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                                             @enderror
-                                            <p class="mt-1 text-sm text-gray-500">تغيير الرصيد الافتتاحي سيؤثر على الرصيد الحالي</p>
+                                            <p class="mt-1 text-sm text-gray-500">{{ __('تغيير الرصيد الافتتاحي سيؤثر على الرصيد الحالي') }}</p>
                                         </div>
 
                                         <div class="mb-4">
-                                            <label for="description" class="block text-sm font-medium text-gray-700 mb-2">وصف الحساب</label>
+                                            <label for="description" class="block text-sm font-medium text-gray-700 mb-2">{{ __('وصف الحساب') }}</label>
                                             <textarea class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('description') border-red-500 @enderror" 
                                                       id="description" name="description" rows="3">{{ old('description', $account->description) }}</textarea>
                                             @error('description')
@@ -156,7 +156,7 @@
                                                 <input class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" type="checkbox" id="is_active" name="is_active" value="1" 
                                                        {{ old('is_active', $account->is_active) ? 'checked' : '' }}>
                                                 <label class="mr-2 block text-sm text-gray-900" for="is_active">
-                                                    حساب نشط
+                                                    {{ __('حساب نشط') }}
                                                 </label>
                                             </div>
                                         </div>
@@ -167,10 +167,10 @@
                                                        {{ old('is_system', $account->is_system) ? 'checked' : '' }}
                                                        {{ $account->is_system ? 'disabled' : '' }}>
                                                 <label class="mr-2 block text-sm text-gray-900" for="is_system">
-                                                    حساب نظام (لا يمكن حذفه)
+                                                    {{ __('حساب نظام (لا يمكن حذفه)') }}
                                                 </label>
                                                 @if($account->is_system)
-                                                    <p class="mt-1 text-sm text-gray-500">هذا حساب نظام ولا يمكن تغيير نوعه</p>
+                                                    <p class="mt-1 text-sm text-gray-500">{{ __('هذا حساب نظام ولا يمكن تغيير نوعه') }}</p>
                                                 @endif
                                             </div>
                                         </div>
@@ -186,10 +186,10 @@
                                     <div class="flex">
                                         <i class="fas fa-exclamation-triangle text-yellow-400 mr-3 mt-1"></i>
                                         <div>
-                                            <h6 class="text-sm font-medium text-yellow-800">تحذير</h6>
+                                            <h6 class="text-sm font-medium text-yellow-800">{{ __('تحذير') }}</h6>
                                             <p class="text-sm text-yellow-700 mt-1">
-                                                هذا الحساب يحتوي على {{ $account->entries_count }} حركة محاسبية. 
-                                                تغيير نوع الحساب أو الرصيد الطبيعي قد يؤثر على التقارير المالية.
+                                                {{ __('هذا الحساب يحتوي على') }} {{ $account->entries_count }} {{ __('حركة محاسبية.') }} 
+                                                {{ __('تغيير نوع الحساب أو الرصيد الطبيعي قد يؤثر على التقارير المالية.') }}
                                             </p>
                                         </div>
                                     </div>
@@ -203,10 +203,10 @@
                                     <div class="flex">
                                         <i class="fas fa-info-circle text-blue-400 mr-3 mt-1"></i>
                                         <div>
-                                            <h6 class="text-sm font-medium text-blue-800">ملاحظة</h6>
+                                            <h6 class="text-sm font-medium text-blue-800">{{ __('ملاحظة') }}</h6>
                                             <p class="text-sm text-blue-700 mt-1">
-                                                هذا الحساب يحتوي على {{ $account->children_count }} حساب فرعي. 
-                                                تغيير نوع الحساب قد يؤثر على الحسابات الفرعية.
+                                                {{ __('هذا الحساب يحتوي على') }} {{ $account->children_count }} {{ __('حساب فرعي.') }} 
+                                                {{ __('تغيير نوع الحساب قد يؤثر على الحسابات الفرعية.') }}
                                             </p>
                                         </div>
                                     </div>
@@ -219,11 +219,11 @@
                             <div class="flex justify-end space-x-4 rtl:space-x-reverse">
                                 <a href="{{ route('facility.accounting.chart-of-accounts.show', $account) }}" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                     <i class="fas fa-times"></i>
-                                    <span>إلغاء</span>
+                                    <span>{{ __('إلغاء') }}</span>
                                 </a>
                                 <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg flex items-center space-x-2 rtl:space-x-reverse transition-colors">
                                     <i class="fas fa-save"></i>
-                                    <span>حفظ التعديلات</span>
+                                    <span>{{ __('حفظ التعديلات') }}</span>
                                 </button>
                             </div>
                         </div>
@@ -285,14 +285,14 @@
         
         if (!accountCode || !accountName || !accountType || !normalBalance) {
             e.preventDefault();
-            alert('يرجى ملء جميع الحقول المطلوبة');
+            alert(@js(__('يرجى ملء جميع الحقول المطلوبة')));
             return false;
         }
 
         // Check if account type is being changed and there are entries
         const originalAccountType = '{{ $account->account_type }}';
         if (accountType !== originalAccountType && {{ $account->entries_count }} > 0) {
-            if (!confirm('تغيير نوع الحساب قد يؤثر على التقارير المالية. هل أنت متأكد من المتابعة؟')) {
+            if (!confirm(@js(__('تغيير نوع الحساب قد يؤثر على التقارير المالية. هل أنت متأكد من المتابعة؟')))) {
                 e.preventDefault();
                 return false;
             }

@@ -51,13 +51,13 @@
                                         <div class="col-6">
                                             <strong>صافي التدفق النقدي:</strong><br>
                                             <span class="text-{{ ($summary['net_cash_flow'] ?? 0) >= 0 ? 'success' : 'danger' }} h5">
-                                                {{ $summary['net_cash_flow'] ?? '0.00' }} ر.س
+                                                {{ number_format((float) ($summary['net_cash_flow'] ?? 0), 2) }} ر.س
                                             </span>
                                         </div>
                                         <div class="col-6">
                                             <strong>الرصيد النهائي:</strong><br>
                                             <span class="text-{{ ($summary['ending_cash'] ?? 0) >= 0 ? 'success' : 'danger' }} h5">
-                                                {{ $summary['ending_cash'] ?? '0.00' }} ر.س
+                                                {{ number_format((float) ($summary['ending_cash'] ?? 0), 2) }} ر.س
                                             </span>
                                         </div>
                                     </div>
@@ -86,12 +86,12 @@
                                                 <!-- التدفق النقدي من الأنشطة التشغيلية -->
                                                 <tr class="table-primary">
                                                     <td><strong>التدفق النقدي من الأنشطة التشغيلية</strong></td>
-                                                    <td class="text-end"><strong>{{ $summary['operating_cash_flow'] ?? '0.00' }} ر.س</strong></td>
+                                                    <td class="text-end"><strong>{{ number_format((float) ($summary['operating_cash_flow'] ?? 0), 2) }} ر.س</strong></td>
                                                 </tr>
                                                 @if(isset($operatingFlows) && $operatingFlows->count() > 0)
                                                     @foreach($operatingFlows as $flow)
                                                         <tr>
-                                                            <td style="padding-left: 2rem;">{{ $flow->description }}</td>
+                                                            <td style="padding-left: 2rem;">{{ \App\Support\GeneratedText::show($flow->description) }}</td>
                                                             <td class="text-end {{ $flow->amount >= 0 ? 'text-success' : 'text-danger' }}">
                                                                 {{ $flow->amount >= 0 ? '+' : '' }}{{ number_format($flow->amount, 2) }} ر.س
                                                             </td>
@@ -102,12 +102,12 @@
                                                 <!-- التدفق النقدي من الأنشطة الاستثمارية -->
                                                 <tr class="table-info">
                                                     <td><strong>التدفق النقدي من الأنشطة الاستثمارية</strong></td>
-                                                    <td class="text-end"><strong>{{ $summary['investing_cash_flow'] ?? '0.00' }} ر.س</strong></td>
+                                                    <td class="text-end"><strong>{{ number_format((float) ($summary['investing_cash_flow'] ?? 0), 2) }} ر.س</strong></td>
                                                 </tr>
                                                 @if(isset($investingFlows) && $investingFlows->count() > 0)
                                                     @foreach($investingFlows as $flow)
                                                         <tr>
-                                                            <td style="padding-left: 2rem;">{{ $flow->description }}</td>
+                                                            <td style="padding-left: 2rem;">{{ \App\Support\GeneratedText::show($flow->description) }}</td>
                                                             <td class="text-end {{ $flow->amount >= 0 ? 'text-success' : 'text-danger' }}">
                                                                 {{ $flow->amount >= 0 ? '+' : '' }}{{ number_format($flow->amount, 2) }} ر.س
                                                             </td>
@@ -118,12 +118,12 @@
                                                 <!-- التدفق النقدي من الأنشطة التمويلية -->
                                                 <tr class="table-warning">
                                                     <td><strong>التدفق النقدي من الأنشطة التمويلية</strong></td>
-                                                    <td class="text-end"><strong>{{ $summary['financing_cash_flow'] ?? '0.00' }} ر.س</strong></td>
+                                                    <td class="text-end"><strong>{{ number_format((float) ($summary['financing_cash_flow'] ?? 0), 2) }} ر.س</strong></td>
                                                 </tr>
                                                 @if(isset($financingFlows) && $financingFlows->count() > 0)
                                                     @foreach($financingFlows as $flow)
                                                         <tr>
-                                                            <td style="padding-left: 2rem;">{{ $flow->description }}</td>
+                                                            <td style="padding-left: 2rem;">{{ \App\Support\GeneratedText::show($flow->description) }}</td>
                                                             <td class="text-end {{ $flow->amount >= 0 ? 'text-success' : 'text-danger' }}">
                                                                 {{ $flow->amount >= 0 ? '+' : '' }}{{ number_format($flow->amount, 2) }} ر.س
                                                             </td>
@@ -134,19 +134,19 @@
                                                 <!-- صافي التدفق النقدي -->
                                                 <tr class="table-{{ ($summary['net_cash_flow'] ?? 0) >= 0 ? 'success' : 'danger' }}">
                                                     <td><strong>صافي التدفق النقدي</strong></td>
-                                                    <td class="text-end"><strong>{{ $summary['net_cash_flow'] ?? '0.00' }} ر.س</strong></td>
+                                                    <td class="text-end"><strong>{{ number_format((float) ($summary['net_cash_flow'] ?? 0), 2) }} ر.س</strong></td>
                                                 </tr>
 
                                                 <!-- الرصيد النقدي في بداية الفترة -->
                                                 <tr class="table-light">
                                                     <td><strong>الرصيد النقدي في بداية الفترة</strong></td>
-                                                    <td class="text-end"><strong>{{ $summary['beginning_cash'] ?? '0.00' }} ر.س</strong></td>
+                                                    <td class="text-end"><strong>{{ number_format((float) ($summary['beginning_cash'] ?? 0), 2) }} ر.س</strong></td>
                                                 </tr>
 
                                                 <!-- الرصيد النقدي في نهاية الفترة -->
                                                 <tr class="table-{{ ($summary['ending_cash'] ?? 0) >= 0 ? 'success' : 'danger' }}">
                                                     <td><strong>الرصيد النقدي في نهاية الفترة</strong></td>
-                                                    <td class="text-end"><strong>{{ $summary['ending_cash'] ?? '0.00' }} ر.س</strong></td>
+                                                    <td class="text-end"><strong>{{ number_format((float) ($summary['ending_cash'] ?? 0), 2) }} ر.س</strong></td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -168,7 +168,7 @@
                                         <div class="d-flex justify-content-between">
                                             <span>التشغيلية</span>
                                             <span class="text-{{ ($summary['operating_cash_flow'] ?? 0) >= 0 ? 'success' : 'danger' }}">
-                                                {{ $summary['operating_cash_flow'] ?? '0.00' }} ر.س
+                                                {{ number_format((float) ($summary['operating_cash_flow'] ?? 0), 2) }} ر.س
                                             </span>
                                         </div>
                                         <div class="progress mt-1" style="height: 8px;">
@@ -180,7 +180,7 @@
                                         <div class="d-flex justify-content-between">
                                             <span>الاستثمارية</span>
                                             <span class="text-{{ ($summary['investing_cash_flow'] ?? 0) >= 0 ? 'success' : 'danger' }}">
-                                                {{ $summary['investing_cash_flow'] ?? '0.00' }} ر.س
+                                                {{ number_format((float) ($summary['investing_cash_flow'] ?? 0), 2) }} ر.س
                                             </span>
                                         </div>
                                         <div class="progress mt-1" style="height: 8px;">
@@ -192,7 +192,7 @@
                                         <div class="d-flex justify-content-between">
                                             <span>التمويلية</span>
                                             <span class="text-{{ ($summary['financing_cash_flow'] ?? 0) >= 0 ? 'success' : 'danger' }}">
-                                                {{ $summary['financing_cash_flow'] ?? '0.00' }} ر.س
+                                                {{ number_format((float) ($summary['financing_cash_flow'] ?? 0), 2) }} ر.س
                                             </span>
                                         </div>
                                         <div class="progress mt-1" style="height: 8px;">
@@ -211,15 +211,15 @@
                                 <div class="card-body">
                                     <div class="mb-2">
                                         <small class="text-muted">نسبة التدفق النقدي التشغيلي:</small>
-                                        <div class="fw-bold">{{ $summary['operating_cash_ratio'] ?? '0.00' }}%</div>
+                                        <div class="fw-bold">{{ number_format((float) ($summary['operating_cash_ratio'] ?? 0), 2) }}%</div>
                                     </div>
                                     <div class="mb-2">
                                         <small class="text-muted">نسبة التدفق النقدي الحر:</small>
-                                        <div class="fw-bold">{{ $summary['free_cash_flow_ratio'] ?? '0.00' }}%</div>
+                                        <div class="fw-bold">{{ number_format((float) ($summary['free_cash_flow_ratio'] ?? 0), 2) }}%</div>
                                     </div>
                                     <div class="mb-2">
                                         <small class="text-muted">نسبة التدفق النقدي إلى الإيرادات:</small>
-                                        <div class="fw-bold">{{ $summary['cash_flow_to_revenue_ratio'] ?? '0.00' }}%</div>
+                                        <div class="fw-bold">{{ number_format((float) ($summary['cash_flow_to_revenue_ratio'] ?? 0), 2) }}%</div>
                                     </div>
                                 </div>
                             </div>

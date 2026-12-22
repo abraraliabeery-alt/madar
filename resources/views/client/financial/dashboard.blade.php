@@ -7,7 +7,7 @@
     <div class="col-12">
         <div class="d-flex justify-content-between align-items-center">
             <div>
-                <h2 class="mb-1">مرحباً، {{ Auth::user()->name }}</h2>
+                <h2 class="mb-1">مرحبا، {{ Auth::user()->name }}</h2>
                 <p class="text-muted mb-0">إليك نظرة عامة على حالتك المالية</p>
             </div>
             <div class="text-end">
@@ -280,7 +280,7 @@
                         <small class="text-info">
                             @switch($payment->payment_method)
                                 @case('cash')
-                                    نقداً
+                                    نقدا
                                     @break
                                 @case('bank_transfer')
                                     تحويل بنكي

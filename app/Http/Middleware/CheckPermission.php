@@ -23,9 +23,9 @@ class CheckPermission
 
         $user = Auth::user();
 
-        // Check if user has any of the required permissions
+        // Check if user has any of the required permissions (facility job roles are scoped to their facility)
         foreach ($permissions as $permission) {
-            if ($user->hasPermission($permission)) {
+            if (\App\Support\FacilityAccess::can($user, $permission) || $user->hasPermission($permission)) {
                 return $next($request);
             }
         }

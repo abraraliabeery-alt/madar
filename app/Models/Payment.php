@@ -8,7 +8,36 @@ use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
-    use HasFactory, SoftDeletes;
+    use \App\Models\Concerns\Auditable;
+    use HasFactory, SoftDeletes, Concerns\GuardsClosedPeriods;
+
+    protected static function booted(): void
+    {
+        // Every confirmed payment gets its numbered receipt / payment voucher automatically
+        static::saved(function (Payment $payment) {
+            if (($payment->getAttributes()['status'] ?? null) !== 'confirmed' || !($payment->wasRecentlyCreated || $payment->wasChanged('status'))) {
+                return;
+            }
+            if (!ChartOfAccount::forCode((int) $payment->facility_id, '1100') && !ChartOfAccount::forCode((int) $payment->facility_id, '1200')) {
+                return;
+            }
+            app(\App\Services\AccountingControlsService::class)->voucherForPayment($payment);
+        });
+    }
+    public function periodDate()
+    {
+        return $this->payment_date ?? now();
+    }
+
+    public function originalPeriodDate()
+    {
+        return $this->getOriginal('payment_date');
+    }
+
+    public function lockedFields(): array
+    {
+        return ['amount', 'payment_date', 'status', 'invoice_id', 'contract_id', 'facility_id', 'processing_fee', 'discount_applied'];
+    }
 
     protected $fillable = [
         'invoice_id',
@@ -101,12 +130,22 @@ class Payment extends Model
     // Accessors
     public function getFormattedAmountAttribute()
     {
-        return number_format($this->amount, 2) . ' ريال';
+        return number_format($this->amount, 2) . __(' ريال');
     }
 
     // Methods
+    /** The stored status (the accessor may return a polymorphic Status model instead). */
+    public function rawStatus(): ?string
+    {
+        return $this->getAttributes()['status'] ?? null;
+    }
+
     public function confirm()
     {
+        // A second click (or a retried request) must not add the money to the invoice twice
+        if ($this->rawStatus() === 'confirmed') {
+            return;
+        }
         $this->status = 'confirmed';
         $this->save();
 
@@ -123,23 +162,62 @@ class Payment extends Model
         }
     }
 
+    /**
+     * A pending payment that never arrived is simply marked failed. A confirmed one
+     * (e.g. a cheque that bounced after it was recorded) is undone in full: see undoReceipt().
+     */
     public function fail()
     {
+        if ($this->rawStatus() === 'confirmed') {
+            $this->undoReceipt('failed', __('شيك مرتجع / دفعة مرفوضة'));
+            return;
+        }
         $this->status = 'failed';
         $this->save();
     }
 
     public function refund()
     {
-        $this->status = 'refunded';
-        $this->save();
-
-        // تحديث الفاتورة
-        if ($this->invoice) {
-            $this->invoice->paid_amount -= $this->amount;
-            $this->invoice->calculateRemainingAmount();
-            $this->invoice->save();
+        if ($this->rawStatus() !== 'confirmed') {
+            throw new \DomainException(__('لا يمكن استرداد دفعة غير مؤكدة'));
         }
+        $this->undoReceipt('refunded', __('استرداد دفعة'));
+    }
+
+    /**
+     * Undo a confirmed receipt: reverse its ledger entries on today's date (the original
+     * period may already be closed), put the amount back on the invoice, and void its voucher.
+     */
+    public function undoReceipt(string $newStatus, string $reason): void
+    {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($newStatus, $reason) {
+            $fresh = self::whereKey($this->id)->lockForUpdate()->firstOrFail();
+            if ($fresh->rawStatus() !== 'confirmed') {
+                throw new \DomainException(__('الدفعة ليست مؤكدة'));
+            }
+            // Supplier payments post on the payables side (from the purchase order), not as a customer receipt
+            if ($this->invoice?->invoice_type === \App\Services\FinancialStatsService::PURCHASE_TYPE) {
+                throw new \DomainException(__('هذه دفعة لمورد؛ تعالج من أمر الشراء وليس كاسترداد عميل'));
+            }
+
+            $this->reverseAccountingEntries($reason);
+
+            // status is a locked field in a closed period: the reversal above is dated today, so update quietly
+            self::whereKey($this->id)->update(['status' => $newStatus, 'updated_at' => now()]);
+            $this->setRawAttributes(array_merge($this->getAttributes(), ['status' => $newStatus]), true);
+
+            if ($invoice = $this->invoice) {
+                $invoice->paid_amount = max(0, round((float) $invoice->paid_amount - (float) $this->amount, 2));
+                $invoice->calculateRemainingAmount();
+                if ($invoice->status === 'paid' && $invoice->remaining_amount > 0) {
+                    $invoice->status = $invoice->due_date && now()->toDateString() > \Carbon\Carbon::parse($invoice->due_date)->toDateString() ? 'overdue' : 'sent';
+                }
+                $invoice->saveQuietly();
+            }
+
+            Voucher::where('payment_id', $this->id)->where('status', '!=', 'void')
+                ->update(['status' => 'void', 'voided_at' => now()]);
+        });
     }
 
     public function isConfirmed()
@@ -167,20 +245,39 @@ class Payment extends Model
      */
     public function createAccountingEntries()
     {
-        // تقليل الذمم
-        AccountingEntry::createReceivableEntry(
-            -$this->amount,
-            "دفعة مستلمة - {$this->reference_number}",
-            $this->contract_id,
-            $this->facility_id,
-            'payment',
-            $this->id
-        );
+        return \App\Services\JournalService::batch(fn () => $this->postLedgerLines(), ['reference_type' => 'payment', 'reference_id' => $this->id, 'description' => __('دفعة مستلمة') . ' ' . $this->reference_number]);
+    }
 
-        // إضافة النقدية
+    private function postLedgerLines()
+    {
+        // Once only, and only for money actually received (a pending cheque is not cash yet)
+        if (($this->getAttributes()['status'] ?? null) !== 'confirmed'
+            || $this->ownEntries()->exists()) {
+            return;
+        }
+
+        // تقليل الذمم — قيد دائن على حساب العملاء بتاريخ الدفعة (نفس تاريخ قيد النقدية، فالقيد متوازن في كل فترة)
+        $receivable = ChartOfAccount::forCode((int) ($this->facility_id), '1300');
+        AccountingEntry::create([
+            'entry_type' => 'credit',
+            'account_id' => $receivable?->id,
+            'account_type' => 'asset',
+            'amount' => $this->amount,
+            'description' => "دفعة مستلمة - {$this->reference_number}",
+            'contract_id' => $this->contract_id,
+            'facility_id' => $this->facility_id,
+            'reference_type' => 'payment',
+            'reference_id' => $this->id,
+            'entry_date' => $this->payment_date,
+        ]);
+
+        // إضافة النقدية — على حساب الصندوق (1100) للنقد، والبنك (1200) لغيره، عشان تظهر في التسوية البنكية
+        $cashAccountId = ChartOfAccount::forCode((int) ($this->facility_id), $this->payment_method === 'cash' ? '1100' : '1200')?->id
+            ?? ChartOfAccount::forCode((int) ($this->facility_id), '1100')?->id;
         AccountingEntry::create([
             'entry_type' => 'debit',
-            'account_type' => 'cash',
+            'account_id' => $cashAccountId,
+            'account_type' => $cashAccountId ? 'asset' : 'cash',
             'amount' => $this->amount,
             'description' => "نقدية - دفعة {$this->reference_number}",
             'contract_id' => $this->contract_id,
@@ -191,48 +288,62 @@ class Payment extends Model
         ]);
 
         // إذا كان هناك رسوم معالجة
+        // The gateway/bank keeps the fee: expense on one side, less money in the bank on the other
         if ($this->processing_fee > 0) {
-            AccountingEntry::create([
-                'entry_type' => 'debit',
-                'account_type' => 'expense',
-                'amount' => $this->processing_fee,
-                'description' => "رسوم معالجة - {$this->reference_number}",
-                'contract_id' => $this->contract_id,
-                'facility_id' => $this->facility_id,
-                'reference_type' => 'payment',
-                'reference_id' => $this->id,
-                'entry_date' => $this->payment_date,
-            ]);
+            $feeAccountId = ChartOfAccount::forCode((int) ($this->facility_id), \App\Support\ContractingLedger::code((int) $this->facility_id, 'overheads'))?->id;
+            foreach ([['debit', $feeAccountId, 'expense'], ['credit', $cashAccountId, 'asset']] as [$side, $accountId, $type]) {
+                AccountingEntry::create([
+                    'entry_type' => $side,
+                    'account_id' => $accountId,
+                    'account_type' => $type,
+                    'amount' => $this->processing_fee,
+                    'description' => "رسوم معالجة - {$this->reference_number}",
+                    'contract_id' => $this->contract_id,
+                    'facility_id' => $this->facility_id,
+                    'reference_type' => 'payment',
+                    'reference_id' => $this->id,
+                    'entry_date' => $this->payment_date,
+                ]);
+            }
         }
     }
 
     /**
      * Reverse accounting entries for refund
      */
-    public function reverseAccountingEntries()
+    /** The ledger lines this customer payment posted (supplier payments share the reference_type, so match by text too). */
+    public function ownEntries()
     {
-        // عكس تقليل الذمم
-        AccountingEntry::createReceivableEntry(
-            $this->amount,
-            "استرداد - {$this->reference_number}",
-            $this->contract_id,
-            $this->facility_id,
-            'refund',
-            $this->id
-        );
+        return AccountingEntry::where('facility_id', $this->facility_id)
+            ->where('reference_type', 'payment')->where('reference_id', $this->id)
+            ->where(fn ($q) => $q->where('description', 'like', 'نقدية - دفعة%')
+                ->orWhere('description', 'like', 'دفعة مستلمة%')
+                ->orWhere('description', 'like', 'رسوم معالجة%'));
+    }
 
-        // عكس إضافة النقدية
-        AccountingEntry::create([
-            'entry_type' => 'credit',
-            'account_type' => 'cash',
-            'amount' => $this->amount,
-            'description' => "استرداد نقدية - {$this->reference_number}",
-            'contract_id' => $this->contract_id,
-            'facility_id' => $this->facility_id,
-            'reference_type' => 'refund',
-            'reference_id' => $this->id,
-            'entry_date' => now()->toDateString(),
-        ]);
+    /**
+     * Mirror every line the payment posted, dated today, on the same accounts — so the bank
+     * account, the receivable and the bank reconciliation all see the money leave again.
+     */
+    public function reverseAccountingEntries(?string $reason = null)
+    {
+        $reason = $reason ?: __('استرداد دفعة');
+        \App\Services\JournalService::batch(fn () => $this->ownEntries()->where('is_reversed', false)->get()->each(function (AccountingEntry $e) use ($reason) {
+            AccountingEntry::create([
+                'entry_type' => $e->entry_type === 'debit' ? 'credit' : 'debit',
+                'account_id' => $e->account_id,
+                'account_type' => $e->account_type,
+                'amount' => $e->amount,
+                'description' => $reason . ' — ' . $e->description,
+                'contract_id' => $e->contract_id,
+                'facility_id' => $e->facility_id,
+                'reference_type' => 'payment_reversal',
+                'reference_id' => $this->id,
+                'entry_date' => now()->toDateString(),
+            ]);
+            $e->account?->updateBalance($e->amount, $e->entry_type === 'debit' ? 'credit' : 'debit');
+            $e->forceFill(['is_reversed' => true, 'reversed_by' => \Illuminate\Support\Facades\Auth::id(), 'reversed_at' => now(), 'reversal_reason' => $reason])->saveQuietly();
+        }), ['reference_type' => 'payment_reversal', 'reference_id' => $this->id, 'description' => $reason]);
     }
 
     /**
@@ -272,11 +383,11 @@ class Payment extends Model
     public function getPaymentMethodDisplayName()
     {
         $methods = [
-            'cash' => 'نقداً',
-            'bank_transfer' => 'تحويل بنكي',
-            'credit_card' => 'بطاقة ائتمان',
-            'check' => 'شيك',
-            'online' => 'دفع إلكتروني',
+            'cash' => __('نقدا'),
+            'bank_transfer' => __('تحويل بنكي'),
+            'credit_card' => __('بطاقة ائتمان'),
+            'check' => __('شيك'),
+            'online' => __('دفع إلكتروني'),
         ];
 
         return $methods[$this->payment_method] ?? $this->payment_method;

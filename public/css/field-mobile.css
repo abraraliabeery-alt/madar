@@ -1,0 +1,40 @@
+/*
+ * Field screens on a phone (site staff): bigger touch targets, no iOS zoom on focus,
+ * tables that scroll sideways instead of squeezing, and wide form grids folded to two columns.
+ * Applies only inside .field-screen (and the field tiles), so office pages are untouched.
+ */
+.field-tile {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 6.5rem; padding: 1rem .75rem; border-radius: 1rem; color: #fff !important;
+    font-weight: 700; text-align: center; text-decoration: none !important; box-shadow: 0 1px 3px rgba(0,0,0,.15);
+    -webkit-tap-highlight-color: transparent; transition: transform .1s;
+}
+.field-tile:active { transform: scale(.97); }
+
+@media (max-width: 767.98px) {
+    .field-screen input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),
+    .field-screen select,
+    .field-screen textarea {
+        min-height: 44px; font-size: 16px !important; /* 16px stops iOS from zooming the page */
+    }
+    .field-screen button, .field-screen .btn, .field-screen a.btn { min-height: 44px; padding-inline: .9rem; }
+    .field-screen .btn-sm { min-height: 40px; }
+    .field-screen input[type=checkbox], .field-screen input[type=radio] { width: 1.35rem; height: 1.35rem; }
+
+    /* Tables keep their columns and scroll sideways */
+    .field-screen table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
+
+    /* 4–6 column form grids → two columns; three columns → one */
+    .field-screen .md\:grid-cols-4, .field-screen .md\:grid-cols-5, .field-screen .md\:grid-cols-6,
+    .field-screen .grid-cols-6, .field-screen .grid-cols-5, .field-screen .grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .field-screen .grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+
+    /* Tab chips scroll in one row instead of wrapping into a wall of buttons */
+    .field-screen [data-field-tabs] { flex-wrap: nowrap !important; overflow-x: auto; padding-bottom: .25rem; }
+    .field-screen [data-field-tabs] > * { flex: 0 0 auto; }
+
+    /* The main save button of a long form stays reachable */
+    .field-screen .field-sticky { position: sticky; bottom: 0; z-index: 20; background: inherit; padding-block: .5rem; }
+    .field-screen .container { padding-inline: .75rem !important; }
+    .field-screen h1 { font-size: 1.3rem; }
+}

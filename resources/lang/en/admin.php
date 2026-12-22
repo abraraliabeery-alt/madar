@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
 
     /*
     |--------------------------------------------------------------------------
@@ -70,9 +70,19 @@ return [
         'period_today' => 'Today',
         'period_week' => 'This week',
         'period_month' => 'This month',
-        'chart_title' => 'Bookings & revenue — last 12 months',
+        'chart_title' => 'Bookings & collections — last 12 months',
         'chart_bookings' => 'Bookings',
-        'chart_revenue' => 'Revenue',
+        'chart_revenue' => 'Collected',
+        'chart_empty' => 'No bookings or confirmed payments in the last 12 months.',
+        'new_in_period' => '+:count new · :period',
+        'collected' => 'Collected',
+        'collected_hint' => 'Total of confirmed payments',
+        'currency' => 'SAR',
+        'active_contracts' => 'Active contracts',
+        'draft_contracts' => ':count drafts awaiting approval',
+        'overdue_invoices' => 'Overdue invoices',
+        'pending_payments' => 'Payments awaiting confirmation',
+        'amount_due' => 'Totalling :amount SAR',
     ],
 
     'roles' => [
@@ -834,4 +844,28 @@ return [
     'active_features' => 'Active Features',
     'features_with_products' => 'Features with Products',
     'top_features' => 'Top Features',
-];
+
+    // Shared short labels used across admin pages
+    'active' => 'Active',
+    'all_facilities' => 'All facilities',
+    'back' => 'Back',
+    'change_password' => 'Change password',
+    'description' => 'Description',
+    'edit' => 'Edit',
+    'export' => 'Export',
+    'facility' => 'Facility',
+    'featured' => 'Featured',
+    'filter' => 'Filter',
+    'inactive' => 'Inactive',
+    'no_data' => 'No data',
+    'price' => 'Price',
+    'product' => 'Product',
+    'save' => 'Save',
+    'search' => 'Search',
+    'type' => 'Type',
+    'view' => 'View',
+], [
+    'categories' => [
+        'main_category' => 'Main category (no parent)',
+    ],
+]);

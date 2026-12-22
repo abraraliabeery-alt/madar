@@ -12,23 +12,23 @@ class FacilityCategorySeeder extends Seeder
      */
     public function run(): void
     {
-        $names = [
-            'مقاول تنفيذ',
-            'مكتب هندسي',
-            'استشاري هندسي',
-            'مطور عقاري',
-            'مورد',
-            'تشغيل وصيانة',
-            'تصميم داخلي',
-            'إدارة مشاريع',
-            'إشراف هندسي',
-            'مقاولات عامة',
+        $categories = [
+            'مقاول تنفيذ' => 'contracting',
+            'مكتب هندسي' => 'contracting',
+            'استشاري هندسي' => 'contracting',
+            'مطور عقاري' => 'real_estate',
+            'مورد' => 'contracting',
+            'تشغيل وصيانة' => 'contracting',
+            'تصميم داخلي' => 'contracting',
+            'إدارة مشاريع' => 'contracting',
+            'إشراف هندسي' => 'contracting',
+            'مقاولات عامة' => 'contracting',
         ];
 
-        FacilityCategory::query()->whereNotIn('name', $names)->delete();
+        FacilityCategory::query()->whereNotIn('name', array_keys($categories))->delete();
 
         $order = 1;
-        foreach ($names as $name) {
+        foreach ($categories as $name => $mode) {
             FacilityCategory::updateOrCreate(
                 ['name' => $name],
                 [
@@ -37,6 +37,7 @@ class FacilityCategorySeeder extends Seeder
                     'icon' => null,
                     'is_active' => true,
                     'is_featured' => $order <= 6,
+                    'platform_mode' => $mode,
                     'order' => $order,
                     'sort_order' => $order,
                 ]

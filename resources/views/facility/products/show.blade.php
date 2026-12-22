@@ -11,10 +11,12 @@
             <p class="text-gray-600 mt-1">{{ __('facility.products.product_details_subtitle') }}</p>
         </div>
         <div class="flex items-center space-x-3 space-x-reverse mt-4 sm:mt-0">
+            <a href="{{ route('facility.products.gallery', $product) }}">{{ __('معرض الصور') }}</a>
+            <a href="{{ route('facility.products.comments', $product) }}">{{ __('تعليقات المنتج') }}</a>
             <a href="{{ route('facility.products.manage', $product) }}"
                class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition duration-200 inline-flex items-center">
                 <i class="fas fa-sitemap ml-2"></i>
-                لوحة الإدارة
+                {{ __('لوحة الإدارة') }}
             </a>
             <a href="{{ route('facility.products.edit', $product) }}"
                class="bg-yellow-600 hover:bg-yellow-700 text-white font-medium py-2 px-4 rounded-md transition duration-200 inline-flex items-center">
@@ -58,7 +60,7 @@
                         <p class="text-gray-900">{{ $product->getTranslatedTitle() ?: $product->address }}</p>
                     </div>
                     
-                    @if($product->additional_info)
+                    @if(is_string($product->additional_info) && $product->additional_info !== '')
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('facility.products.description') }}</label>
                             <p class="text-gray-900 whitespace-pre-line">{{ $product->additional_info }}</p>
@@ -71,7 +73,7 @@
                             <p class="text-gray-900">
                                 @if($product->category)
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                        {{ $product->category->getTranslatedName('ar') }}
+                                        {{ $product->category->getTranslatedName() }}
                                     </span>
                                 @else
                                     <span class="text-gray-500">{{ __('facility.products.not_set') }}</span>
@@ -107,7 +109,7 @@
                                 @else
                                     <span class="text-3xl font-bold text-gray-900">{{ number_format($lowestSalePrice, 0) }} - {{ number_format($highestSalePrice, 0) }}</span>
                                 @endif
-                                <span class="text-lg text-gray-600">ريال</span>
+                                <span class="text-lg text-gray-600">{{ __('ريال') }}</span>
                             </div>
                             
                             @if($saleOffers->where('is_featured', true)->count() > 0)
@@ -137,7 +139,7 @@
                             
                             <div class="flex items-baseline space-x-2 space-x-reverse mb-2">
                                 <span class="text-3xl font-bold text-gray-900">{{ number_format($lowestRentPrice, 0) }}</span>
-                                <span class="text-lg text-gray-600">ريال</span>
+                                <span class="text-lg text-gray-600">{{ __('ريال') }}</span>
                             </div>
                             <p class="text-sm text-gray-600 mb-3">{{ $rentLabels[$rentType] ?? $rentType }}</p>
                         @endif
@@ -183,7 +185,7 @@
                                                 <div class="flex-1">
                                                     <div class="flex items-center space-x-2 space-x-reverse mb-2">
                                                         <span class="text-xl font-bold {{ $offer->is_featured ? 'text-blue-600' : 'text-green-600' }}">
-                                                            {{ number_format($offer->price, 0) }} ريال
+                                                            {{ number_format($offer->price, 0) }} {{ __('ريال') }}
                                                         </span>
                                                         @if($offer->is_featured)
                                                             <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
@@ -196,12 +198,12 @@
                                                     @if($offer->deposit_amount)
                                                         <div class="flex items-center text-sm text-gray-600 mb-2">
                                                             <i class="fas fa-hand-holding-usd ml-1"></i>
-                                                            {{ __('facility.products.deposit') }}: {{ number_format($offer->deposit_amount, 0) }} ريال
+                                                            {{ __('facility.products.deposit') }}: {{ number_format($offer->deposit_amount, 0) }} {{ __('ريال') }}
                                                         </div>
                                                     @endif
                                                     
-                                                    @if($offer->getTranslatedTitle('ar'))
-                                                        <p class="text-sm text-gray-700 mb-2">{{ $offer->getTranslatedTitle('ar') }}</p>
+                                                    @if($offer->getTranslatedTitle())
+                                                        <p class="text-sm text-gray-700 mb-2">{{ $offer->getTranslatedTitle() }}</p>
                                                     @endif
                                                     
                                                     <div class="flex space-x-2 space-x-reverse">
@@ -266,19 +268,19 @@
                                                     
                                                     @if($minPrice == $maxPrice)
                                                         <div class="text-xl font-bold text-{{ $config['color'] }}-600 mb-2">
-                                                            {{ number_format($minPrice, 0) }} ريال
+                                                            {{ number_format($minPrice, 0) }} {{ __('ريال') }}
                                                         </div>
                                                     @else
                                                         <div class="text-xl font-bold text-{{ $config['color'] }}-600 mb-2">
                                                             {{ __('facility.products.price_from') }} {{ number_format($minPrice, 0) }}
                                                             <br>
-                                                            {{ __('facility.products.price_to') }} {{ number_format($maxPrice, 0) }} ريال
+                                                            {{ __('facility.products.price_to') }} {{ number_format($maxPrice, 0) }} {{ __('ريال') }}
                                                         </div>
                                                     @endif
                                                     
                                                     <div class="space-y-2">
                                                         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-{{ $config['color'] }}-100 text-{{ $config['color'] }}-800">
-                                                            {{ $typeOffers->count() }} {{ $typeOffers->count() == 1 ? 'عرض' : 'عروض' }}
+                                                            {{ $typeOffers->count() }} {{ $typeOffers->count() == 1 ? __('عرض') : __('عروض') }}
                                                         </span>
                                                         
                                                         @if($typeOffers->where('is_featured', true)->count() > 0)
@@ -317,33 +319,16 @@
                             <div class="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-full mb-4">
                                 <i class="fas fa-tag text-gray-400 text-3xl"></i>
                             </div>
-                            <h4 class="text-2xl font-semibold text-gray-800 mb-2">{{ __('facility.products.price_on_request') }}</h4>
-                            <p class="text-gray-600 mb-6 max-w-md mx-auto">{{ __('facility.products.contact_for_pricing_description') }}</p>
+                            <h4 class="text-2xl font-semibold text-gray-800 mb-2">{{ __('لا يوجد عرض سعر على هذا العنصر بعد') }}</h4>
+                            <p class="text-gray-600 mb-6 max-w-md mx-auto">{{ __('أضف عرض بيع أو إيجار ليظهر سعره للعملاء') }}</p>
                         </div>
-                        
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-center space-x-4 space-x-reverse text-sm text-gray-600">
-                                <div class="flex items-center">
-                                    <i class="fas fa-phone text-green-600 ml-2"></i>
-                                    {{ __('facility.products.call_for_price') }}
-                                </div>
-                                <div class="flex items-center">
-                                    <i class="fas fa-envelope text-blue-600 ml-2"></i>
-                                    {{ __('facility.products.email_for_price') }}
-                                </div>
-                            </div>
-                            
-                            <div class="flex space-x-4 space-x-reverse justify-center">
-                                <a href="{{ route('facility.offers.create', ['product_id' => $product->id]) }}" 
-                                   class="inline-flex items-center px-6 py-3 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition duration-200">
-                                    <i class="fas fa-plus ml-2"></i>
-                                    {{ __('facility.offers.create_offer') }}
-                                </a>
-                                <button class="inline-flex items-center px-6 py-3 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition duration-200">
-                                    <i class="fas fa-phone ml-2"></i>
-                                    {{ __('facility.products.contact_now') }}
-                                </button>
-                            </div>
+
+                        <div class="flex justify-center">
+                            <a href="{{ route('facility.offers.create', ['product_id' => $product->id]) }}"
+                               class="inline-flex items-center px-6 py-3 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition duration-200">
+                                <i class="fas fa-plus ml-2"></i>
+                                {{ __('إضافة عرض') }}
+                            </a>
                         </div>
                     </div>
                 @endif
@@ -363,7 +348,7 @@
                                         <img src="{{ Storage::url($feature->icon) }}" alt="icon" width="20" class="ml-2">
                                     @endif
                                 @endif
-                                <span class="text-gray-900">{{ $feature->getTranslatedName('ar') }}</span>
+                                <span class="text-gray-900">{{ $feature->getTranslatedName() }}</span>
                             </div>
                         @endforeach
                     </div>
@@ -377,7 +362,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         @foreach($product->attributes as $attribute)
                             <div class="flex justify-between py-2 border-b border-gray-100">
-                                <span class="text-gray-600">{{ $attribute->getTranslatedName('ar') }}</span>
+                                <span class="text-gray-600">{{ $attribute->getTranslatedName() }}</span>
                                 <span class="font-medium text-gray-900">{{ $attribute->pivot->value }}</span>
                             </div>
                         @endforeach
@@ -515,13 +500,13 @@
                     <!-- Contextual quick task create (no DB link, descriptive type carries context) -->
                     <form method="POST" action="{{ route('facility.tasks.quick') }}" class="w-full">
                         @csrf
-                        <input type="hidden" name="type" value="متابعة عقار #{{ $product->id }}">
+                        <input type="hidden" name="type" value="{{ __('متابعة عقار #') }}{{ $product->id }}">
                         <input type="hidden" name="status" value="open">
                         <input type="hidden" name="priority" value="medium">
                         <input type="hidden" name="deadline" value="{{ now()->addDay()->toDateString() }}">
                         <button type="submit" class="w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">
                             <i class="fas fa-list-check ml-2"></i>
-                            إنشاء مهمة متابعة سريعة
+                            {{ __('إنشاء مهمة متابعة سريعة') }}
                         </button>
                     </form>
                 </div>
@@ -571,33 +556,33 @@
     @if($product->parent || $product->children->isNotEmpty())
         <div class="mt-6 bg-white rounded-lg shadow-lg p-6">
             <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200">
-                <i class="fas fa-sitemap ml-2 text-blue-600"></i>التسلسل الهرمي
+                <i class="fas fa-sitemap ml-2 text-blue-600"></i>{{ __('التسلسل الهرمي') }}
             </h3>
 
             @if($hierarchyStats)
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
                     <div class="bg-gray-50 rounded-lg p-3 text-center">
                         <div class="text-2xl font-bold text-gray-800">{{ $hierarchyStats['children'] }}</div>
-                        <div class="text-xs text-gray-500">عناصر مباشرة</div>
+                        <div class="text-xs text-gray-500">{{ __('عناصر مباشرة') }}</div>
                     </div>
                     <div class="bg-gray-50 rounded-lg p-3 text-center">
                         <div class="text-2xl font-bold text-gray-800">{{ $hierarchyStats['descendants'] }}</div>
-                        <div class="text-xs text-gray-500">إجمالي التابعين</div>
+                        <div class="text-xs text-gray-500">{{ __('إجمالي التابعين') }}</div>
                     </div>
                     <div class="bg-gray-50 rounded-lg p-3 text-center">
                         <div class="text-2xl font-bold text-blue-600">{{ $hierarchyStats['active_contracts'] }}</div>
-                        <div class="text-xs text-gray-500">عقود نشطة</div>
+                        <div class="text-xs text-gray-500">{{ __('عقود نشطة') }}</div>
                     </div>
                     <div class="bg-gray-50 rounded-lg p-3 text-center">
                         <div class="text-2xl font-bold text-emerald-600">{{ number_format($hierarchyStats['contracts_value'], 0) }}</div>
-                        <div class="text-xs text-gray-500">قيمة العقود النشطة</div>
+                        <div class="text-xs text-gray-500">{{ __('قيمة العقود النشطة') }}</div>
                     </div>
                 </div>
             @endif
 
             @if($product->parent)
                 <div class="mb-4 flex items-center gap-2">
-                    <span class="text-sm text-gray-500">المنتج الأب:</span>
+                    <span class="text-sm text-gray-500">{{ __('المنتج الأب:') }}</span>
                     <a href="{{ route('facility.products.show', $product->parent) }}" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium">
                         <i class="fas fa-level-up-alt"></i>
                         {{ $product->parent->getTranslatedTitle() ?? ('#'.$product->parent->id) }}
@@ -607,7 +592,7 @@
 
             @if($product->children->isNotEmpty())
                 <div>
-                    <span class="text-sm text-gray-500 block mb-2">العناصر التابعة ({{ $product->children->count() }}):</span>
+                    <span class="text-sm text-gray-500 block mb-2">{{ __('العناصر التابعة (') }}{{ $product->children->count() }}):</span>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                         @foreach($product->children as $child)
                             <a href="{{ route('facility.products.show', $child) }}" class="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 hover:bg-gray-50 transition-colors">
@@ -662,7 +647,7 @@ function openOfferModal(offerId) {
     const modalTitle = document.getElementById('modalTitle');
     
     // Show loading
-    modalBody.innerHTML = '<div class="text-center py-8"><i class="fas fa-spinner fa-spin text-2xl text-gray-400"></i><p class="mt-2 text-gray-600">جاري التحميل...</p></div>';
+    modalBody.innerHTML = ('<div class="text-center py-8"><i class="fas fa-spinner fa-spin text-2xl text-gray-400"></i><p class="mt-2 text-gray-600">' + @js(__('جاري التحميل...')) + '</p></div>');
     modal.classList.remove('hidden');
     
     // Fetch offer details
@@ -671,14 +656,14 @@ function openOfferModal(offerId) {
         .then(data => {
             if (data.success) {
                 modalBody.innerHTML = renderOfferDetails(data.offer, data.relatedOffers);
-                modalTitle.textContent = data.offer.title || 'تفاصيل العرض';
+                modalTitle.textContent = data.offer.title || @js(__('تفاصيل العرض'));
             } else {
-                modalBody.innerHTML = '<div class="text-center py-8 text-red-600">حدث خطأ في تحميل تفاصيل العرض</div>';
+                modalBody.innerHTML = ('<div class="text-center py-8 text-red-600">' + @js(__('حدث خطأ في تحميل تفاصيل العرض')) + '</div>');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            modalBody.innerHTML = '<div class="text-center py-8 text-red-600">حدث خطأ في تحميل تفاصيل العرض</div>';
+            modalBody.innerHTML = ('<div class="text-center py-8 text-red-600">' + @js(__('حدث خطأ في تحميل تفاصيل العرض')) + '</div>');
         });
 }
 
@@ -688,9 +673,9 @@ function openAllOffersModal() {
     const modalTitle = document.getElementById('modalTitle');
     
     // Show loading
-    modalBody.innerHTML = '<div class="text-center py-8"><i class="fas fa-spinner fa-spin text-2xl text-gray-400"></i><p class="mt-2 text-gray-600">جاري التحميل...</p></div>';
+    modalBody.innerHTML = ('<div class="text-center py-8"><i class="fas fa-spinner fa-spin text-2xl text-gray-400"></i><p class="mt-2 text-gray-600">' + @js(__('جاري التحميل...')) + '</p></div>');
     modal.classList.remove('hidden');
-    modalTitle.textContent = 'جميع العروض المتاحة';
+    modalTitle.textContent = @js(__('جميع العروض المتاحة'));
     
     // Fetch all offers for this product
     const productId = {{ $product->id }};
@@ -700,12 +685,12 @@ function openAllOffersModal() {
             if (data.success) {
                 modalBody.innerHTML = renderAllOffers(data.offers);
             } else {
-                modalBody.innerHTML = '<div class="text-center py-8 text-red-600">حدث خطأ في تحميل العروض</div>';
+                modalBody.innerHTML = ('<div class="text-center py-8 text-red-600">' + @js(__('حدث خطأ في تحميل العروض')) + '</div>');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            modalBody.innerHTML = '<div class="text-center py-8 text-red-600">حدث خطأ في تحميل العروض</div>';
+            modalBody.innerHTML = ('<div class="text-center py-8 text-red-600">' + @js(__('حدث خطأ في تحميل العروض')) + '</div>');
         });
 }
 
@@ -715,16 +700,16 @@ function closeOfferModal() {
 
 function renderOfferDetails(offer, relatedOffers = []) {
     // Determine offer type display
-    let offerTypeDisplay = 'عرض';
+    let offerTypeDisplay = @js(__('عرض'));
     if (offer.offer_type === 'sale') {
-        offerTypeDisplay = 'عرض للبيع';
+        offerTypeDisplay = @js(__('عرض للبيع'));
     } else if (offer.offer_type && offer.offer_type.startsWith('rent_')) {
         const rentTypes = {
-            'rent_daily': 'عرض إيجار يومي',
-            'rent_monthly': 'عرض إيجار شهري',
-            'rent_yearly': 'عرض إيجار سنوي'
+            'rent_daily': @js(__('عرض إيجار يومي')),
+            'rent_monthly': @js(__('عرض إيجار شهري')),
+            'rent_yearly': @js(__('عرض إيجار سنوي'))
         };
-        offerTypeDisplay = rentTypes[offer.offer_type] || 'عرض إيجار';
+        offerTypeDisplay = rentTypes[offer.offer_type] || @js(__('عرض إيجار'));
     }
     
     let html = `
@@ -733,19 +718,19 @@ function renderOfferDetails(offer, relatedOffers = []) {
             <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <div class="flex items-center justify-between mb-3">
                     <h4 class="text-lg font-semibold text-blue-900">${offer.title || offerTypeDisplay}</h4>
-                    ${offer.is_featured ? '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800"><i class="fas fa-star ml-1"></i>موصى به</span>' : ''}
+                    ${offer.is_featured ? '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800"><i class="fas fa-star ml-1"></i>' + @js(__('موصى به')) + '</span>' : ''}
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <div class="text-2xl font-bold text-blue-600 mb-2">
-                            ${offer.price ? offer.price.toLocaleString() : 'غير محدد'} ريال
+                            ${offer.price ? offer.price.toLocaleString() : @js(__('غير محدد'))} ${@js(__('ريال'))}
                         </div>
-                        ${offer.deposit_amount ? `<div class="text-sm text-gray-600">عربون: ${offer.deposit_amount.toLocaleString()} ريال</div>` : ''}
+                        ${offer.deposit_amount ? `<div class="text-sm text-gray-600">${@js(__('عربون:'))} ${offer.deposit_amount.toLocaleString()} ${@js(__('ريال'))}</div>` : ''}
                     </div>
                     <div class="text-right">
-                        ${offer.valid_to ? `<div class="text-sm text-gray-600">صالح حتى: ${new Date(offer.valid_to).toLocaleDateString('en-GB')}</div>` : ''}
-                        <div class="text-sm text-gray-600 mt-1">تاريخ الإنشاء: ${new Date(offer.created_at).toLocaleDateString('ar-SA')}</div>
+                        ${offer.valid_to ? `<div class="text-sm text-gray-600">${@js(__('صالح حتى:'))} ${new Date(offer.valid_to).toLocaleDateString('en-GB')}</div>` : ''}
+                        <div class="text-sm text-gray-600 mt-1">${@js(__('تاريخ الإنشاء'))}: ${new Date(offer.created_at).toLocaleDateString('ar-SA')}</div>
                     </div>
                 </div>
                 
@@ -755,20 +740,20 @@ function renderOfferDetails(offer, relatedOffers = []) {
             <!-- Related Offers -->
             ${relatedOffers.length > 0 ? `
                 <div>
-                    <h5 class="text-md font-medium text-gray-800 mb-3">عروض أخرى متاحة</h5>
+                    <h5 class="text-md font-medium text-gray-800 mb-3">${@js(__('عروض أخرى متاحة'))}</h5>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         ${relatedOffers.map(relatedOffer => {
                             // Determine related offer type display
-                            let relatedOfferTypeDisplay = 'عرض';
+                            let relatedOfferTypeDisplay = @js(__('عرض'));
                             if (relatedOffer.offer_type === 'sale') {
-                                relatedOfferTypeDisplay = 'عرض للبيع';
+                                relatedOfferTypeDisplay = @js(__('عرض للبيع'));
                             } else if (relatedOffer.offer_type && relatedOffer.offer_type.startsWith('rent_')) {
                                 const rentTypes = {
-                                    'rent_daily': 'عرض إيجار يومي',
-                                    'rent_monthly': 'عرض إيجار شهري',
-                                    'rent_yearly': 'عرض إيجار سنوي'
+                                    'rent_daily': @js(__('عرض إيجار يومي')),
+                                    'rent_monthly': @js(__('عرض إيجار شهري')),
+                                    'rent_yearly': @js(__('عرض إيجار سنوي'))
                                 };
-                                relatedOfferTypeDisplay = rentTypes[relatedOffer.offer_type] || 'عرض إيجار';
+                                relatedOfferTypeDisplay = rentTypes[relatedOffer.offer_type] || @js(__('عرض إيجار'));
                             }
                             
                             return `
@@ -776,9 +761,9 @@ function renderOfferDetails(offer, relatedOffers = []) {
                                     <div class="flex justify-between items-center">
                                         <div>
                                             <div class="font-medium text-gray-900">${relatedOffer.title || relatedOfferTypeDisplay}</div>
-                                            <div class="text-lg font-bold text-green-600">${relatedOffer.price ? relatedOffer.price.toLocaleString() : 'غير محدد'} ريال</div>
+                                            <div class="text-lg font-bold text-green-600">${relatedOffer.price ? relatedOffer.price.toLocaleString() : @js(__('غير محدد'))} ${@js(__('ريال'))}</div>
                                         </div>
-                                        ${relatedOffer.is_featured ? '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800"><i class="fas fa-crown ml-1"></i>موصى به</span>' : ''}
+                                        ${relatedOffer.is_featured ? '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800"><i class="fas fa-crown ml-1"></i>' + @js(__('موصى به')) + '</span>' : ''}
                                     </div>
                                 </div>
                             `;
@@ -791,11 +776,11 @@ function renderOfferDetails(offer, relatedOffers = []) {
             <div class="flex space-x-3 space-x-reverse">
                 <button onclick="bookAppointment(${offer.id})" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition duration-200">
                     <i class="fas fa-calendar-check ml-2"></i>
-                    احجز موعد للمعاينة
+                    ${@js(__('احجز موعد للمعاينة'))}
                 </button>
                 <button onclick="requestQuote(${offer.id})" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition duration-200">
                     <i class="fas fa-handshake ml-2"></i>
-                    طلب عرض سعر
+                    ${@js(__('طلب عرض سعر'))}
                 </button>
             </div>
         </div>
@@ -806,7 +791,7 @@ function renderOfferDetails(offer, relatedOffers = []) {
 
 function renderAllOffers(offers) {
     if (!offers || offers.length === 0) {
-        return '<div class="text-center py-8 text-gray-600">لا توجد عروض متاحة</div>';
+        return ('<div class="text-center py-8 text-gray-600">' + @js(__('لا توجد عروض متاحة')) + '</div>');
     }
     
     // Group offers by type
@@ -821,7 +806,7 @@ function renderAllOffers(offers) {
             <div>
                 <h4 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
                     <i class="fas fa-tag text-green-600 ml-2"></i>
-                    عروض البيع
+                    ${@js(__('عروض البيع'))}
                 </h4>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     ${saleOffers.map(offer => `
@@ -830,14 +815,14 @@ function renderAllOffers(offers) {
                                 <div class="flex-1">
                                     <div class="flex items-center space-x-2 space-x-reverse mb-2">
                                         <span class="text-xl font-bold ${offer.is_featured ? 'text-blue-600' : 'text-green-600'}">
-                                            ${offer.price ? offer.price.toLocaleString() : 'غير محدد'} ريال
+                                            ${offer.price ? offer.price.toLocaleString() : @js(__('غير محدد'))} ${@js(__('ريال'))}
                                         </span>
-                                        ${offer.is_featured ? '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800"><i class="fas fa-crown ml-1"></i>موصى به</span>' : ''}
+                                        ${offer.is_featured ? ('<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800"><i class="fas fa-crown ml-1"></i>' + @js(__('موصى به')) + '</span>') : ''}
                                     </div>
-                                    ${offer.deposit_amount ? `<div class="text-sm text-gray-600 mb-2">عربون: ${offer.deposit_amount.toLocaleString()} ريال</div>` : ''}
+                                    ${offer.deposit_amount ? `<div class="text-sm text-gray-600 mb-2">${@js(__('عربون'))}: ${offer.deposit_amount.toLocaleString()} ${@js(__('ريال'))}</div>` : ''}
                                     ${offer.title ? `<p class="text-sm text-gray-700">${offer.title}</p>` : ''}
                                 </div>
-                                ${offer.valid_to ? `<div class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">صالح حتى<br>${new Date(offer.valid_to).toLocaleDateString('en-GB')}</div>` : ''}
+                                ${offer.valid_to ? `<div class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">${@js(__('صالح حتى'))}<br>${new Date(offer.valid_to).toLocaleDateString('en-GB')}</div>` : ''}
                             </div>
                         </div>
                     `).join('')}
@@ -849,16 +834,16 @@ function renderAllOffers(offers) {
     // Rent Offers
     if (rentOffers.length > 0) {
         const rentTypes = {
-            'rent_daily': 'إيجار يومي',
-            'rent_monthly': 'إيجار شهري',
-            'rent_yearly': 'إيجار سنوي'
+            'rent_daily': @js(__('إيجار يومي')),
+            'rent_monthly': @js(__('إيجار شهري')),
+            'rent_yearly': @js(__('إيجار سنوي'))
         };
         
         html += `
             <div>
                 <h4 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
                     <i class="fas fa-calendar-alt text-blue-600 ml-2"></i>
-                    عروض الإيجار
+                    ${@js(__('عروض الإيجار'))}
                 </h4>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     ${rentOffers.map(offer => `
@@ -866,9 +851,9 @@ function renderAllOffers(offers) {
                             <div class="text-center">
                                 <h6 class="text-sm font-medium text-gray-700 mb-2">${rentTypes[offer.offer_type] || offer.offer_type}</h6>
                                 <div class="text-xl font-bold text-blue-600 mb-2">
-                                    ${offer.price ? offer.price.toLocaleString() : 'غير محدد'} ريال
+                                    ${offer.price ? offer.price.toLocaleString() : @js(__('غير محدد'))} ${@js(__('ريال'))}
                                 </div>
-                                ${offer.is_featured ? '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800"><i class="fas fa-crown ml-1"></i>موصى به</span>' : ''}
+                                ${offer.is_featured ? ('<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800"><i class="fas fa-crown ml-1"></i>' + @js(__('موصى به')) + '</span>') : ''}
                             </div>
                         </div>
                     `).join('')}
@@ -899,7 +884,7 @@ function bookAppointment(offerId) {
         window.location.href = '{{ route("facility.bookings.create") }}?offer_id=' + offerId;
     @else
         // Show login modal or redirect to login
-        if (confirm('يجب تسجيل الدخول أولاً لحجز الموعد. هل تريد الانتقال إلى صفحة تسجيل الدخول؟')) {
+        if (confirm(@js(__('يجب تسجيل الدخول أولا لحجز الموعد. هل تريد الانتقال إلى صفحة تسجيل الدخول؟')))) {
             window.location.href = '{{ route("login") }}?redirect=' + encodeURIComponent(window.location.href);
         }
     @endauth
@@ -916,7 +901,7 @@ function requestQuote(offerId) {
         showQuoteRequestForm(offerId);
     @else
         // Show login modal or redirect to login
-        if (confirm('يجب تسجيل الدخول أولاً لطلب عرض السعر. هل تريد الانتقال إلى صفحة تسجيل الدخول؟')) {
+        if (confirm(@js(__('يجب تسجيل الدخول أولا لطلب عرض السعر. هل تريد الانتقال إلى صفحة تسجيل الدخول؟')))) {
             window.location.href = '{{ route("login") }}?redirect=' + encodeURIComponent(window.location.href);
         }
     @endauth
@@ -932,7 +917,7 @@ function showQuoteRequestForm(offerId) {
         <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-2/3 lg:w-1/2 shadow-lg rounded-md bg-white">
             <div class="mt-3">
                 <div class="flex items-center justify-between pb-4 border-b border-gray-200">
-                    <h3 class="text-lg font-semibold text-gray-900">طلب عرض سعر</h3>
+                    <h3 class="text-lg font-semibold text-gray-900">${@js(__('طلب عرض سعر'))}</h3>
                     <button onclick="closeQuoteModal()" class="text-gray-400 hover:text-gray-600">
                         <i class="fas fa-times text-xl"></i>
                     </button>
@@ -944,39 +929,39 @@ function showQuoteRequestForm(offerId) {
                     
                     <div class="space-y-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">الاسم الكامل *</label>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">${@js(__('الاسم الكامل'))} *</label>
                             <input type="text" name="name" required 
                                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                         </div>
                         
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">رقم الهاتف *</label>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">${@js(__('رقم الهاتف'))} *</label>
                             <input type="tel" name="phone" required 
                                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                         </div>
                         
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">البريد الإلكتروني</label>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">${@js(__('البريد الإلكتروني'))}</label>
                             <input type="email" name="email" 
                                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                         </div>
                         
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">الرسالة</label>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">${@js(__('الرسالة'))}</label>
                             <textarea name="message" rows="4" 
                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                                      placeholder="اكتب رسالتك هنا..."></textarea>
+                                      placeholder="${@js(__('اكتب رسالتك هنا...'))}"></textarea>
                         </div>
                     </div>
                     
                     <div class="flex justify-end space-x-3 space-x-reverse pt-4 border-t border-gray-200 mt-6">
                         <button type="button" onclick="closeQuoteModal()" 
                                 class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition duration-200">
-                            إلغاء
+                            ${@js(__('إلغاء'))}
                         </button>
                         <button type="submit" 
                                 class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition duration-200">
-                            إرسال الطلب
+                            ${@js(__('إرسال الطلب'))}
                         </button>
                     </div>
                 </form>
@@ -1000,7 +985,7 @@ function submitQuoteRequest(form) {
     // Show loading
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn.textContent;
-    submitBtn.textContent = 'جاري الإرسال...';
+    submitBtn.textContent = @js(__('جاري الإرسال...'));
     submitBtn.disabled = true;
     
     // Submit the form
@@ -1015,15 +1000,15 @@ function submitQuoteRequest(form) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            alert('تم إرسال طلب عرض السعر بنجاح! سنتواصل معك قريباً.');
+            alert(@js(__('تم إرسال طلب عرض السعر بنجاح! سنتواصل معك قريبا.')));
             closeQuoteModal();
         } else {
-            alert('حدث خطأ في إرسال الطلب. يرجى المحاولة مرة أخرى.');
+            alert(@js(__('حدث خطأ في إرسال الطلب. يرجى المحاولة مرة أخرى.')));
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('حدث خطأ في إرسال الطلب. يرجى المحاولة مرة أخرى.');
+        alert(@js(__('حدث خطأ في إرسال الطلب. يرجى المحاولة مرة أخرى.')));
     })
     .finally(() => {
         submitBtn.textContent = originalText;

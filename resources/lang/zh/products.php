@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
     'page_titles' => [
         'products' => '产品',
         'product_details' => '产品详情',
@@ -305,4 +305,10 @@ return [
         'rent_yearly' => '年租',
     ],
 
-];
+], [
+    'social_media' => [
+        'facebook' => 'Facebook',
+        'twitter' => 'Twitter',
+        'whatsapp' => 'WhatsApp',
+    ],
+]);

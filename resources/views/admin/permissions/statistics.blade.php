@@ -101,11 +101,11 @@
                             </div>
                         </div>
 
-                        <!-- أكثر الصلاحيات استخداماً -->
+                        <!-- أكثر الصلاحيات استخداما -->
                         <div class="col-md-6">
                             <div class="card">
                                 <div class="card-header">
-                                    <h5 class="card-title">أكثر الصلاحيات استخداماً</h5>
+                                    <h5 class="card-title">أكثر الصلاحيات استخداما</h5>
                                 </div>
                                 <div class="card-body">
                                     @if($stats['most_used_permissions']->count() > 0)
@@ -174,7 +174,7 @@
                         <div class="col-md-6">
                             <div class="card">
                                 <div class="card-header">
-                                    <h5 class="card-title">أكثر الصلاحيات استخداماً (مخطط أعمدة)</h5>
+                                    <h5 class="card-title">أكثر الصلاحيات استخداما (مخطط أعمدة)</h5>
                                 </div>
                                 <div class="card-body">
                                     <canvas id="usageChart" width="400" height="400"></canvas>

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 class MarketIndexSeeder extends Seeder
 {
     /**
-     * مؤشرات سوق تقريبية 2026 — تُستبدل لاحقاً ببيانات REGA المفتوحة
+     * مؤشرات سوق تقريبية 2026 — تستبدل لاحقا ببيانات REGA المفتوحة
      */
     public function run(): void
     {

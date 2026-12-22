@@ -78,7 +78,7 @@
                 <h3 class="font-semibold text-gray-800 mb-4">{{ __('financial.payments_by_method') }}</h3>
                 <div class="space-y-2 text-sm">
                     @forelse($report['payments']['by_method'] as $method => $amount)
-                        <div class="flex justify-between"><span class="text-gray-600">{{ $method }}</span><span class="font-semibold">{{ number_format($amount, 2) }}</span></div>
+                        <div class="flex justify-between"><span class="text-gray-600">{{ __('enums.payment_method.' . $method) !== 'enums.payment_method.' . $method ? __('enums.payment_method.' . $method) : $method }}</span><span class="font-semibold">{{ number_format($amount, 2) }}</span></div>
                     @empty
                         <p class="text-gray-400">{{ __('financial.no_payments') }}</p>
                     @endforelse
@@ -88,7 +88,7 @@
                 <h3 class="font-semibold text-gray-800 mb-4">{{ __('financial.revenue_by_type') }}</h3>
                 <div class="space-y-2 text-sm">
                     @forelse($report['revenue']['by_type'] as $type => $amount)
-                        <div class="flex justify-between"><span class="text-gray-600">{{ $type ?: __('financial.uncategorized') }}</span><span class="font-semibold">{{ number_format($amount, 2) }}</span></div>
+                        <div class="flex justify-between"><span class="text-gray-600">{{ \App\Models\JournalEntry::referenceLabel($type) ?: ($type ?: __('financial.uncategorized')) }}</span><span class="font-semibold">{{ number_format($amount, 2) }}</span></div>
                     @empty
                         <p class="text-gray-400">{{ __('financial.no_revenue') }}</p>
                     @endforelse

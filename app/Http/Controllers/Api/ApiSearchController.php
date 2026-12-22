@@ -156,21 +156,15 @@ class ApiSearchController extends Controller
         }
 
         if ($request->has('rooms')) {
-            $query->whereHas('attributes', function ($q) use ($request) {
-                $q->where('key', 'bedrooms')->where('product_attribute_values.value', $request->rooms);
-            });
+            \App\Support\ProductAttributes::whereValue($query, 'bedrooms', '=', $request->rooms);
         }
 
         if ($request->has('min_area')) {
-            $query->whereHas('attributes', function ($q) use ($request) {
-                $q->where('key', 'area')->whereRaw('CAST(product_attribute_values.value AS DECIMAL(10,2)) >= ?', [$request->min_area]);
-            });
+            \App\Support\ProductAttributes::whereValue($query, 'area', '>=', $request->min_area);
         }
 
         if ($request->has('max_area')) {
-            $query->whereHas('attributes', function ($q) use ($request) {
-                $q->where('key', 'area')->whereRaw('CAST(product_attribute_values.value AS DECIMAL(10,2)) <= ?', [$request->max_area]);
-            });
+            \App\Support\ProductAttributes::whereValue($query, 'area', '<=', $request->max_area);
         }
 
         // Location search

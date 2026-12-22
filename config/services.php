@@ -39,6 +39,10 @@ return [
         'base_url' => env('BROWSER_SERVICE_URL', 'http://127.0.0.1:4001'),
     ],
 
+    'chrome' => [
+        'path' => env('CHROME_PATH', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'),
+    ],
+
     'google_maps' => [
         'api_key' => env('GOOGLE_MAPS_API_KEY'),
     ],

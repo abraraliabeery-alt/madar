@@ -47,7 +47,7 @@ class ApiBookingController extends Controller
         if ($conflictingBooking) {
             return response()->json([
                 'success' => false,
-                'message' => __('هذا الموعد محجوز مسبقاً')
+                'message' => __('هذا الموعد محجوز مسبقا')
             ], 400);
         }
 

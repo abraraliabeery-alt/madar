@@ -355,7 +355,7 @@
                         <label class="form-label">طريقة الدفع *</label>
                         <select name="payment_method" class="form-select" required>
                             <option value="">اختر طريقة الدفع</option>
-                            <option value="cash">نقداً</option>
+                            <option value="cash">نقدا</option>
                             <option value="bank_transfer">تحويل بنكي</option>
                             <option value="credit_card">بطاقة ائتمان</option>
                             <option value="check">شيك</option>
@@ -446,7 +446,7 @@
     }
 
     $(document).ready(function() {
-        // تطبيق الفلاتر تلقائياً
+        // تطبيق الفلاتر تلقائيا
         $('#filterForm select').on('change', function() {
             $('#filterForm').submit();
         });

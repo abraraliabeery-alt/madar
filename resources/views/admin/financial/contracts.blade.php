@@ -815,7 +815,7 @@
 
     function getPaymentMethodText(method) {
         const methods = {
-            'cash': 'نقداً',
+            'cash': 'نقدا',
             'bank_transfer': 'تحويل بنكي',
             'credit_card': 'بطاقة ائتمان',
             'check': 'شيك',
@@ -885,7 +885,7 @@
         // تحديث العد عند تغيير التحديد
         $(document).on('change', '.contract-checkbox', updateSelectedContracts);
         
-        // تطبيق الفلاتر تلقائياً
+        // تطبيق الفلاتر تلقائيا
         $('#filterForm select, #filterForm input').on('change', function() {
             if ($(this).is('input[type="text"]')) {
                 clearTimeout(window.searchTimeout);

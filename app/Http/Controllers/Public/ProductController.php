@@ -83,10 +83,7 @@ class ProductController extends Controller
                 if ($value === null || $value === '') {
                     continue;
                 }
-                $query->whereHas('attributes', function ($q) use ($attributeId, $value) {
-                    $q->where('attributes.id', $attributeId)
-                      ->where('product_attribute_values.value', 'like', "%{$value}%");
-                });
+                \App\Support\ProductAttributes::whereValue($query, (int) $attributeId, 'like', $value);
             }
         }
 
@@ -104,15 +101,12 @@ class ProductController extends Controller
                 if (($min === null || $min === '') && ($max === null || $max === '')) {
                     continue;
                 }
-                $query->whereHas('attributes', function ($q) use ($attributeId, $min, $max) {
-                    $q->where('attributes.id', $attributeId);
-                    if ($min !== null && $min !== '') {
-                        $q->where('product_attribute_values.value', '>=', $min);
-                    }
-                    if ($max !== null && $max !== '') {
-                        $q->where('product_attribute_values.value', '<=', $max);
-                    }
-                });
+                if ($min !== null && $min !== '') {
+                    \App\Support\ProductAttributes::whereValue($query, (int) $attributeId, '>=', $min);
+                }
+                if ($max !== null && $max !== '') {
+                    \App\Support\ProductAttributes::whereValue($query, (int) $attributeId, '<=', $max);
+                }
             }
         }
 
@@ -123,10 +117,7 @@ class ProductController extends Controller
                 if ($value === null || $value === '') {
                     continue;
                 }
-                $query->whereHas('attributes', function ($q) use ($attributeId, $value) {
-                    $q->where('attributes.id', $attributeId)
-                      ->where('product_attribute_values.value', (string) $value);
-                });
+                \App\Support\ProductAttributes::whereValue($query, (int) $attributeId, '=', (string) $value);
             }
         }
 
@@ -137,10 +128,7 @@ class ProductController extends Controller
                 if ($value === null || $value === '') {
                     continue;
                 }
-                $query->whereHas('attributes', function ($q) use ($attributeId, $value) {
-                    $q->where('attributes.id', $attributeId)
-                      ->where('product_attribute_values.value', (string) $value);
-                });
+                \App\Support\ProductAttributes::whereValue($query, (int) $attributeId, '=', (string) $value);
             }
         }
 

@@ -53,12 +53,12 @@ use App\Http\Controllers\Api\ApiLocationController;
 Route::prefix('v1')->group(function () {
 
     // Authentication Routes (email/password + phone OTP)
-    Route::post('/register', [ApiAuthController::class, 'register']);
-    Route::post('/login', [ApiAuthController::class, 'login']);
-    Route::post('/forgot-password', [ApiAuthController::class, 'forgotPassword']);
-    Route::post('/reset-password', [ApiAuthController::class, 'resetPassword']);
-    Route::post('/verify-email', [ApiAuthController::class, 'verifyEmail']);
-    Route::post('/resend-verification', [ApiAuthController::class, 'resendVerification']);
+    Route::post('/register', [ApiAuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/login', [ApiAuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/forgot-password', [ApiAuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+    Route::post('/reset-password', [ApiAuthController::class, 'resetPassword'])->middleware('throttle:5,1');
+    Route::post('/verify-email', [ApiAuthController::class, 'verifyEmail'])->middleware('throttle:10,1');
+    Route::post('/resend-verification', [ApiAuthController::class, 'resendVerification'])->middleware('throttle:5,1');
     // Phone-based OTP flow (تجريبي)
     Route::post('/otp/request', [ApiAuthController::class, 'requestOtp'])->middleware('throttle:otp-request');
     Route::post('/otp/verify', [ApiAuthController::class, 'verifyOtp'])->middleware('throttle:otp-verify');
@@ -119,9 +119,9 @@ Route::prefix('v1')->group(function () {
     Route::get('/search/advanced', [ApiSearchController::class, 'advancedSearch']);
 
     // Public Contact Routes
-    Route::post('/contact', [ApiContactController::class, 'sendMessage']);
-    Route::post('/contact/quote', [ApiContactController::class, 'requestQuote']);
-    Route::post('/contact/feedback', [ApiContactController::class, 'sendFeedback']);
+    Route::post('/contact', [ApiContactController::class, 'sendMessage'])->middleware('throttle:10,1');
+    Route::post('/contact/quote', [ApiContactController::class, 'requestQuote'])->middleware('throttle:10,1');
+    Route::post('/contact/feedback', [ApiContactController::class, 'sendFeedback'])->middleware('throttle:10,1');
 
     // Public Static Routes
     Route::get('/about', [ApiStaticController::class, 'about']);

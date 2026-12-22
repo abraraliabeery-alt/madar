@@ -29,7 +29,7 @@ class StatusTranslationSeeder extends Seeder
                 'en' => 'Completed'
             ],
             'under_maintenance' => [
-                'ar' => 'موقوف مؤقتاً',
+                'ar' => 'موقوف مؤقتا',
                 'en' => 'On Hold'
             ],
             'reserved' => [

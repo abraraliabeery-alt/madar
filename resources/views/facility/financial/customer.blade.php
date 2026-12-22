@@ -78,10 +78,10 @@
                             <tr>
                                 <td class="px-6 py-3 font-semibold">{{ $contract->contract_number ?? '#'.$contract->id }}</td>
                                 <td class="px-6 py-3">{{ $contract->product?->name ?? '—' }}</td>
-                                <td class="px-6 py-3">{{ $contract->contract_type ?? '—' }}</td>
+                                <td class="px-6 py-3">{{ $contract->contract_type ? (__('enums.contract_type.' . $contract->contract_type) !== 'enums.contract_type.' . $contract->contract_type ? __('enums.contract_type.' . $contract->contract_type) : $contract->contract_type) : '—' }}</td>
                                 <td class="px-6 py-3">{{ number_format($contract->total_amount, 2) }}</td>
                                 <td class="px-6 py-3 text-green-600">{{ number_format($contract->getTotalPaidAmount(), 2) }}</td>
-                                <td class="px-6 py-3">{{ $contract->status }}</td>
+                                <td class="px-6 py-3">{{ __('enums.contract_status.' . $contract->status) !== 'enums.contract_status.' . $contract->status ? __('enums.contract_status.' . $contract->status) : $contract->status }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="6" class="px-6 py-8 text-center text-gray-400">{{ __('financial.no_customer_contracts') }}</td></tr>

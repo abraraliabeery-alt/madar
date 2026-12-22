@@ -131,9 +131,9 @@
                                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary-500 focus:border-primary-500 @error('preferred_time') border-red-500 @enderror"
                                         required>
                                     <option value="">اختر الوقت</option>
-                                    <option value="morning" {{ old('preferred_time') == 'morning' ? 'selected' : '' }}>صباحاً (9:00 - 12:00)</option>
+                                    <option value="morning" {{ old('preferred_time') == 'morning' ? 'selected' : '' }}>صباحا (9:00 - 12:00)</option>
                                     <option value="afternoon" {{ old('preferred_time') == 'afternoon' ? 'selected' : '' }}>بعد الظهر (12:00 - 17:00)</option>
-                                    <option value="evening" {{ old('preferred_time') == 'evening' ? 'selected' : '' }}>مساءً (17:00 - 20:00)</option>
+                                    <option value="evening" {{ old('preferred_time') == 'evening' ? 'selected' : '' }}>مساء (17:00 - 20:00)</option>
                                 </select>
                             </div>
                         </div>
@@ -245,7 +245,7 @@
                         نصائح للحجز
                     </h3>
                     <ul class="text-sm text-blue-800 space-y-2">
-                        <li>• اختر وقتاً مناسباً لك وللمعاينة</li>
+                        <li>• اختر وقتا مناسبا لك وللمعاينة</li>
                         <li>• تأكد من توفرك في التاريخ والوقت المحددين</li>
                         <li>• سنتواصل معك لتأكيد الموعد</li>
                         <li>• يمكنك إلغاء أو إعادة جدولة الحجز إذا لزم الأمر</li>

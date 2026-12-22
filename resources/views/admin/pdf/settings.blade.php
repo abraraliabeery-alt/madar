@@ -138,7 +138,7 @@
                                                     </div>
                                                 </div>
                                                 <div style="flex:1; min-width: 240px; border-radius: 14px; padding: 14px; border: 1px dashed rgba(0,0,0,.18);">
-                                                    <div class="fw-bold mb-2">Grid Spacing</div>
+                                                    <div class="fw-bold mb-2">{{ __('تباعد الشبكة') }}</div>
                                                     <div class="text-muted" style="font-size:.9rem;">تباعد العناصر داخل الـ PDF</div>
                                                     <div class="mt-3" id="stylePreviewGridDots" style="display:flex; gap: 10px;">
                                                         <div style="height: 10px; width: 10px; border-radius: 50%; background: {{ $brandColor }};"></div>
@@ -251,15 +251,15 @@
                                         </div>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">Card Radius (mm)</label>
+                                        <label class="form-label">{{ __('استدارة البطاقة (مم)') }}</label>
                                         <input type="number" step="0.5" class="form-control" id="cardRadiusInput" name="style[card_radius_mm]" value="{{ data_get($style,'card_radius_mm') }}" min="0" max="20">
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">Card Padding (mm)</label>
+                                        <label class="form-label">{{ __('الهامش الداخلي للبطاقة (مم)') }}</label>
                                         <input type="number" step="0.5" class="form-control" id="cardPaddingInput" name="style[card_padding_mm]" value="{{ data_get($style,'card_padding_mm') }}" min="0" max="30">
                                     </div>
                                     <div class="col-12">
-                                        <label class="form-label">Grid Spacing (mm)</label>
+                                        <label class="form-label">{{ __('تباعد الشبكة (مم)') }}</label>
                                         <input type="number" step="0.5" class="form-control" id="gridSpacingInput" name="style[grid_spacing_mm]" value="{{ data_get($style,'grid_spacing_mm') }}" min="0" max="20">
                                     </div>
                                 </div>
@@ -362,7 +362,7 @@
                                     <div class="fw-bold">ترتيب الشرائح</div>
                                     <div class="text-muted" style="font-size:.9rem;">اسحب وافلت لتغيير ترتيب الشرائح في ملف PDF</div>
                                 </div>
-                                <div class="text-muted" style="font-size:.9rem;">"التواصل" تظهر في النهاية افتراضيًا</div>
+                                <div class="text-muted" style="font-size:.9rem;">"التواصل" تظهر في النهاية افتراضيا</div>
                             </div>
 
                             @php
@@ -531,7 +531,7 @@
                                 <div class="alert alert-info" style="font-size:.9rem;">
                                     <strong>كيف يعمل؟</strong><br>
                                     اختر الفئة الفرعية، ثم أنشئ الشرائح وحدد عنوان كل شريحة.<br>
-                                    اختر شريحة لإضافة الخصائص إليها، ثم اسحب الخصائص لترتيبها أو نقلها بين الشرائح. عند عدم وجود شرائح يُستخدم الترتيب العام.
+                                    اختر شريحة لإضافة الخصائص إليها، ثم اسحب الخصائص لترتيبها أو نقلها بين الشرائح. عند عدم وجود شرائح يستخدم الترتيب العام.
                                 </div>
                             </div>
                         </div>
@@ -881,7 +881,7 @@
             if(direction === null) return;
             var original = aiPaletteBtn.innerHTML;
             aiPaletteBtn.disabled = true;
-            aiPaletteBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>جارٍ الاقتراح';
+            aiPaletteBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>جار الاقتراح';
             fetch(pdfAiPaletteUrl, {
                 method: 'POST',
                 headers: {
@@ -1194,11 +1194,11 @@
         var panel = button.closest('.category-attr-panel');
         if(!panel) return;
         var list = panel.querySelector('.attr-groups-list');
-        if(list && list.querySelector('.attr-group-row') && !window.confirm('سيستبدل الاقتراح الشرائح الحالية داخل النموذج. لن تُحفظ النتيجة حتى تضغط حفظ. هل تريد المتابعة؟')) return;
+        if(list && list.querySelector('.attr-group-row') && !window.confirm('سيستبدل الاقتراح الشرائح الحالية داخل النموذج. لن تحفظ النتيجة حتى تضغط حفظ. هل تريد المتابعة؟')) return;
 
         var original = button.innerHTML;
         button.disabled = true;
-        button.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> جارٍ التحليل';
+        button.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> جار التحليل';
         fetch(pdfAiSuggestUrl, {
             method: 'POST',
             headers: {
@@ -1405,7 +1405,7 @@
                 var activePanel = activeGroupRow ? activeGroupRow.closest('.category-attr-panel') : null;
                 if(!activeGroupRow || !sourcePanel || sourcePanel !== activePanel || sourcePanel.style.display === 'none'){
                     makeActiveGroup(null);
-                    alert('اختر شريحة من الفئة الحالية أولاً.');
+                    alert('اختر شريحة من الفئة الحالية أولا.');
                     return;
                 }
                 addAttrToGroup(activeGroupRow, refRow);
@@ -1436,12 +1436,12 @@
         pdfAiAuditBtn.addEventListener('click', function(){
             var productId = getPreviewId();
             if(!productId){
-                window.alert('أدخل رقم العقار أولاً.');
+                window.alert('أدخل رقم العقار أولا.');
                 return;
             }
             var original = pdfAiAuditBtn.innerHTML;
             pdfAiAuditBtn.disabled = true;
-            pdfAiAuditBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> جارٍ الفحص';
+            pdfAiAuditBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> جار الفحص';
             fetch(pdfAiAuditUrl, {
                 method: 'POST',
                 headers: {
@@ -1500,7 +1500,7 @@
         var states = {
             saved: ['محفوظ', 'bg-success'],
             dirty: ['تعديلات غير محفوظة', 'bg-warning text-dark'],
-            saving: ['جارٍ الحفظ...', 'bg-primary'],
+            saving: ['جار الحفظ...', 'bg-primary'],
             error: ['تعذر الحفظ', 'bg-danger']
         };
         var current = states[state] || states.saved;

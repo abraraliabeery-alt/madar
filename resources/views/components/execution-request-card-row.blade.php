@@ -4,7 +4,7 @@
 
 @php
     $translation = $request->translations->firstWhere('locale', app()->getLocale());
-    $title = $translation->title ?? ('طلب #' . $request->id);
+    $title = $translation->title ?? (__('طلب #') . $request->id);
 
     $publishDate = $request->created_at ? $request->created_at->format('d-m-Y') : null;
 
@@ -55,7 +55,7 @@
                             {{ is_null($daysRemaining) ? '--' : number_format($daysRemaining) }}
                         </span>
                     </div>
-                    <div class="text-xs text-gray-500 dark:text-gray-300">يوم متبقي</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-300">{{ __('يوم متبقي') }}</div>
                 </div>
             </div>
         </div>
@@ -83,31 +83,31 @@
             <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-700 dark:text-gray-200">
                 <div class="flex items-center gap-2 rtl:flex-row-reverse">
                     <i class="fas fa-calendar text-primary-700"></i>
-                    <span class="text-gray-500 dark:text-gray-300">تاريخ النشر</span>
+                    <span class="text-gray-500 dark:text-gray-300">{{ __('تاريخ النشر') }}</span>
                     <span class="font-semibold">{{ $publishDate ?? '—' }}</span>
                 </div>
 
                 <div class="flex items-center gap-2 rtl:flex-row-reverse">
                     <i class="fas fa-gavel text-primary-700"></i>
-                    <span class="text-gray-500 dark:text-gray-300">العروض</span>
+                    <span class="text-gray-500 dark:text-gray-300">{{ __('العروض') }}</span>
                     <span class="font-semibold">{{ $request->bids_count ? number_format($request->bids_count) : '—' }}</span>
                 </div>
 
                 <div class="flex items-center gap-2 rtl:flex-row-reverse">
                     <i class="fas fa-briefcase text-primary-700"></i>
-                    <span class="text-gray-500 dark:text-gray-300">النوع</span>
+                    <span class="text-gray-500 dark:text-gray-300">{{ __('النوع') }}</span>
                     <span class="font-semibold">{{ $request->type ?? '—' }}</span>
                 </div>
 
                 <div class="flex items-center gap-2 rtl:flex-row-reverse">
                     <i class="fas fa-clock text-primary-700"></i>
-                    <span class="text-gray-500 dark:text-gray-300">نهاية التقديم</span>
+                    <span class="text-gray-500 dark:text-gray-300">{{ __('نهاية التقديم') }}</span>
                     <span class="font-semibold">{{ $deadlineDate ? $deadlineDate->format('d-m-Y') : '—' }}</span>
                 </div>
 
                 <div class="flex items-center gap-2 rtl:flex-row-reverse md:col-span-2">
                     <i class="fas fa-map-marker-alt text-primary-700"></i>
-                    <span class="text-gray-500 dark:text-gray-300">المكان</span>
+                    <span class="text-gray-500 dark:text-gray-300">{{ __('المكان') }}</span>
                     <span class="font-semibold">{{ $address ?? '—' }}</span>
                 </div>
             </div>
@@ -116,18 +116,18 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-gray-600 dark:text-gray-200">
                     <div class="flex items-center gap-2 rtl:flex-row-reverse">
                         <span class="w-2.5 h-2.5 rounded-full bg-primary-600"></span>
-                        <span class="text-gray-500 dark:text-gray-300">نُشر</span>
+                        <span class="text-gray-500 dark:text-gray-300">{{ __('نشر') }}</span>
                         <span class="font-semibold text-gray-900 dark:text-white">{{ $publishDate ?? '—' }}</span>
                     </div>
                     <div class="flex items-center gap-2 rtl:flex-row-reverse">
                         <span class="w-2.5 h-2.5 rounded-full bg-secondary-600"></span>
-                        <span class="text-gray-500 dark:text-gray-300">نهاية التقديم</span>
+                        <span class="text-gray-500 dark:text-gray-300">{{ __('نهاية التقديم') }}</span>
                         <span class="font-semibold text-gray-900 dark:text-white">{{ $deadlineDate ? $deadlineDate->format('d-m-Y') : '—' }}</span>
                     </div>
                     <div class="flex items-center gap-2 rtl:flex-row-reverse">
                         <span class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
-                        <span class="text-gray-500 dark:text-gray-300">الميزانية</span>
-                        <span class="font-semibold text-gray-900 dark:text-white">{{ $budgetRange ? ($budgetRange . ' ريال') : '—' }}</span>
+                        <span class="text-gray-500 dark:text-gray-300">{{ __('الميزانية') }}</span>
+                        <span class="font-semibold text-gray-900 dark:text-white">{{ $budgetRange ? ($budgetRange . __(' ريال')) : '—' }}</span>
                     </div>
                 </div>
             </div>
@@ -135,7 +135,7 @@
             <div class="mt-4 flex items-center justify-between">
                 <a href="{{ route('public.execution.show', $request) }}"
                    class="text-primary-600 hover:text-primary-700 text-sm font-semibold">
-                    عرض التفاصيل
+                    {{ __('عرض التفاصيل') }}
                 </a>
             </div>
         </div>

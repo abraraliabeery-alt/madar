@@ -1,6 +1,6 @@
 <?php
 
-return [
+return array_replace_recursive( [
     'hero' => [
         'title' => '房地产服务商',
         'subtitle' => '发现王国中最值得信赖的认证房地产服务商',
@@ -490,4 +490,29 @@ return [
         'remove_logo' => '移除 Logo',
         'no_logo_uploaded' => '未上传 Logo',
     ],
-];
+], [
+    'customization' => [
+        'css_placeholder' => '.custom-class { color: #333; }',
+        'facebook' => 'Facebook',
+        'facebook_placeholder' => 'https://facebook.com/...',
+        'fonts' => [
+            'inter' => 'Inter',
+            'lato' => 'Lato',
+            'open_sans' => 'Open Sans',
+            'poppins' => 'Poppins',
+            'roboto' => 'Roboto',
+        ],
+        'instagram' => 'Instagram',
+        'instagram_placeholder' => 'https://instagram.com/...',
+        'linkedin' => 'LinkedIn',
+        'linkedin_placeholder' => 'https://linkedin.com/...',
+        'twitter' => 'Twitter',
+        'twitter_placeholder' => 'https://twitter.com/...',
+    ],
+    'product' => [
+        'currency' => '<img src="http://localhost/Saudi_Riyal_Symbol.svg" alt="SAR" class="" width="16" height="16" style="display: inline-block; vertical-align: middle;">',
+    ],
+    'show' => [
+        'currency' => '<img src="http://localhost/Saudi_Riyal_Symbol.svg" alt="SAR" class="" width="16" height="16" style="display: inline-block; vertical-align: middle;">',
+    ],
+]);

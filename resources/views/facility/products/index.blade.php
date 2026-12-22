@@ -21,17 +21,17 @@
                 @php $currentUserId = auth()->id(); @endphp
                 @if($currentUserId)
                     <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
-                        <span class="text-gray-500">اختصارات سريعة:</span>
+                        <span class="text-gray-500">{{ __('اختصارات سريعة:') }}</span>
                         <a href="{{ route('facility.products.index', array_merge(request()->query(), ['seller_user_id' => $currentUserId])) }}"
                            class="inline-flex items-center px-3 py-1 rounded-full border text-gray-700 bg-gray-50 hover:bg-gray-100">
                             <i class="fas fa-user ml-1 text-[10px]"></i>
-                            مشاريعي
+                            {{ __('مشاريعي') }}
                         </a>
                         @if(config('features.facility_listings_qs'))
                             <a href="{{ route('facility.products.index', array_merge(request()->query(), ['seller_user_id' => $currentUserId, 'quality' => 'attention'])) }}"
                                class="inline-flex items-center px-3 py-1 rounded-full border border-red-200 text-red-700 bg-red-50 hover:bg-red-100">
                                 <i class="fas fa-exclamation-triangle ml-1 text-[10px]"></i>
-                                مشاريعي التي تحتاج تحسين
+                                {{ __('مشاريعي التي تحتاج تحسين') }}
                             </a>
                         @endif
                     </div>
@@ -67,7 +67,7 @@
                                    placeholder="{{ __('facility.products.search_placeholder') }}">
                             <button type="button" id="voice-search-btn"
                                     class="absolute left-2 text-gray-500 hover:text-blue-600 focus:outline-none"
-                                    title="بحث صوتي">
+                                    title="{{ __('بحث صوتي') }}">
                                 <i class="fas fa-microphone"></i>
                             </button>
                         </div>
@@ -83,7 +83,7 @@
                             <option value="">{{ __('facility.products.all_categories') }}</option>
                             @foreach($categories as $category)
                                 <option value="{{ $category->id }}" {{ (string)request('category_id') === (string)$category->id ? 'selected' : '' }}>
-                                    {{ $category->getTranslatedName('ar') }}
+                                    {{ $category->getTranslatedName() }}
                                 </option>
                             @endforeach
                         </select>
@@ -99,7 +99,7 @@
                             <option value="">{{ __('facility.products.all_statuses') }}</option>
                             @foreach($statuses as $status)
                                 <option value="{{ $status->id }}" {{ (string)request('status_id') === (string)$status->id ? 'selected' : '' }}>
-                                    {{ $status->getTranslatedName('ar') }}
+                                    {{ $status->getTranslatedName() }}
                                 </option>
                             @endforeach
                         </select>
@@ -109,11 +109,11 @@
                     @if(isset($sellers) && $sellers->count() > 0)
                         <div>
                             <label for="seller_user_id" class="block text-sm font-medium text-gray-700 mb-2">
-                                الموظف المسؤول
+                                {{ __('الموظف المسؤول') }}
                             </label>
                             <select id="seller_user_id" name="seller_user_id"
                                     class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="">الكل</option>
+                                <option value="">{{ __('الكل') }}</option>
                                 @foreach($sellers as $seller)
                                     <option value="{{ $seller->id }}" {{ (string)request('seller_user_id') === (string)$seller->id ? 'selected' : '' }}>
                                         {{ $seller->name }}
@@ -127,12 +127,12 @@
                     @if(config('features.facility_listings_qs'))
                     <div>
                         <label for="quality" class="block text-sm font-medium text-gray-700 mb-2">
-                            جودة الإعلان
+                            {{ __('جودة الإعلان') }}
                         </label>
                         <select id="quality" name="quality"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="" {{ request('quality') === null ? 'selected' : '' }}>الكل</option>
-                            <option value="attention" {{ request('quality') === 'attention' ? 'selected' : '' }}>تحتاج تحسين</option>
+                            <option value="" {{ request('quality') === null ? 'selected' : '' }}>{{ __('الكل') }}</option>
+                            <option value="attention" {{ request('quality') === 'attention' ? 'selected' : '' }}>{{ __('تحتاج تحسين') }}</option>
                         </select>
                     </div>
                     @endif
@@ -141,11 +141,11 @@
                     @if(isset($owners) && $owners->count() > 0)
                         <div>
                             <label for="owner_user_id" class="block text-sm font-medium text-gray-700 mb-2">
-                                المالك
+                                {{ __('المالك') }}
                             </label>
                             <select id="owner_user_id" name="owner_user_id"
                                     class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="">الكل</option>
+                                <option value="">{{ __('الكل') }}</option>
                                 @foreach($owners as $owner)
                                     <option value="{{ $owner->id }}" {{ (string)request('owner_user_id') === (string)$owner->id ? 'selected' : '' }}>
                                         {{ $owner->name }}
@@ -157,54 +157,54 @@
 
                     {{-- Featured only --}}
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">مميز فقط</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('مميز فقط') }}</label>
                         <div class="flex items-center h-10">
                             <input type="checkbox" id="featured" name="featured" value="1"
                                    class="h-4 w-4 text-blue-600 border-gray-300 rounded ml-2"
                                    {{ request('featured') ? 'checked' : '' }}>
-                            <label for="featured" class="text-sm text-gray-700">إظهار العقارات المميزة فقط</label>
+                            <label for="featured" class="text-sm text-gray-700">{{ __('إظهار العقارات المميزة فقط') }}</label>
                         </div>
                     </div>
 
                     {{-- Verified only --}}
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">موثقة فقط</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('موثقة فقط') }}</label>
                         <div class="flex items-center h-10">
                             <input type="checkbox" id="verified" name="verified" value="1"
                                    class="h-4 w-4 text-blue-600 border-gray-300 rounded ml-2"
                                    {{ request('verified') ? 'checked' : '' }}>
-                            <label for="verified" class="text-sm text-gray-700">إظهار العقارات الموثقة فقط</label>
+                            <label for="verified" class="text-sm text-gray-700">{{ __('إظهار العقارات الموثقة فقط') }}</label>
                         </div>
                     </div>
                     
                     {{-- Sort --}}
                     <div>
                         <label for="sort" class="block text-sm font-medium text-gray-700 mb-2">
-                            ترتيب حسب
+                            {{ __('ترتيب حسب') }}
                         </label>
                         <select id="sort" name="sort"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="recent" {{ request('sort','recent') === 'recent' ? 'selected' : '' }}>الأحدث أولاً</option>
-                            <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>الأقدم أولاً</option>
-                            <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>السعر من الأقل للأعلى</option>
-                            <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>السعر من الأعلى للأقل</option>
+                            <option value="recent" {{ request('sort','recent') === 'recent' ? 'selected' : '' }}>{{ __('الأحدث أولا') }}</option>
+                            <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>{{ __('الأقدم أولا') }}</option>
+                            <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>{{ __('السعر من الأقل للأعلى') }}</option>
+                            <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>{{ __('السعر من الأعلى للأقل') }}</option>
                         </select>
                     </div>
 
                     {{-- Price range (inline) --}}
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            السعر من / إلى
+                            {{ __('السعر من / إلى') }}
                         </label>
                         <div class="grid grid-cols-2 gap-2">
                             <input id="price_min" name="price_min" type="number" min="0" step="0.01"
                                    value="{{ request('price_min') }}"
                                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                   placeholder="من">
+                                   placeholder="{{ __('من') }}">
                             <input id="price_max" name="price_max" type="number" min="0" step="0.01"
                                    value="{{ request('price_max') }}"
                                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                   placeholder="إلى">
+                                   placeholder="{{ __('إلى') }}">
                         </div>
                     </div>
                 </div>
@@ -212,12 +212,12 @@
                 {{-- Attribute-based filters for current category --}}
                 @if(isset($categoryAttributes) && $categoryAttributes->count())
                     <div class="pt-2 border-t border-gray-100 mt-2">
-                        <h4 class="text-xs font-semibold text-gray-500 mb-2">فلاتر حسب خصائص التصنيف</h4>
+                        <h4 class="text-xs font-semibold text-gray-500 mb-2">{{ __('فلاتر حسب خصائص التصنيف') }}</h4>
                         <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-3">
                             @foreach($categoryAttributes as $attribute)
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-1">
-                                        {{ $attribute->getTranslatedName('ar') }}
+                                        {{ $attribute->getTranslatedName() }}
                                     </label>
                                     @php
                                         $attrType = strtolower($attribute->type ?? '');
@@ -233,22 +233,22 @@
                                                 value="{{ request('attr_min.' . $attribute->id) }}"
                                                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                 step="0.01"
-                                                placeholder="من">
+                                                placeholder="{{ __('من') }}">
                                             <input
                                                 type="number"
                                                 name="attr_max[{{ $attribute->id }}]"
                                                 value="{{ request('attr_max.' . $attribute->id) }}"
                                                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                 step="0.01"
-                                                placeholder="إلى">
+                                                placeholder="{{ __('إلى') }}">
                                         </div>
                                     @elseif($isBoolean)
                                         <select
                                             name="attr_bool[{{ $attribute->id }}]"
                                             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                            <option value="">الكل</option>
-                                            <option value="1" {{ request('attr_bool.' . $attribute->id) === '1' ? 'selected' : '' }}>نعم</option>
-                                            <option value="0" {{ request('attr_bool.' . $attribute->id) === '0' ? 'selected' : '' }}>لا</option>
+                                            <option value="">{{ __('الكل') }}</option>
+                                            <option value="1" {{ request('attr_bool.' . $attribute->id) === '1' ? 'selected' : '' }}>{{ __('نعم') }}</option>
+                                            <option value="0" {{ request('attr_bool.' . $attribute->id) === '0' ? 'selected' : '' }}>{{ __('لا') }}</option>
                                         </select>
                                     @else
                                         <input
@@ -256,7 +256,7 @@
                                             name="attr[{{ $attribute->id }}]"
                                             value="{{ request('attr.' . $attribute->id) }}"
                                             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                            placeholder="اكتب قيمة للفلترة...">
+                                            placeholder="{{ __('اكتب قيمة للفلترة...') }}">
                                     @endif
                                 </div>
                             @endforeach
@@ -283,17 +283,17 @@
         @if($products->count() > 0)
             <div class="bg-blue-50 border border-blue-100 text-blue-800 text-xs md:text-sm rounded-lg px-4 py-3 mb-4 flex flex-wrap items-center gap-3">
                 <span>
-                    إجمالي المعروض في هذه الصفحة:
+                    {{ __('إجمالي المعروض في هذه الصفحة:') }}
                     <strong>{{ $products->count() }}</strong>
                 </span>
                 <span class="hidden sm:inline">|</span>
                 <span>
-                    المميزة منها:
+                    {{ __('المميزة منها:') }}
                     <strong>{{ $products->where('is_featured', true)->count() }}</strong>
                 </span>
                 <span class="hidden sm:inline">|</span>
                 <span>
-                    المشاريع التي لديها عروض <strong>بيع</strong>:
+                    {{ __('المشاريع التي لديها عروض') }} <strong>{{ __('بيع') }}</strong>:
                     <strong>{{ $products->where('sale_offers_count', '>', 0)->count() }}</strong>
                 </span>
             </div>
@@ -312,7 +312,7 @@
 
                 @if(request()->hasAny(['search', 'category_id', 'status_id']))
                     <span class="text-blue-600 mr-2">
-                        ({{ __('facility.products.filtered') ?? 'نتائج بعد تطبيق فلاتر' }})
+                        ({{ __('facility.products.filtered') ?? __('نتائج بعد تطبيق فلاتر') }})
                     </span>
                 @endif
             </div>
@@ -326,28 +326,28 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="bulk-open-edit"
                                 class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs md:text-sm font-medium py-2 px-4 rounded-lg">
-                            فتح تحرير المحدد
+                            {{ __('فتح تحرير المحدد') }}
                         </button>
                         @if(config('features.facility_listings_qs'))
                             <a href="{{ route('facility.products.index', array_merge(request()->query(), ['quality' => 'attention'])) }}"
                                class="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium py-2 px-3 rounded-full border border-red-200 flex items-center gap-1">
                                 <span class="inline-block w-2 h-2 rounded-full bg-red-500"></span>
-                                المشاريع التي تحتاج تحسين
+                                {{ __('المشاريع التي تحتاج تحسين') }}
                             </a>
                         @endif
                     </div>
                     <div class="flex items-center gap-3 text-xs md:text-sm text-gray-500">
-                        <span class="hidden sm:inline">تحديد متعدد لفتح نماذج التحرير في تبويبات جديدة</span>
-                        <div class="hidden lg:flex items-center gap-1" aria-label="تغيير نمط العرض">
+                        <span class="hidden sm:inline">{{ __('تحديد متعدد لفتح نماذج التحرير في تبويبات جديدة') }}</span>
+                        <div class="hidden lg:flex items-center gap-1" aria-label="{{ __('تغيير نمط العرض') }}">
                             <button type="button" id="view-table-btn"
                                     class="px-2 py-1 rounded-md border border-gray-300 bg-gray-200 text-gray-700 text-xs flex items-center gap-1">
                                 <i class="fas fa-table"></i>
-                                جدول
+                                {{ __('جدول') }}
                             </button>
                             <button type="button" id="view-grid-btn"
                                     class="px-2 py-1 rounded-md border border-gray-300 bg-white text-gray-700 text-xs flex items-center gap-1">
                                 <i class="fas fa-th-large"></i>
-                                شبكة
+                                {{ __('شبكة') }}
                             </button>
                         </div>
                     </div>
@@ -368,7 +368,7 @@
                                 {{ __('facility.products.category') }}
                             </th>
                             <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                الموظف المسؤول
+                                {{ __('الموظف المسؤول') }}
                             </th>
                             <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 {{ __('facility.products.status') }}
@@ -377,10 +377,10 @@
                                 {{ __('facility.products.price') }}
                             </th>
                             <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                المشاهدات
+                                {{ __('المشاهدات') }}
                             </th>
                             <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                الحجوزات
+                                {{ __('الحجوزات') }}
                             </th>
                             <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 {{ __('facility.products.created_at') }}
@@ -413,29 +413,29 @@
                                                 @if($product->is_featured)
                                                     <span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-[10px]">
                                                         <i class="fas fa-star ml-1"></i>
-                                                        مميز
+                                                        {{ __('مميز') }}
                                                     </span>
                                                 @endif
                                                 @if($product->sale_offers_count > 0)
                                                     <span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px]">
                                                         <i class="fas fa-tag ml-1"></i>
-                                                        للبيع
+                                                        {{ __('للبيع') }}
                                                     </span>
                                                 @endif
                                             </div>
                                             @if($product->parent)
                                                 <div class="text-xs text-blue-600 mt-0.5">
-                                                    <i class="fas fa-level-up-alt ml-1"></i>يتبع: {{ $product->parent->getTranslatedTitle() ?? ('#'.$product->parent->id) }}
+                                                    <i class="fas fa-level-up-alt ml-1"></i>{{ __('يتبع:') }} {{ $product->parent->getTranslatedTitle() ?? ('#'.$product->parent->id) }}
                                                 </div>
                                             @endif
                                             <div class="text-xs text-gray-500">
-                                                {{ Str::limit($product->additional_info, 60) }}
+                                                {{ Str::limit(is_string($product->additional_info) ? $product->additional_info : "", 60) }}
                                             </div>
                                         </div>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-xs">
-                                    {{ $product->category ? $product->category->getTranslatedName('ar') : __('facility.products.unspecified') }}
+                                    {{ $product->category ? $product->category->getTranslatedName() : __('facility.products.unspecified') }}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-xs">
                                     @if($product->seller)
@@ -444,16 +444,16 @@
                                             {{ $product->seller->name }}
                                         </a>
                                     @else
-                                        <span class="text-gray-400">غير محدد</span>
+                                        <span class="text-gray-400">{{ __('غير محدد') }}</span>
                                     @endif
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-xs">
-                                    {{ $product->status ? $product->status->getTranslatedName('ar') : __('facility.products.unspecified') }}
+                                    {{ $product->status ? $product->status->getTranslatedName() : __('facility.products.unspecified') }}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                     @if(!is_null($product->price) && is_numeric($product->price) && $product->price > 0)
                                         {{ number_format($product->price, 2) }}
-                                        <span class="text-xs text-gray-500 mr-1">{{ __('facility.products.currency_sar') ?? 'ر.س' }}</span>
+                                        <span class="text-xs text-gray-500 mr-1">{{ __('facility.products.currency_sar') ?? __('ر.س') }}</span>
                                     @else
                                         <span class="text-xs text-red-600">{{ __('facility.products.price_not_set') }}</span>
                                     @endif
@@ -485,7 +485,7 @@
                                         </a>
                                         <a href="{{ route('facility.products.lifecycle', $product) }}"
                                            class="inline-flex items-center justify-center w-8 h-8 text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-lg"
-                                           title="دورة حياة المشروع">
+                                           title="{{ __('دورة حياة المشروع') }}">
                                             <i class="fas fa-stream text-sm"></i>
                                         </a>
                                         <form action="{{ route('facility.products.destroy', $product) }}" method="POST" class="inline-block"
@@ -527,27 +527,27 @@
                                                     @if($product->is_featured)
                                                         <span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-[10px]">
                                                             <i class="fas fa-star ml-1"></i>
-                                                            مميز
+                                                            {{ __('مميز') }}
                                                         </span>
                                                     @endif
                                                     @if($product->sale_offers_count > 0)
                                                         <span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px]">
                                                             <i class="fas fa-tag ml-1"></i>
-                                                            للبيع
+                                                            {{ __('للبيع') }}
                                                         </span>
                                                     @endif
                                                 </h3>
                                                 <p class="text-xs text-gray-500 mt-1">
-                                                    {{ Str::limit($product->additional_info, 80) }}
+                                                    {{ Str::limit(is_string($product->additional_info) ? $product->additional_info : "", 80) }}
                                                 </p>
                                             </div>
                                         </div>
                                         <div class="flex items-center justify-between mt-2 text-xs text-gray-600">
                                             <span>
-                                                {{ $product->category ? $product->category->getTranslatedName('ar') : __('facility.products.unspecified') }}
+                                                {{ $product->category ? $product->category->getTranslatedName() : __('facility.products.unspecified') }}
                                             </span>
                                             <span>
-                                                {{ $product->status ? $product->status->getTranslatedName('ar') : __('facility.products.unspecified') }}
+                                                {{ $product->status ? $product->status->getTranslatedName() : __('facility.products.unspecified') }}
                                             </span>
                                         </div>
                                         <div class="flex items-center justify-between mt-2">
@@ -566,7 +566,7 @@
                                                 <span class="text-sm font-semibold text-gray-900">
                                                     @if(!is_null($product->price) && is_numeric($product->price) && $product->price > 0)
                                                         {{ number_format($product->price, 2) }}
-                                                        <span class="text-xs text-gray-500">{{ __('facility.products.currency_sar') ?? 'ر.س' }}</span>
+                                                        <span class="text-xs text-gray-500">{{ __('facility.products.currency_sar') ?? __('ر.س') }}</span>
                                                     @else
                                                         <span class="text-xs text-red-600">{{ __('facility.products.price_not_set') }}</span>
                                                     @endif
@@ -584,7 +584,7 @@
                                             </a>
                                             <a href="{{ route('facility.products.lifecycle', $product) }}"
                                                class="inline-flex items-center justify-center w-9 h-9 text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-lg"
-                                               title="دورة حياة المشروع">
+                                               title="{{ __('دورة حياة المشروع') }}">
                                                 <i class="fas fa-stream text-sm"></i>
                                             </a>
                                             <form action="{{ route('facility.products.destroy', $product) }}" method="POST" class="inline-block"
@@ -625,12 +625,12 @@
                                                 @if($product->is_featured)
                                                     <span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-[10px]">
                                                         <i class="fas fa-star ml-1"></i>
-                                                        مميز
+                                                        {{ __('مميز') }}
                                                     </span>
                                                 @endif
                                             </h3>
                                             <p class="text-xs text-gray-500 mt-1">
-                                                {{ Str::limit($product->additional_info, 80) }}
+                                                {{ Str::limit(is_string($product->additional_info) ? $product->additional_info : "", 80) }}
                                             </p>
                                         </div>
                                         <input type="checkbox" class="row-select-mobile h-4 w-4 border-gray-300 rounded"
@@ -638,7 +638,7 @@
                                     </div>
                                     <div class="flex items-center justify-between mt-2 text-xs text-gray-600">
                                         <span>
-                                            {{ $product->category ? $product->category->getTranslatedName('ar') : __('facility.products.unspecified') }}
+                                            {{ $product->category ? $product->category->getTranslatedName() : __('facility.products.unspecified') }}
                                         </span>
                                         <span>
                                             @if($product->seller)
@@ -647,7 +647,7 @@
                                                     {{ $product->seller->name }}
                                                 </a>
                                             @else
-                                                <span class="text-gray-400">غير محدد</span>
+                                                <span class="text-gray-400">{{ __('غير محدد') }}</span>
                                             @endif
                                         </span>
                                     </div>
@@ -667,7 +667,7 @@
                                             <span class="text-sm font-semibold text-gray-900">
                                                 @if(!is_null($product->price) && is_numeric($product->price) && $product->price > 0)
                                                     {{ number_format($product->price, 2) }}
-                                                    <span class="text-xs text-gray-500">{{ __('facility.products.currency_sar') ?? 'ر.س' }}</span>
+                                                    <span class="text-xs text-gray-500">{{ __('facility.products.currency_sar') ?? __('ر.س') }}</span>
                                                 @else
                                                     <span class="text-xs text-red-600">{{ __('facility.products.price_not_set') }}</span>
                                                 @endif
@@ -768,7 +768,7 @@
                     .concat(mobileChecks().filter(cb => cb.checked));
 
                 if (selected.length === 0) {
-                    alert('لم يتم تحديد أي عقارات');
+                    alert(@js(__('لم يتم تحديد أي عقارات')));
                     return;
                 }
 

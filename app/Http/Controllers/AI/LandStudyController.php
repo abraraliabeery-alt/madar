@@ -39,13 +39,14 @@ class LandStudyController extends Controller
 
     public function show($id)
     {
-        $study = LandStudy::findOrFail($id);
+        // Each user sees only their own studies
+        $study = LandStudy::where('user_id', auth()->id())->findOrFail($id);
         return view('ai.land-study-show', compact('study'));
     }
 
     public function list()
     {
-        $studies = LandStudy::latest()->paginate(10);
+        $studies = LandStudy::where('user_id', auth()->id())->latest()->paginate(10);
         return view('ai.land-study-index', compact('studies'));
     }
 }

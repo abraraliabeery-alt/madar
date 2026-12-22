@@ -236,7 +236,7 @@
                         <div class="position-relative">
                             @if($offer->product && $offer->product->images->count() > 0)
                                 <img src="{{ $offer->product->images->first()->url }}" 
-                                     class="card-img-top offer-image" alt="{{ $offer->product->name }}">
+                                     class="card-img-top offer-image" alt="{{ $offer->product->getTranslatedTitle() }}">
                             @else
                                 <div class="card-img-top offer-image-placeholder d-flex align-items-center justify-content-center">
                                     <i class="bi bi-house text-muted" style="font-size: 3rem;"></i>
@@ -351,7 +351,7 @@
                                     <div class="d-flex align-items-center">
                                         @if($offer->product && $offer->product->images->count() > 0)
                                             <img src="{{ $offer->product->images->first()->url }}" 
-                                                 class="offer-thumb me-3" alt="{{ $offer->product->name }}">
+                                                 class="offer-thumb me-3" alt="{{ $offer->product->getTranslatedTitle() }}">
                                         @else
                                             <div class="offer-thumb-placeholder me-3">
                                                 <i class="bi bi-house"></i>
@@ -524,7 +524,7 @@ function bulkAction(action) {
         return;
     }
 
-    if (!confirm(`{{ __('facility_management.confirm_bulk_action') }} ${selectedCheckboxes.length} {{ __('facility_management.offers') }}?`)) {
+    if (!confirm(`{{ __('facility_management.confirm_bulk_action') }} ${selectedCheckboxes.length} {{ __('offers.offers') }}?`)) {
         return;
     }
 
@@ -603,12 +603,12 @@ document.addEventListener('DOMContentLoaded', function() {
 .stats-value {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #2c3e50;
+    color: var(--brand-fg);
 }
 
 .stats-label {
     font-size: 0.75rem;
-    color: #6c757d;
+    color: var(--brand-muted);
     margin-top: 0.25rem;
 }
 
@@ -632,7 +632,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 .offer-image-placeholder {
     height: 200px;
-    background: #f8f9fa;
+    background: rgba(var(--brand-brown-rgb),.06);
 }
 
 .offer-thumb {
@@ -645,12 +645,12 @@ document.addEventListener('DOMContentLoaded', function() {
 .offer-thumb-placeholder {
     width: 50px;
     height: 50px;
-    background: #f8f9fa;
+    background: rgba(var(--brand-brown-rgb),.06);
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #6c757d;
+    color: var(--brand-muted);
 }
 
 .offer-details {
@@ -658,7 +658,7 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 .card-footer {
-    border-top: 1px solid #e9ecef;
+    border-top: 1px solid rgba(var(--brand-brown-rgb),.06);
 }
 
 @media (max-width: 768px) {

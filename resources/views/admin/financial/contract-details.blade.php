@@ -440,7 +440,7 @@
                                 <td>
                                     @switch($payment->payment_method)
                                         @case('cash')
-                                            <span class="badge bg-success">نقداً</span>
+                                            <span class="badge bg-success">نقدا</span>
                                             @break
                                         @case('bank_transfer')
                                             <span class="badge bg-primary">تحويل بنكي</span>
@@ -556,7 +556,7 @@
                                     {{ $entry->entry_type === 'credit' ? number_format($entry->amount, 2) . ' ر.س' : '' }}
                                 </td>
                                 <td>
-                                    <small class="text-muted">{{ $entry->reference_type ?? 'N/A' }}</small>
+                                    <small class="text-muted">{{ \App\Models\JournalEntry::referenceLabel($entry->reference_type) ?: '—' }}</small>
                                 </td>
                             </tr>
                             @endforeach

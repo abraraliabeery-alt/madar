@@ -171,14 +171,14 @@ class FacilityFinancialReportController extends Controller
     public function monthly(Request $request)
     {
         $request->validate([
-            'year' => 'required|integer|min:2020|max:2030',
-            'month' => 'required|integer|min:1|max:12',
+            'year' => 'nullable|integer|min:2020|max:2030',
+            'month' => 'nullable|integer|min:1|max:12',
         ]);
 
         $facility = Auth::user()->facilities()->first();
         $facilityId = $facility->id;
-        $year = $request->year;
-        $month = $request->month;
+        $year = (int) ($request->integer('year') ?: date('Y'));
+        $month = (int) ($request->integer('month') ?: date('n'));
 
         $startDate = Carbon::create($year, $month, 1)->startOfMonth();
         $endDate = Carbon::create($year, $month, 1)->endOfMonth();
@@ -194,12 +194,12 @@ class FacilityFinancialReportController extends Controller
     public function yearly(Request $request)
     {
         $request->validate([
-            'year' => 'required|integer|min:2020|max:2030',
+            'year' => 'nullable|integer|min:2020|max:2030',
         ]);
 
         $facility = Auth::user()->facilities()->first();
         $facilityId = $facility->id;
-        $year = $request->year;
+        $year = (int) ($request->integer('year') ?: date('Y'));
 
         $startDate = Carbon::create($year, 1, 1)->startOfYear();
         $endDate = Carbon::create($year, 12, 31)->endOfYear();

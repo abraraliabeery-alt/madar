@@ -34,6 +34,16 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($key);
         });
 
+        // Password login: 5 tries a minute per phone, 20 per IP (stops guessing passwords)
+        RateLimiter::for('password-login', function (Request $request) {
+            $phone = preg_replace('/\D+/', '', (string) $request->input('phone_number', ''));
+
+            return [
+                Limit::perMinute(5)->by('pwd-login:' . $phone),
+                Limit::perMinute(20)->by('pwd-login-ip:' . $request->ip()),
+            ];
+        });
+
         RateLimiter::for('otp-verify', function (Request $request) {
             $phone = (string) $request->input('phone_number', '');
             $key = $phone !== '' ? ('otp-ver:' . $phone) : ('otp-ver-ip:' . $request->ip());
@@ -65,7 +75,7 @@ class RouteServiceProvider extends ServiceProvider
                 ->group(base_path('routes/admin.php'));
 
             // Facility Routes - Facility management routes
-            Route::middleware(['web', 'auth', 'role:admin,facility'])
+            Route::middleware(['web', 'auth', 'facility.gate', \App\Http\Middleware\HideForbiddenActions::class])
                 ->prefix('facility')
                 ->name('facility.')
                 ->group(base_path('routes/facility.php'));
@@ -81,9 +91,7 @@ class RouteServiceProvider extends ServiceProvider
                 ->name('public.')
                 ->group(base_path('routes/public.php'));
 
-            // Console Routes
-            Route::middleware('web')
-                ->group(base_path('routes/console.php'));
+
         });
     }
 }

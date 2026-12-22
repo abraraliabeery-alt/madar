@@ -240,7 +240,7 @@ class AdminProductController extends Controller
 
         $product = Product::create($productData);
 
-        // مزامنة سجلّ الحالات اختيارياً
+        // مزامنة سجل الحالات اختياريا
         if (env('PRODUCT_STATUS_SYNC_ENABLED', true) && isset($productData['status_id'])) {
             try {
                 $product->statuses()->attach($productData['status_id'], [
@@ -320,7 +320,7 @@ class AdminProductController extends Controller
     }
 
     /**
-     * اقتراح سعر بناءً على متوسط عروض مشابهة
+     * اقتراح سعر بناء على متوسط عروض مشابهة
      */
     public function suggestPrice(Request $request)
     {
@@ -727,7 +727,7 @@ class AdminProductController extends Controller
             // تجاهل إن لم تكن خاصية التعليقات متاحة
         }
 
-        // فرز الأحداث زمنيًا (الأحدث أولاً)
+        // فرز الأحداث زمنيا (الأحدث أولا)
         usort($events, function ($a, $b) {
             $da = $a['date'] ? strtotime((string)$a['date']) : 0;
             $db = $b['date'] ? strtotime((string)$b['date']) : 0;
@@ -799,10 +799,7 @@ class AdminProductController extends Controller
                 ->first();
 
             if ($attribute) {
-                \DB::table('product_attribute_values')->updateOrInsert(
-                    ['product_id' => $product->id, 'attribute_id' => $attribute->id],
-                    ['value' => $request->input($field), 'updated_at' => now()]
-                );
+                \App\Support\ProductAttributes::set($product, [$attribute->id => $request->input($field)]);
             }
         }
     }

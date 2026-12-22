@@ -49,6 +49,11 @@ class MenuService
                 continue;
             }
 
+            // Facility panel: show only what this person may open, in this company's mode
+            if ($panel === 'facility' && !empty($item->route_name) && !self::facilityCanSee($item->route_name, $facility)) {
+                continue;
+            }
+
             if (in_array($href, $seen, true)) {
                 continue;
             }
@@ -67,5 +72,29 @@ class MenuService
         }
 
         return $filtered;
+    }
+    /** Route allowed for the signed-in member (role permissions) and for the company's mode (contracting vs real estate). */
+    private static function facilityCanSee(string $routeName, ?object $facility): bool
+    {
+        if (!\App\Support\FacilityAccess::canOpen($routeName)) {
+            return false;
+        }
+        $route = \Illuminate\Support\Facades\Route::getRoutes()->getByName($routeName);
+        $mode = $facility?->facilityCategory?->platform_mode;
+        if ($route) {
+            foreach ($route->gatherMiddleware() as $mw) {
+                if (is_string($mw) && str_starts_with($mw, 'activity:')) {
+                    if (!$facility || !$facility->hasActivity(trim(substr($mw, 9)))) {
+                        return false;
+                    }
+                }
+                if ($mode && $mode !== PlatformModeHelper::MODE_LIFECYCLE
+                    && is_string($mw) && str_starts_with($mw, 'platform.mode:') && trim(substr($mw, 14)) !== $mode) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 }

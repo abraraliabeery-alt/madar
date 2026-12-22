@@ -40,6 +40,19 @@ Route::group([], function () {
     Route::get('/statistics', [AdminController::class, 'statistics'])->name('statistics');
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     Route::post('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+    // Integrations hub (platform level): API usage of every company, suspend/revoke, platform services from .env
+    Route::prefix('integrations')->name('integrations.')->controller(\App\Http\Controllers\Admin\AdminIntegrationController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/platform/{provider}/test', 'testPlatform')->name('platform.test');
+        Route::post('/facilities/{facility}/suspend', 'suspend')->whereNumber('facility')->name('suspend');
+        Route::post('/facilities/{facility}/unsuspend', 'unsuspend')->whereNumber('facility')->name('unsuspend');
+        Route::post('/keys/{key}/revoke', 'revokeKey')->whereNumber('key')->name('keys.revoke');
+        Route::post('/facilities/{facility}/private-webhooks', 'privateWebhooks')->whereNumber('facility')->name('private-webhooks');
+    });
+    // AI providers: primary provider, keys, models and automatic fallback (OpenAI / Claude / Gemini)
+    Route::get('/ai-providers', [\App\Http\Controllers\Admin\AdminAiProvidersController::class, 'edit'])->name('ai-providers.edit');
+    Route::post('/ai-providers', [\App\Http\Controllers\Admin\AdminAiProvidersController::class, 'update'])->name('ai-providers.update');
+    Route::post('/ai-providers/{provider}/test', [\App\Http\Controllers\Admin\AdminAiProvidersController::class, 'test'])->middleware('throttle:10,1')->name('ai-providers.test');
     Route::get('/pdf-settings', [AdminPdfSettingsController::class, 'edit'])->name('pdf.settings.edit');
     Route::post('/pdf-settings', [AdminPdfSettingsController::class, 'update'])->name('pdf.settings.update');
     Route::get('/theme-settings', [AdminThemeSettingsController::class, 'edit'])->name('theme.settings.edit');
@@ -60,6 +73,12 @@ Route::group([], function () {
     Route::post('marketing-product-requests/bulk-action', [AdminMarketingProductRequestController::class, 'bulkAction'])->name('marketing-product-requests.bulk-action');
     Route::post('marketing-product-requests/{marketing_product_request}/status', [AdminMarketingProductRequestController::class, 'updateStatus'])->name('marketing-product-requests.status');
     Route::resource('marketing-product-requests', AdminMarketingProductRequestController::class)->only(['index', 'show', 'update', 'destroy']);
+
+    // Owner-submitted projects ("اطرح مشروعك"): review, then publish to the execution marketplace
+    Route::get('project-submissions', [\App\Http\Controllers\Admin\ProjectSubmissionController::class, 'index'])->name('project-submissions.index');
+    Route::get('project-submissions/{projectSubmission}', [\App\Http\Controllers\Admin\ProjectSubmissionController::class, 'show'])->name('project-submissions.show');
+    Route::put('project-submissions/{projectSubmission}', [\App\Http\Controllers\Admin\ProjectSubmissionController::class, 'update'])->name('project-submissions.update');
+    Route::post('project-submissions/{projectSubmission}/publish', [\App\Http\Controllers\Admin\ProjectSubmissionController::class, 'publish'])->name('project-submissions.publish');
 
     // Menus Management
     Route::get('/menus', [MenuAdminController::class, 'index'])->name('menus.index');
@@ -84,6 +103,7 @@ Route::group([], function () {
     Route::post('facilities/{facility}/toggle-status', [AdminFacilityController::class, 'toggleStatus'])->name('facilities.toggle-status');
     Route::post('facilities/{facility}/toggle-verification', [AdminFacilityController::class, 'toggleVerification'])->name('facilities.toggle-verification');
     Route::post('facilities/{facility}/toggle-featured', [AdminFacilityController::class, 'toggleFeatured'])->name('facilities.toggle-featured');
+    Route::post('facilities/{facility}/toggle-ai-assistant', [AdminFacilityController::class, 'toggleAiAssistant'])->name('facilities.toggle-ai-assistant');
     Route::get('facilities/{facility}/products', [AdminFacilityController::class, 'products'])->name('facilities.products');
     Route::get('facilities/{facility}/bookings', [AdminFacilityController::class, 'bookings'])->name('facilities.bookings');
 
@@ -200,6 +220,11 @@ Route::group([], function () {
     Route::resource('attributes', AdminAttributeController::class);
     Route::post('attributes/{attribute}/toggle-required', [AdminAttributeController::class, 'toggleRequired'])->name('attributes.toggle-required');
     Route::post('attributes/{attribute}/toggle-status', [AdminAttributeController::class, 'toggleStatus'])->name('attributes.toggle-status');
+
+    // Business activities catalogue (sectors companies can switch on)
+    Route::get('activities', [\App\Http\Controllers\Admin\AdminActivityController::class, 'index'])->name('activities.index');
+    Route::post('activities', [\App\Http\Controllers\Admin\AdminActivityController::class, 'store'])->name('activities.store');
+    Route::put('activities/{activity}', [\App\Http\Controllers\Admin\AdminActivityController::class, 'update'])->name('activities.update');
 
     // Cities / Neighborhoods / Streets Management
     Route::resource('cities', AdminCityController::class);

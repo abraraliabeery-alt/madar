@@ -217,7 +217,7 @@
             });
         });
 
-        // تحميل محتوى المودالات ديناميكياً
+        // تحميل محتوى المودالات ديناميكيا
         const modalTriggers = document.querySelectorAll('[data-modal-url]');
         modalTriggers.forEach(trigger => {
             trigger.addEventListener('click', function() {

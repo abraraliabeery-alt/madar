@@ -14,7 +14,7 @@ return [
 
     // Hero Section
     'hero' => [
-        'welcome' => 'مرحباً بك في',
+        'welcome' => 'مرحبا بك في',
         'discover' => 'اكتشف',
         'experience' => 'اختبر',
         'explore' => 'استكشف',
@@ -22,16 +22,16 @@ return [
         'get_started' => 'ابدأ اليوم',
         'learn_more' => 'اعرف المزيد',
         'watch_video' => 'شاهد الفيديو',
-        'free_trial' => 'جرب مجاناً',
+        'free_trial' => 'جرب مجانا',
         'book_demo' => 'احجز عرض توضيحي',
         'download_now' => 'حمل الآن',
-        'sign_up_free' => 'سجل مجاناً',
+        'sign_up_free' => 'سجل مجانا',
         'premium_quality' => 'جودة متميزة',
         'trusted_by' => 'موثوق من قبل',
         'customers_worldwide' => 'عميل حول العالم',
         'years_experience' => 'سنة من الخبرة',
         'satisfied_clients' => 'عميل راضي',
-        'properties_sold' => 'مشروع مُباع',
+        'properties_sold' => 'مشروع مباع',
         'awards_won' => 'جائزة حاصلين عليها',
     ],
 
@@ -40,7 +40,7 @@ return [
         'primary' => [
             'get_started' => 'ابدأ الآن',
             'start_now' => 'ابدأ الآن',
-            'try_free' => 'جرب مجاناً',
+            'try_free' => 'جرب مجانا',
             'book_appointment' => 'احجز موعد',
             'schedule_consultation' => 'جدولة استشارة',
             'get_quote' => 'احصل على عرض سعر',
@@ -97,7 +97,7 @@ return [
         'support' => [
             'title' => 'دعم 24/7',
             'description' => 'دعم عملاء على مدار الساعة عندما تحتاج إليه',
-            'always_available' => 'متوفر دائماً',
+            'always_available' => 'متوفر دائما',
         ],
         
         'innovation' => [
@@ -223,8 +223,8 @@ return [
             'one_time' => 'مرة واحدة',
             'per_month' => '/شهر',
             'per_year' => '/سنة',
-            'billed_monthly' => 'يُدفع شهرياً',
-            'billed_yearly' => 'يُدفع سنوياً',
+            'billed_monthly' => 'يدفع شهريا',
+            'billed_yearly' => 'يدفع سنويا',
             'save' => 'وفر',
             'most_popular' => 'الأكثر شعبية',
             'best_value' => 'أفضل قيمة',
@@ -292,7 +292,7 @@ return [
             'email_placeholder' => 'أدخل عنوان بريدك الإلكتروني',
             'name_placeholder' => 'أدخل اسمك',
             'subscribe_button' => 'اشترك الآن',
-            'success_message' => 'شكراً لك على الاشتراك!',
+            'success_message' => 'شكرا لك على الاشتراك!',
             'error_message' => 'حدث خطأ. يرجى المحاولة مرة أخرى.',
         ],
     ],
@@ -315,7 +315,7 @@ return [
     // Urgency & Scarcity
     'urgency' => [
         'limited_time' => 'عرض لفترة محدودة',
-        'expires_soon' => 'ينتهي قريباً',
+        'expires_soon' => 'ينتهي قريبا',
         'only_left' => 'فقط :count متبقي',
         'hurry_limited_stock' => 'أسرع! كمية محدودة',
         'offer_ends' => 'العرض ينتهي',
@@ -332,7 +332,7 @@ return [
         'hot' => 'ساخن',
         'trending' => 'رائج',
         'popular' => 'شائع',
-        'bestseller' => 'الأكثر مبيعاً',
+        'bestseller' => 'الأكثر مبيعا',
         'featured' => 'مميز',
         'recommended' => 'موصى به',
         'exclusive' => 'حصري',
@@ -361,8 +361,8 @@ return [
         'registration_complete' => 'اكتمل التسجيل!',
         'profile_updated' => 'تم تحديث الملف الشخصي بنجاح!',
         'settings_saved' => 'تم حفظ الإعدادات بنجاح!',
-        'thank_you' => 'شكراً لك!',
-        'well_be_in_touch' => 'سنتواصل معك قريباً.',
+        'thank_you' => 'شكرا لك!',
+        'well_be_in_touch' => 'سنتواصل معك قريبا.',
         'check_email' => 'يرجى فحص بريدك الإلكتروني.',
     ],
 

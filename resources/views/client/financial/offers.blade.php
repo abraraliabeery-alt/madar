@@ -249,7 +249,7 @@
         @endforeach
     </div>
 
-    <!-- عرض القائمة (مخفي افتراضياً) -->
+    <!-- عرض القائمة (مخفي افتراضيا) -->
     <div class="d-none" id="listContainer">
         @foreach($offers as $offer)
         <div class="card mb-3 offer-card">
@@ -374,7 +374,7 @@ $(document).ready(function() {
         }
     });
 
-    // تطبيق الفلاتر تلقائياً
+    // تطبيق الفلاتر تلقائيا
     $('#filterForm select, #filterForm input[type="number"]').on('change', function() {
         $('#filterForm').submit();
     });

@@ -54,7 +54,7 @@
             </div>
             <div class="card-body">
                 @if ($lots->count() === 0)
-                    <div class="text-muted">لا توجد قطع بعد. استورد GeoJSON أولاً.</div>
+                    <div class="text-muted">لا توجد قطع بعد. استورد GeoJSON أولا.</div>
                 @else
                     <div class="table-responsive">
                         <table class="table table-striped align-middle">

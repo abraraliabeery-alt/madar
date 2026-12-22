@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Attribute;
 use App\Models\Category;
-use App\Models\ProductAttributeValue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
@@ -27,22 +26,27 @@ class ApiAttributeController extends Controller
         $locale = $request->get('locale') ?? Session::get('locale', config('app.locale'));
         
         $attributes = $category->attributes()
+            ->global()
             ->where('is_active', true)
             ->with(['translations' => function($query) use ($locale) {
                 $query->where('locale', $locale);
-            }])
+            }, 'options'])
             ->orderBy('id')
             ->get()
             ->map(function($attribute) use ($locale) {
-                $options = in_array($attribute->key, ['facade', 'land_use'])
-                    ? ProductAttributeValue::where('attribute_id', $attribute->id)
-                        ->whereNotNull('value')
-                        ->where('value', '!=', '')
-                        ->distinct()
-                        ->orderBy('value')
-                        ->pluck('value')
-                        ->toArray()
-                    : [];
+                // A list field offers its options; two older text fields offer the values already used
+                $options = $attribute->type === 'select'
+                    ? $attribute->options->pluck('label')->values()->all()
+                    : (in_array($attribute->key, ['facade', 'land_use'])
+                        ? \Illuminate\Support\Facades\DB::table('attribute_values')->where('entity_type', 'product')
+                            ->where('attribute_id', $attribute->id)
+                            ->whereNotNull('value_text')
+                            ->where('value_text', '!=', '')
+                            ->distinct()
+                            ->orderBy('value_text')
+                            ->pluck('value_text')
+                            ->toArray()
+                        : []);
 
                 return [
                     'id' => $attribute->id,
@@ -76,7 +80,7 @@ class ApiAttributeController extends Controller
         // Get locale from request parameter, session, or fallback to default
         $locale = $request->get('locale') ?? Session::get('locale', config('app.locale'));
         
-        $attributes = Attribute::with(['translations' => function($query) use ($locale) {
+        $attributes = Attribute::global()->with(['translations' => function($query) use ($locale) {
             $query->where('locale', $locale);
         }])
         ->orderBy('id')

@@ -37,7 +37,7 @@
                         <label for="method" class="form-label">طريقة الدفع</label>
                         <select class="form-select" id="method" name="method">
                             <option value="">جميع الطرق</option>
-                            <option value="cash" {{ request('method') == 'cash' ? 'selected' : '' }}>نقداً</option>
+                            <option value="cash" {{ request('method') == 'cash' ? 'selected' : '' }}>نقدا</option>
                             <option value="bank_transfer" {{ request('method') == 'bank_transfer' ? 'selected' : '' }}>تحويل بنكي</option>
                             <option value="credit_card" {{ request('method') == 'credit_card' ? 'selected' : '' }}>بطاقة ائتمان</option>
                             <option value="check" {{ request('method') == 'check' ? 'selected' : '' }}>شيك</option>
@@ -122,7 +122,7 @@
                                             @elseif($payment->payment_method == 'credit_card') bg-info
                                             @elseif($payment->payment_method == 'check') bg-warning
                                             @else bg-secondary @endif">
-                                            @if($payment->payment_method == 'cash') نقداً
+                                            @if($payment->payment_method == 'cash') نقدا
                                             @elseif($payment->payment_method == 'bank_transfer') تحويل بنكي
                                             @elseif($payment->payment_method == 'credit_card') بطاقة ائتمان
                                             @elseif($payment->payment_method == 'check') شيك
@@ -233,7 +233,7 @@
                             <select class="form-select @error('payment_method') is-invalid @enderror" 
                                     id="payment_method" name="payment_method" required>
                                 <option value="">اختر طريقة الدفع</option>
-                                <option value="cash">نقداً</option>
+                                <option value="cash">نقدا</option>
                                 <option value="bank_transfer">تحويل بنكي</option>
                                 <option value="credit_card">بطاقة ائتمان</option>
                                 <option value="check">شيك</option>
@@ -330,7 +330,7 @@ function viewPaymentDetails(paymentId) {
         document.getElementById('paymentDetailsContent').innerHTML = `
             <div class="alert alert-info">
                 <i class="fas fa-info-circle ms-2"></i>
-                سيتم إضافة تفاصيل الدفعة قريباً
+                سيتم إضافة تفاصيل الدفعة قريبا
             </div>
         `;
     }, 1000);
@@ -339,7 +339,7 @@ function viewPaymentDetails(paymentId) {
 // تحميل إيصال الدفعة
 function downloadReceipt(paymentId) {
     // يمكن إضافة منطق تحميل الإيصال هنا
-    alert('سيتم إضافة ميزة تحميل الإيصال قريباً');
+    alert('سيتم إضافة ميزة تحميل الإيصال قريبا');
 }
 
 // تأكيد إرسال الدفعة

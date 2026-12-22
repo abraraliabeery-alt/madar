@@ -107,7 +107,7 @@ class FacilityIsolationTest extends TestCase
         $this->assertDenied($this->actingAs($otherFacility)
             ->post(route('facility.bookings.confirm', $booking)));
 
-        // حالة الحجز علاقة polymorphic — التأكيد كان سيُنشئ سجل status
+        // حالة الحجز علاقة polymorphic — التأكيد كان سينشئ سجل status
         $this->assertSame(0, $booking->statuses()->count());
     }
 

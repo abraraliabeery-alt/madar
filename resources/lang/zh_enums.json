@@ -1,0 +1,10 @@
+{
+  "contract_status": {"draft":"","pending":"","active":"","completed":"","cancelled":"","open":""},
+  "invoice_status": {"draft":"","sent":"","paid":"","partially_paid":"","overdue":"","cancelled":""},
+  "invoice_type": {"sale":"","purchase":"","rent":"","deposit":"","commission":"","progress_claim":"","down_payment":"","retention":"","variation":""},
+  "payment_method": {"cash":"","bank_transfer":"","cheque":"","card":"","online":""},
+  "task_status": {"open":"","assigned":"","in_progress":"","done":"","cancelled":""},
+  "task_priority": {"low":"","medium":"","normal":"","high":"","urgent":""},
+  "visit_status": {"planned":"","checked_in":"","completed":"","cancelled":""},
+  "smart_broker_mode": {"basic":"","ai":""}
+}

@@ -45,7 +45,13 @@
                                         <div class="flex-grow-1">
                                             <div class="d-flex justify-content-between align-items-start">
                                                 <div>
-                                                    <h6 class="mb-1">{{ $notification->data['message'] ?? 'إشعار جديد' }}</h6>
+                                                    <h6 class="mb-1">
+                                                        @if(!empty($notification->data['url']))
+                                                            <a href="{{ $notification->data['url'] }}" class="text-reset">{{ $notification->data['message'] ?? 'إشعار جديد' }}</a>
+                                                        @else
+                                                            {{ $notification->data['message'] ?? 'إشعار جديد' }}
+                                                        @endif
+                                                    </h6>
                                                     <p class="text-muted mb-1">
                                                         @if(isset($notification->data['product_name']))
                                                             العقار: {{ $notification->data['product_name'] }}

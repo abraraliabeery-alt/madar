@@ -13,6 +13,10 @@ use App\Models\Setting;
 use App\Models\Category;
 use App\Models\Feature;
 use App\Models\Attribute;
+use App\Models\Invoice;
+use App\Models\MarketingProductRequest;
+use App\Models\Payment;
+use App\Models\ProductRequest;
 use App\Services\AI\AdminAiAssistantService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
@@ -22,23 +26,85 @@ class AdminController extends Controller
     /**
      * عرض لوحة تحكم الأدمن
      */
-    public function dashboard()
+    public function dashboard(Request $request)
     {
+        $period = in_array($request->query('period'), ['all', 'today', 'week', 'month'], true)
+            ? $request->query('period')
+            : 'month';
+
+        [$from, $to] = match ($period) {
+            'today' => [now()->startOfDay(), now()->endOfDay()],
+            'week' => [now()->startOfWeek(), now()->endOfWeek()],
+            'month' => [now()->startOfMonth(), now()->endOfMonth()],
+            default => [null, null],
+        };
+
+        // عدد السجلات الجديدة في الفترة المختارة (null عند اختيار "الكل")
+        $newInPeriod = fn (string $model) => $from ? $model::whereBetween('created_at', [$from, $to])->count() : null;
+
+        // المحصل = المدفوعات المؤكدة (وليس قيمة طلبات المعاينة)
+        $collectedQuery = Payment::confirmed();
+        if ($from) {
+            $collectedQuery->whereBetween('payment_date', [$from->toDateString(), $to->toDateString()]);
+        }
+
+        $today = now()->toDateString();
+        $overdueInvoices = Invoice::where(function ($q) use ($today) {
+            $q->where('status', 'overdue')
+              ->orWhere(fn ($q2) => $q2->where('status', 'sent')->whereDate('due_date', '<', $today));
+        })->where('remaining_amount', '>', 0);
+
         $stats = [
             'total_users' => User::count(),
             'total_facilities' => Facility::count(),
             'total_products' => Product::count(),
             'total_bookings' => Booking::count(),
-            'total_contracts' => Contract::count(),
-            'total_revenue_month' => Booking::whereYear('created_at', now()->year)
-                                         ->whereMonth('created_at', now()->month)
-                                         ->sum('total_amount'),
+            'new_users' => $newInPeriod(User::class),
+            'new_facilities' => $newInPeriod(Facility::class),
+            'new_products' => $newInPeriod(Product::class),
+            'new_bookings' => $newInPeriod(Booking::class),
+            'collected' => (float) $collectedQuery->sum('amount'),
+
+            'active_contracts' => Contract::active()->count(),
+            'draft_contracts' => Contract::where('status', 'draft')->count(),
+            'overdue_invoices' => (clone $overdueInvoices)->count(),
+            'overdue_amount' => (float) (clone $overdueInvoices)->sum('remaining_amount'),
+            'pending_payments' => Payment::pending()->count(),
+            'pending_payments_amount' => (float) Payment::pending()->sum('amount'),
+
+            'pending_product_requests' => ProductRequest::where('status', ProductRequest::STATUS_NEW)->count(),
+            'pending_marketing_requests' => MarketingProductRequest::where('status', MarketingProductRequest::STATUS_NEW)->count(),
+            'unread_notifications' => Auth::user()?->unreadNotifications()->count() ?? 0,
+
             'recent_users' => User::latest()->take(5)->get(),
-            'recent_facilities' => Facility::latest()->take(5)->get(),
-            'recent_bookings' => Booking::with(['user', 'product'])->latest()->take(5)->get(),
+            'recent_facilities' => Facility::withCount('products')->latest()->take(5)->get(),
+            'recent_bookings' => Booking::with(['user', 'product.translations'])->latest()->take(5)->get(),
         ];
 
-        return view('admin.dashboard', compact('stats'));
+        $chart = $this->dashboardChart();
+
+        return view('admin.dashboard', compact('stats', 'period', 'chart'));
+    }
+
+    /**
+     * بيانات رسم آخر 12 شهرا: عدد الحجوزات والمحصل من المدفوعات المؤكدة
+     */
+    private function dashboardChart(): array
+    {
+        $chart = ['labels' => [], 'bookings' => [], 'revenue' => []];
+
+        for ($i = 11; $i >= 0; $i--) {
+            $start = now()->startOfMonth()->subMonthsNoOverflow($i);
+            $end = $start->copy()->endOfMonth();
+
+            $chart['labels'][] = $start->translatedFormat('M Y');
+            $chart['bookings'][] = Booking::whereBetween('created_at', [$start, $end])->count();
+            $chart['revenue'][] = round((float) Payment::confirmed()
+                ->whereBetween('payment_date', [$start->toDateString(), $end->toDateString()])
+                ->sum('amount'), 2);
+        }
+
+        return $chart;
     }
 
     public function aiAssistant(Request $request, AdminAiAssistantService $assistant)

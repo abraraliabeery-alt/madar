@@ -63,7 +63,7 @@
                     @forelse($entries as $entry)
                         <tr class="border-b hover:bg-gray-50">
                             <td class="px-4 py-3">{{ optional($entry->entry_date)->format('Y-m-d') }}</td>
-                            <td class="px-4 py-3">{{ $entry->description ?? '—' }}</td>
+                            <td class="px-4 py-3">{{ \App\Support\GeneratedText::show($entry->description) ?: '—' }}</td>
                             <td class="px-4 py-3">{{ $entry->contract?->contract_number ?? '—' }}</td>
                             <td class="px-4 py-3">
                                 <span class="px-2 py-1 rounded-full text-xs {{ $entry->entry_type === 'debit' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">

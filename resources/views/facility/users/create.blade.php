@@ -1,15 +1,15 @@
 @extends('facility.layouts.app')
 
-@section('title', 'إضافة مستخدم جديد')
+@section('title', __('إضافة مستخدم جديد'))
 
 @section('content')
 <div class="w-full px-4 my-6">
     <div class="bg-white rounded-lg shadow-lg">
         <div class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 py-4 rounded-t-lg">
             <div class="flex justify-between items-center">
-                <h3 class="text-xl font-semibold">إضافة مستخدم جديد</h3>
+                <h3 class="text-xl font-semibold">{{ __('إضافة مستخدم جديد') }}</h3>
                 <a href="{{ route('facility.users.index') }}" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg text-sm transition-colors">
-                    <i class="fas fa-arrow-right mr-2"></i>العودة للقائمة
+                    <i class="fas fa-arrow-right mr-2"></i>{{ __('العودة للقائمة') }}
                 </a>
             </div>
         </div>
@@ -23,29 +23,16 @@
                     <div>
                         <h5 class="text-lg font-semibold text-gray-800 mb-6 flex items-center">
                             <i class="fas fa-user text-primary-600 mr-2"></i>
-                            المعلومات الأساسية
+                            {{ __('المعلومات الأساسية') }}
                         </h5>
 
                         <!-- الاسم -->
-                        <div class="mb-6">
-                            <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
-                                الاسم الكامل <span class="text-red-500">*</span>
-                            </label>
-                            <input type="text" 
-                                   name="name" 
-                                   id="name" 
-                                   class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('name') border-red-500 @enderror" 
-                                   value="{{ old('name') }}" 
-                                   required>
-                            @error('name')
-                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
+                        <div class="mb-6">@include('components.translations-repeater', ['locales' => config('locales.available', []), 'namePrefix' => 'translations', 'fields' => [['key' => 'name', 'label' => __('الاسم الكامل'), 'requiredFirst' => true], ['key' => 'info', 'label' => __('نبذة'), 'type' => 'textarea', 'rows' => 2]], 'items' => []])@error('name')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
 
                         <!-- البريد الإلكتروني -->
                         <div class="mb-6">
                             <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
-                                البريد الإلكتروني <span class="text-red-500">*</span>
+                                {{ __('البريد الإلكتروني') }} <span class="text-red-500">*</span>
                             </label>
                             <input type="email" 
                                    name="email" 
@@ -60,13 +47,13 @@
 
                         <!-- رقم الهاتف -->
                         <div class="mb-6">
-                            <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">رقم الهاتف</label>
+                            <label for="phone_number" class="block text-sm font-medium text-gray-700 mb-2">{{ __('رقم الهاتف') }} <span class="text-red-500">*</span></label>
                             <input type="tel" 
-                                   name="phone" 
-                                   id="phone" 
-                                   class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('phone') border-red-500 @enderror" 
-                                   value="{{ old('phone') }}">
-                            @error('phone')
+                                   name="phone_number" required 
+                                   id="phone_number" 
+                                   class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('phone_number') border-red-500 @enderror" 
+                                   value="{{ old('phone_number') }}">
+                            @error('phone_number')
                                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
                         </div>
@@ -74,7 +61,7 @@
                         <!-- كلمة المرور -->
                         <div class="mb-6">
                             <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
-                                كلمة المرور <span class="text-red-500">*</span>
+                                {{ __('كلمة المرور') }} <span class="text-red-500">*</span>
                             </label>
                             <input type="password" 
                                    name="password" 
@@ -89,7 +76,7 @@
                         <!-- تأكيد كلمة المرور -->
                         <div class="mb-6">
                             <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
-                                تأكيد كلمة المرور <span class="text-red-500">*</span>
+                                {{ __('تأكيد كلمة المرور') }} <span class="text-red-500">*</span>
                             </label>
                             <input type="password" 
                                    name="password_confirmation" 
@@ -103,35 +90,30 @@
                     <div>
                         <h5 class="text-lg font-semibold text-gray-800 mb-6 flex items-center">
                             <i class="fas fa-cog text-primary-600 mr-2"></i>
-                            الإعدادات الإضافية
+                            {{ __('الإعدادات الإضافية') }}
                         </h5>
 
-                        <!-- الأدوار -->
+                        <!-- الدور -->
                         <div class="mb-6">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">الأدوار</label>
-                            <div class="space-y-2">
+                            <label for="role_id" class="block text-sm font-medium text-gray-700 mb-2">{{ __('الدور') }} <span class="text-red-500">*</span></label>
+                            <select id="role_id" name="role_id" required
+                                    class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('role_id') border-red-500 @enderror">
+                                <option value="">{{ __('اختر الدور...') }}</option>
                                 @foreach($roles as $role)
-                                    <label class="flex items-center">
-                                        <input type="checkbox" 
-                                               name="roles[]" 
-                                               value="{{ $role->id }}" 
-                                               class="rounded border-gray-300 text-primary-600 focus:ring-primary-500 @error('roles') border-red-500 @enderror"
-                                               {{ in_array($role->id, old('roles', [])) ? 'checked' : '' }}>
-                                        <span class="mr-2 text-sm text-gray-700">{{ $role->name }}</span>
-                                    </label>
+                                    <option value="{{ $role->id }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>{{ \App\Helpers\LanguageHelper::label($role->name) }}</option>
                                 @endforeach
-                            </div>
-                            @error('roles')
+                            </select>
+                            @error('role_id')
                                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                             @enderror
                         </div>
 
                         <!-- الحالة -->
                         <div class="mb-6">
-                            <label for="is_active" class="block text-sm font-medium text-gray-700 mb-2">الحالة</label>
+                            <label for="is_active" class="block text-sm font-medium text-gray-700 mb-2">{{ __('الحالة') }}</label>
                             <select name="is_active" id="is_active" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('is_active') border-red-500 @enderror">
-                                <option value="1" {{ old('is_active', 1) == 1 ? 'selected' : '' }}>نشط</option>
-                                <option value="0" {{ old('is_active') == 0 ? 'selected' : '' }}>غير نشط</option>
+                                <option value="1" {{ old('is_active', 1) == 1 ? 'selected' : '' }}>{{ __('نشط') }}</option>
+                                <option value="0" {{ (string) old('is_active', '1') === '0' ? 'selected' : '' }}>{{ __('غير نشط') }}</option>
                             </select>
                             @error('is_active')
                                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -140,7 +122,7 @@
 
                         <!-- الموقع -->
                         <div class="mb-6">
-                            <label for="location" class="block text-sm font-medium text-gray-700 mb-2">الموقع</label>
+                            <label for="location" class="block text-sm font-medium text-gray-700 mb-2">{{ __('الموقع') }}</label>
                             <input type="text" 
                                    name="location" 
                                    id="location" 
@@ -153,7 +135,7 @@
 
                         <!-- تاريخ الميلاد -->
                         <div class="mb-6">
-                            <label for="date_of_birth" class="block text-sm font-medium text-gray-700 mb-2">تاريخ الميلاد</label>
+                            <label for="date_of_birth" class="block text-sm font-medium text-gray-700 mb-2">{{ __('تاريخ الميلاد') }}</label>
                             <input type="date" 
                                    name="date_of_birth" 
                                    id="date_of_birth" 
@@ -166,11 +148,11 @@
 
                         <!-- الجنس -->
                         <div class="mb-6">
-                            <label for="gender" class="block text-sm font-medium text-gray-700 mb-2">الجنس</label>
+                            <label for="gender" class="block text-sm font-medium text-gray-700 mb-2">{{ __('الجنس') }}</label>
                             <select name="gender" id="gender" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('gender') border-red-500 @enderror">
-                                <option value="">اختر الجنس</option>
-                                <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>ذكر</option>
-                                <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>أنثى</option>
+                                <option value="">{{ __('اختر الجنس') }}</option>
+                                <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>{{ __('ذكر') }}</option>
+                                <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>{{ __('أنثى') }}</option>
                             </select>
                             @error('gender')
                                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -179,7 +161,7 @@
 
                         <!-- الوصف -->
                         <div class="mb-6">
-                            <label for="bio" class="block text-sm font-medium text-gray-700 mb-2">الوصف</label>
+                            <label for="bio" class="block text-sm font-medium text-gray-700 mb-2">{{ __('الوصف') }}</label>
                             <textarea name="bio" 
                                       id="bio" 
                                       rows="3" 
@@ -194,10 +176,10 @@
                 <!-- أزرار الإجراءات -->
                 <div class="flex justify-end space-x-4 space-x-reverse mt-8 pt-6 border-t border-gray-200">
                     <a href="{{ route('facility.users.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg transition-colors">
-                        <i class="fas fa-arrow-right mr-2"></i>إلغاء
+                        <i class="fas fa-arrow-right mr-2"></i>{{ __('إلغاء') }}
                     </a>
                     <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg transition-colors">
-                        <i class="fas fa-save mr-2"></i>حفظ المستخدم
+                        <i class="fas fa-save mr-2"></i>{{ __('حفظ المستخدم') }}
                     </button>
                 </div>
             </form>
@@ -208,45 +190,38 @@
 <!-- إضافة مستخدم موجود -->
 <div class="mt-8 bg-white rounded-lg shadow-lg">
     <div class="bg-gradient-to-r from-green-500 to-green-600 text-white px-6 py-4 rounded-t-lg">
-        <h3 class="text-xl font-semibold">إضافة مستخدم موجود</h3>
+        <h3 class="text-xl font-semibold">{{ __('إضافة مستخدم موجود') }}</h3>
     </div>
     <div class="p-6">
         <form method="POST" action="{{ route('facility.users.add-existing') }}" id="assignUserForm">
             @csrf
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div>
-                    <label for="existing_user_id" class="block text-sm font-medium text-gray-700 mb-2">اختر المستخدم</label>
-                    <select name="existing_user_id" id="existing_user_id" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('existing_user_id') border-red-500 @enderror">
-                        <option value="">اختر مستخدم موجود</option>
-                        @foreach($availableUsers as $user)
-                            <option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }})</option>
-                        @endforeach
-                    </select>
-                    @error('existing_user_id')
+                    <label for="identifier" class="block text-sm font-medium text-gray-700 mb-2">{{ __('جوال أو بريد الشخص المسجل في المنصة') }}</label>
+                    <input name="identifier" id="identifier" value="{{ old('identifier') }}" required dir="ltr" placeholder="05xxxxxxxx" class="w-full border border-gray-300 rounded-lg px-3 py-2 @error('identifier') border-red-500 @enderror">
+                    @error('identifier')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">الأدوار</label>
-                    <div class="space-y-2">
+                    <label for="existing_role_id" class="block text-sm font-medium text-gray-700 mb-2">{{ __('الدور') }} <span class="text-red-500">*</span></label>
+                    <select id="existing_role_id" name="role_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 @error('role_id') border-red-500 @enderror">
+                        <option value="">{{ __('اختر الدور...') }}</option>
                         @foreach($roles as $role)
-                            <label class="flex items-center">
-                                <input type="checkbox" 
-                                       name="existing_roles[]" 
-                                       value="{{ $role->id }}" 
-                                       class="rounded border-gray-300 text-primary-600 focus:ring-primary-500">
-                                <span class="mr-2 text-sm text-gray-700">{{ $role->name }}</span>
-                            </label>
+                            <option value="{{ $role->id }}">{{ \App\Helpers\LanguageHelper::label($role->name) }}</option>
                         @endforeach
-                    </div>
+                    </select>
+                    @error('role_id')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
             <div class="flex justify-end space-x-4 space-x-reverse mt-6">
                 <a href="{{ route('facility.users.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg transition-colors">
-                    <i class="fas fa-arrow-right mr-2"></i>إلغاء
+                    <i class="fas fa-arrow-right mr-2"></i>{{ __('إلغاء') }}
                 </a>
-                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition-colors" {{ $availableUsers->count() == 0 ? 'disabled' : '' }}>
-                    <i class="fas fa-user-plus mr-2"></i>إضافة المستخدم
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition-colors">
+                    <i class="fas fa-user-plus mr-2"></i>{{ __('إضافة المستخدم') }}
                 </button>
             </div>
         </form>
@@ -262,7 +237,7 @@
         const confirmPassword = this.value;
         
         if (password !== confirmPassword) {
-            this.setCustomValidity('كلمات المرور غير متطابقة');
+            this.setCustomValidity(@js(__('كلمات المرور غير متطابقة')));
         } else {
             this.setCustomValidity('');
         }
@@ -275,13 +250,13 @@
         
         if (password !== confirmPassword) {
             e.preventDefault();
-            alert('كلمات المرور غير متطابقة');
+            alert(@js(__('كلمات المرور غير متطابقة')));
             return false;
         }
         
         if (password.length < 8) {
             e.preventDefault();
-            alert('كلمة المرور يجب أن تكون 8 أحرف على الأقل');
+            alert(@js(__('كلمة المرور يجب أن تكون 8 أحرف على الأقل')));
             return false;
         }
     });

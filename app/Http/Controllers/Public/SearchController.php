@@ -1124,7 +1124,7 @@ class SearchController extends Controller
                 ];
             })->values()->all();
         } else {
-            // بيانات GeoJSON مؤقتة للتجربة فقط ويجب استبدالها لاحقًا ببيانات قاعدة البيانات.
+            // بيانات GeoJSON مؤقتة للتجربة فقط ويجب استبدالها لاحقا ببيانات قاعدة البيانات.
             $geoJson['features'] = [
                 [
                     'type' => 'Feature',

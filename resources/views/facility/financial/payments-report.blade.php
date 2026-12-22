@@ -82,7 +82,7 @@
                             <td class="px-6 py-3">{{ \Carbon\Carbon::parse($payment->payment_date)->format('Y-m-d') }}</td>
                             <td class="px-6 py-3">{{ $payment->reference_number ?? '—' }}</td>
                             <td class="px-6 py-3">{{ $payment->contract?->contract_number ?? '—' }}</td>
-                            <td class="px-6 py-3">{{ $payment->payment_method }}</td>
+                            <td class="px-6 py-3">{{ __('enums.payment_method.' . $payment->payment_method) !== 'enums.payment_method.' . $payment->payment_method ? __('enums.payment_method.' . $payment->payment_method) : $payment->payment_method }}</td>
                             <td class="px-6 py-3 font-semibold text-green-600">{{ number_format($payment->amount, 2) }}</td>
                         </tr>
                     @empty

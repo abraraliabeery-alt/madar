@@ -19,10 +19,12 @@ class LeadActivity extends Model
         'type',
         'body',
         'follow_up_at',
+        'completed_at',
     ];
 
     protected $casts = [
         'follow_up_at' => 'datetime',
+        'completed_at' => 'datetime',
     ];
 
     public function lead()

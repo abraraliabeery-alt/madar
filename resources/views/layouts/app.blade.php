@@ -111,6 +111,9 @@
     </style>
 
     @stack('styles')
+    @if(request()->routeIs('facility.*'))
+        <link rel="manifest" href="{{ asset('employee.webmanifest') }}">
+    @endif
 </head>
 <body class="{{ app()->getLocale() == 'ar' ? 'font-ibm-plex-arabic' : 'font-figtree' }} bg-white text-gray-900 dark:bg-black dark:text-white">
 <!-- Navigation -->
@@ -126,56 +129,63 @@
                     <span class="text-lg font-semibold">{{ __('public.home.site_title') }}</span>
                 </a>
             </div>
-            <div class="hidden lg:flex items-center {{ app()->getLocale() == 'ar' ? 'space-x-6 space-x-reverse' : 'space-x-6' }}">
+            <div class="hidden xl:flex items-center {{ app()->getLocale() == 'ar' ? 'space-x-6 space-x-reverse' : 'space-x-6' }}">
                 @php($publicMenuConfigured = \App\Models\MenuItem::where('panel', 'public')->exists())
                 @php($publicMenu = \App\Services\MenuService::forPanel('public'))
                 @if($publicMenuConfigured)
                     @foreach($publicMenu as $item)
-                        <a href="{{ $item['href'] }}" class="main-nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <a href="{{ $item['href'] }}" class="main-nav-link whitespace-nowrap px-2 2xl:px-3 py-2 rounded-md text-sm font-medium transition-colors">
                             {{ $item['label'] }}
                         </a>
                     @endforeach
                 @else
-                    <a href="{{ route('public.home') }}" class="main-nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                    <a href="{{ route('public.home') }}" class="main-nav-link whitespace-nowrap px-2 2xl:px-3 py-2 rounded-md text-sm font-medium transition-colors">
                         {{ __('layout.navigation.home') }}
                     </a>
 
                     @if(\App\Helpers\PlatformModeHelper::allowsRealEstate())
-                        <a href="{{ route('public.products.index') }}" class="main-nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <a href="{{ route('public.products.index') }}" class="main-nav-link whitespace-nowrap px-2 2xl:px-3 py-2 rounded-md text-sm font-medium transition-colors">
                             {{ __('public.navigation.products') }}
                         </a>
-                        <a href="{{ route('public.products.map') }}" class="main-nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <a href="{{ route('public.products.map') }}" class="main-nav-link whitespace-nowrap px-2 2xl:px-3 py-2 rounded-md text-sm font-medium transition-colors">
                             {{ __('public.search.map_search') }}
                         </a>
-                        <a href="{{ route('public.product-requests.form') }}" class="main-nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <a href="{{ route('public.product-requests.form') }}" class="main-nav-link whitespace-nowrap px-2 2xl:px-3 py-2 rounded-md text-sm font-medium transition-colors">
                             {{ __('layout.navigation.request_property') }}
                         </a>
                         @if(\App\Helpers\FacilityHelper::isMultiMode())
-                            <a href="{{ route('public.facilities.index') }}" class="main-nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                            <a href="{{ route('public.facilities.index') }}" class="main-nav-link whitespace-nowrap px-2 2xl:px-3 py-2 rounded-md text-sm font-medium transition-colors">
                                 {{ __('layout.navigation.facilities') }}
                             </a>
                         @endif
                     @endif
 
                     @if(\App\Helpers\PlatformModeHelper::allowsContracting())
-                        <a href="{{ route('public.execution.marketplace') }}" class="main-nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <a href="{{ route('public.execution.marketplace') }}" class="main-nav-link whitespace-nowrap px-2 2xl:px-3 py-2 rounded-md text-sm font-medium transition-colors">
                             {{ __('layout.navigation.projects') }}
                         </a>
                     @endif
 
-                    <a href="{{ route('public.suppliers') }}" class="main-nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                    <a href="{{ route('public.suppliers') }}" class="main-nav-link whitespace-nowrap px-2 2xl:px-3 py-2 rounded-md text-sm font-medium transition-colors">
                         {{ __('layout.navigation.suppliers') }}
                     </a>
-                    <a href="{{ route('public.factories') }}" class="main-nav-link px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                    <a href="{{ route('public.factories') }}" class="main-nav-link whitespace-nowrap px-2 2xl:px-3 py-2 rounded-md text-sm font-medium transition-colors">
                         {{ __('layout.navigation.factories') }}
                     </a>
 
 
                 @endif
+
+                @if(\Illuminate\Support\Facades\Route::has('public.platform'))
+                    <a href="{{ route('public.platform') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold border border-[#126b61]/30 text-[#126b61] bg-white/90 dark:bg-black/40 hover:bg-emerald-50 transition-colors dark:text-[#55c8b8] dark:border-[#55c8b8]/40">
+                        <i class="fas fa-briefcase text-xs"></i>
+                        {{ __('للشركات') }}
+                    </a>
+                @endif
             </div>
 
             <!-- Desktop User Menu -->
-            <div class="hidden lg:flex items-center {{ app()->getLocale() == 'ar' ? 'space-x-3 space-x-reverse' : 'space-x-3' }}">
+            <div class="hidden xl:flex items-center {{ app()->getLocale() == 'ar' ? 'space-x-3 space-x-reverse' : 'space-x-3' }}">
                 <x-language-switcher />
                 <button id="theme-toggle" type="button" data-theme-toggle class="p-2 rounded-lg border border-gray-200 text-gray-700 hover:text-primary-700 hover:border-primary-300 transition-colors dark:border-secondary-800 dark:text-gray-200 dark:hover:text-white" aria-pressed="false">
                     <i class="fas fa-moon" data-icon="moon"></i>
@@ -397,7 +407,7 @@
             </div>
 
             <!-- Mobile menu button -->
-            <div class="lg:hidden flex items-center">
+            <div class="xl:hidden flex items-center">
                 <button @click="mobileMenuOpen = !mobileMenuOpen" class="main-nav-link p-2" aria-expanded="false" :aria-expanded="mobileMenuOpen.toString()">
                     <i class="fas fa-bars text-xl"></i>
                 </button>
@@ -412,7 +422,7 @@
              x-transition:leave="transition ease-in duration-75"
              x-transition:leave-start="transform opacity-100 scale-100"
              x-transition:leave-end="transform opacity-0 scale-95"
-             class="lg:hidden mobile-menu">
+             class="xl:hidden mobile-menu">
             <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white dark:bg-black border-t dark:border-secondary-800">
                 @php($publicMenuMobileConfigured = \App\Models\MenuItem::where('panel', 'public')->exists())
                 @php($publicMenuMobile = \App\Services\MenuService::forPanel('public'))
@@ -452,6 +462,13 @@
                     </a>
                     <a href="{{ route('public.factories') }}" class="main-nav-link block px-3 py-2 rounded-md text-base font-medium">
                         {{ __('layout.navigation.factories') }}
+                    </a>
+                @endif
+
+                @if(\Illuminate\Support\Facades\Route::has('public.platform'))
+                    <a href="{{ route('public.platform') }}" class="block mx-3 my-2 px-3 py-2 rounded-lg text-base font-semibold text-white bg-[#126b61] text-center">
+                        <i class="fas fa-briefcase text-sm"></i>
+                        {{ __('مدار للشركات') }}
                     </a>
                 @endif
 
@@ -696,6 +713,21 @@
 <!-- Footer (كما هو) -->
 <footer class="bg-gray-900 text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2 pb-6 text-sm text-gray-300" aria-label="{{ __('روابط الموقع') }}">
+            @foreach([
+                ['public.platform', __('مدار للشركات')],
+                ['public.pricing', __('الباقات')],
+                ['public.about', __('من نحن')],
+                ['public.faq', __('الأسئلة الشائعة')],
+                ['public.contact', __('اتصل بنا')],
+                ['public.privacy', __('سياسة الخصوصية')],
+                ['public.terms', __('الشروط والأحكام')],
+            ] as [$footerRoute, $footerLabel])
+                @if(\Illuminate\Support\Facades\Route::has($footerRoute))
+                    <a href="{{ route($footerRoute) }}" class="text-white opacity-75 hover:opacity-100 transition-opacity">{{ $footerLabel }}</a>
+                @endif
+            @endforeach
+        </nav>
         <div class="border-t border-gray-800 pt-8 text-center text-sm text-gray-400">
             <p>&copy; {{ date('Y') }} {{ __('public.home.site_title') }}. {{ __('layout.footer.all_rights_reserved') }}</p>
         </div>
@@ -854,7 +886,9 @@
     };
 </script>
 
+@include('partials.form-assist')
 @stack('scripts')
 
+@include('facility.partials.live-notifications')
 </body>
 </html>

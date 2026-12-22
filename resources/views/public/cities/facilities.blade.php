@@ -9,9 +9,9 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
                 <div>
-                    <h1 class="text-4xl md:text-5xl font-bold mb-6">{{ __('cities.facilities.title', ['city' => @cityName($city)]) }}</h1>
+                    <h1 class="text-4xl md:text-5xl font-bold mb-6">{{ __('cities.facilities.title', ['city' => \App\Helpers\LanguageHelper::getCityName($city)]) }}</h1>
                     <p class="text-xl text-primary-100 mb-6">
-                        {{ __('cities.facilities.subtitle', ['city' => @cityName($city), 'count' => $facilities->total()]) }}
+                        {{ __('cities.facilities.subtitle', ['city' => \App\Helpers\LanguageHelper::getCityName($city), 'count' => $facilities->total()]) }}
                     </p>
                     <div class="flex items-center space-x-6 space-x-reverse">
                         <div class="flex items-center text-yellow-400">
@@ -312,7 +312,7 @@
                         <div class="bg-white rounded-lg shadow-md p-8">
                             <i class="fas fa-building text-4xl text-gray-400 mb-4"></i>
                             <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ __('cities.facilities.no_facilities') }}</h3>
-                            <p class="text-gray-600 mb-6">{{ __('cities.facilities.no_facilities_message', ['city' => @cityName($city)]) }}</p>
+                            <p class="text-gray-600 mb-6">{{ __('cities.facilities.no_facilities_message', ['city' => \App\Helpers\LanguageHelper::getCityName($city)]) }}</p>
                             <a href="{{ route('public.facilities.index') }}" class="btn-primary text-white px-6 py-2 rounded-lg font-medium">
                                 {{ __('cities.facilities.view_all_facilities') }}
                             </a>

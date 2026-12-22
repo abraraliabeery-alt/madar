@@ -10,17 +10,20 @@
             <form action="{{ route('admin.cities.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label">{{ __('admin.cities.name') }}</label>
-                        <input type="text" name="name" class="form-control" value="{{ old('name') }}" required>
+                    <div class="col-12">
+                        @include('components.translations-repeater', [
+                            'locales' => config('locales.available', []),
+                            'namePrefix' => 'translations',
+                            'items' => [],
+                            'fields' => [
+                                ['key' => 'name', 'label' => __('admin.cities.name'), 'requiredFirst' => true],
+                                ['key' => 'description', 'label' => __('admin.cities.description'), 'type' => 'textarea', 'rows' => 3],
+                            ],
+                        ])
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">{{ __('admin.cities.slug') }}</label>
                         <input type="text" name="slug" class="form-control" value="{{ old('slug') }}">
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">{{ __('admin.cities.description') }}</label>
-                        <textarea name="description" class="form-control" rows="3">{{ old('description') }}</textarea>
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">{{ __('admin.cities.image_url') }}</label>
