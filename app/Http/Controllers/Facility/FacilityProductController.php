@@ -401,6 +401,16 @@ class FacilityProductController extends Controller
             } catch (\Throwable $e) { /* silent create offer failure */ }
         }
 
+        // A new product is published only once the admin verifies it: tell the admins it is waiting
+        if (!$product->is_verified) {
+            $kind = $isMaterial ? 'منتج مواد بناء' : 'عقار';
+            \App\Services\NotificationService::notifyAdmins(
+                'product_pending_verification',
+                $kind . ' جديد ينتظر التوثيق: ' . ($product->getTranslatedTitle() ?: ('#' . $product->id)) . ' — ' . $facility->name,
+                route('admin.products.show', $product)
+            );
+        }
+
         return redirect()->route('facility.products.index')
             ->with('success', __('تم إنشاء المنتج بنجاح'));
     }
