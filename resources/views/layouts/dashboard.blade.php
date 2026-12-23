@@ -339,6 +339,7 @@
                 </div>
             @endif
 
+            <x-page-guide />
             @yield('content')
         </div>
     </div>

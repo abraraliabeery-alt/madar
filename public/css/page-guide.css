@@ -1,0 +1,30 @@
+/* theme.css يفرض شكل الأزرار في اللوحة بـ !important، فنرد عليه هنا بالمثل */
+.page-guide { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+.page-guide [hidden] { display: none !important; }
+.page-guide-open { display: inline-flex; align-items: center; gap: .5rem; }
+.page-guide-ring {
+    position: fixed; top: 0; left: 0; z-index: 1080; pointer-events: none; border: 4px solid #eb9614; border-radius: .75rem;
+    box-shadow: 0 0 0 200vmax rgba(10, 25, 24, .32); transition: top .45s ease, left .45s ease, width .45s ease, height .45s ease;
+}
+.page-guide-cursor {
+    position: fixed; top: 0; left: 0; z-index: 1082; width: 30px; height: 38px; pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); transition: top .55s ease, left .55s ease;
+}
+/* While the page scrolls the marks must stick to their element, not trail behind it */
+.page-guide-ring.is-stuck, .page-guide-cursor.is-stuck { transition: none; }
+.page-guide-bar {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 1081; width: min(44rem, calc(100vw - 2rem));
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 1.1rem;
+    color: #fff; background: #0f4f48; border-radius: .75rem; box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .3);
+}
+.page-guide-bar p { margin: 0; color: #fff !important; font-size: 1.05rem; line-height: 1.7; }
+.page-guide-actions { display: flex; flex-shrink: 0; gap: .5rem; }
+.page-guide .page-guide-bar .page-guide-actions button[type="button"]:not(.x):not(.y):not(.z) {
+    padding: .45rem .8rem !important; min-height: 0 !important; font-size: .85rem !important; white-space: nowrap;
+    color: #fff !important; background: transparent !important; border: 1px solid rgba(255, 255, 255, .55) !important; border-radius: .375rem !important;
+}
+.page-guide .page-guide-bar .page-guide-actions button[data-guide-sound][type="button"]:not(.x):not(.y):not(.z) {
+    color: #0f4f48 !important; background: #fff !important; font-weight: 700;
+}
+@media (max-width: 767px) { .page-guide-bar { flex-direction: column; align-items: stretch; gap: .6rem; } .page-guide-actions { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .page-guide-ring, .page-guide-cursor { transition: none; } }
