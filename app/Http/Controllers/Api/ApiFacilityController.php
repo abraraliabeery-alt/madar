@@ -316,8 +316,8 @@ class ApiFacilityController extends Controller
     {
         $user = $request->user();
 
-        if (!$user->facilities()->where('facility_id', $facility->id)->exists()) {
-            $user->facilities()->attach($facility->id);
+        if (!$user->favoriteFacilities()->where('facilities.id', $facility->id)->exists()) {
+            $user->favoriteFacilities()->attach($facility->id);
             return response()->json([
                 'success' => true,
                 'message' => __('تم إضافة المنشأة للمفضلة بنجاح')
@@ -336,7 +336,7 @@ class ApiFacilityController extends Controller
     public function removeFromFavorites(Request $request, Facility $facility)
     {
         $user = $request->user();
-        $user->facilities()->detach($facility->id);
+        $user->favoriteFacilities()->detach($facility->id);
 
         return response()->json([
             'success' => true,
@@ -350,7 +350,7 @@ class ApiFacilityController extends Controller
     public function favorites(Request $request)
     {
         $user = $request->user();
-        $favorites = $user->facilities()
+        $favorites = $user->favoriteFacilities()
             ->with(['facilityCategory', 'owner'])
             ->paginate(15);
 

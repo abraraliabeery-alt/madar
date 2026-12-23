@@ -180,12 +180,12 @@
 @push('styles')
 <style>
 .alert-info {
-    border-left: 4px solid #17a2b8;
+    border-left: 4px solid var(--brand-brown);
     background-color: #f8f9fa;
 }
 
 .alert-info .fas {
-    color: #17a2b8;
+    color: var(--brand-brown);
 }
 
 .alert-info h6 {

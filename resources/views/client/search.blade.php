@@ -330,23 +330,23 @@
 @push('styles')
 <style>
 .bg-primary-600 {
-    background-color: #2563eb;
+    background-color: var(--brand-solid, var(--brand-brown));
 }
 
 .hover\:bg-primary-700:hover {
-    background-color: #1d4ed8;
+    background-color: color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 75%, #000);
 }
 
 .focus\:ring-primary-500:focus {
-    --tw-ring-color: #3b82f6;
+    --tw-ring-color: var(--brand-brown);
 }
 
 .text-primary-600 {
-    color: #3b82f6;
+    color: var(--brand-brown);
 }
 
 .hover\:text-primary-700:hover {
-    color: #1d4ed8;
+    color: var(--brand-brown);
 }
 </style>
 @endpush

@@ -97,10 +97,9 @@ Route::middleware('guest')->group(function () {
         return redirect()->route('phone.otp.login.form');
     })->name('login');
 
-    Route::get('/register', function (\Illuminate\Http\Request $request) {
-        // keep the referral code of a link like /register?ref=CODE (it is also kept in the session)
-        return redirect()->route('phone.otp.login.form', $request->only('ref'));
-    })->name('register');
+    // Sign-up and login are one page. The referral code of /register?ref=CODE is kept in the session by CaptureReferral
+    Route::get('/register', fn () => redirect()->route('phone.otp.login.form'))->name('register');
+    Route::get('/forgot-password', [PhoneOtpAuthController::class, 'showForgotForm'])->name('password.forgot');
 });
 
 Route::post('/logout', function (\Illuminate\Http\Request $request) {
@@ -118,6 +117,14 @@ Route::middleware('guest')->group(function () {
     Route::post('/login/phone', [PhoneOtpAuthController::class, 'passwordLogin'])
         ->middleware('throttle:password-login')
         ->name('phone.otp.login.send');
+    // New numbers only: choose the account type, then the account is created
+    Route::post('/login/phone/type', [PhoneOtpAuthController::class, 'completeSignUp'])
+        ->middleware('throttle:password-login')
+        ->name('register.type');
+    Route::post('/login/phone/change', [PhoneOtpAuthController::class, 'cancelSignUp'])->name('register.cancel');
+    Route::post('/login/phone/otp', [PhoneOtpAuthController::class, 'sendOtp'])
+        ->middleware('throttle:otp-request')
+        ->name('phone.otp.request');
     Route::get('/login/phone/verify', [PhoneOtpAuthController::class, 'showVerifyForm'])
         ->name('phone.otp.verify.form');
     Route::post('/login/phone/verify', [PhoneOtpAuthController::class, 'verify'])

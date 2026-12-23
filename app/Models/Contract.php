@@ -89,6 +89,7 @@ class Contract extends Model
 
     protected static function booted()
     {
+        static::deleting(fn (Contract $contract) => \App\Support\DeletionGuard::ensureDeletable($contract));
         // Signing/updating a contract registers its counterparty in the client
         // registry and links it back (platform user, tenant, or outside name).
         static::saved(function (Contract $contract) {

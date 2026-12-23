@@ -7,7 +7,7 @@
 @endsection
 
 @section('content')
-<section class="text-white" style="background: radial-gradient(900px 380px at 85% -10%, rgba(85,200,184,.35), transparent 60%), linear-gradient(160deg,#0b3f3a 0%,#126b61 60%,#0f574f 100%);">
+<section class="text-white" style="background: radial-gradient(900px 380px at 85% -10%, color-mix(in srgb, color-mix(in srgb, var(--brand-brown) 60%, #fff) 35%, transparent), transparent 60%), linear-gradient(160deg,color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 60%, #000) 0%,var(--brand-solid, var(--brand-brown)) 60%,color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 75%, #000) 100%);">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid lg:grid-cols-2 gap-10 items-center">
         <div>
             <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight">{{ __('اطرح مشروعك، ونأتيك بعروض المقاولين') }}</h1>
@@ -21,7 +21,7 @@
                 [__('تختار العرض الأنسب'), __('نعرض عليك العروض مقارنة بالسعر والمدة والخبرة.')],
             ] as $i => [$stepTitle, $stepDesc])
                 <li class="flex gap-4 rounded-2xl bg-white/10 border border-white/15 p-4">
-                    <span class="shrink-0 w-8 h-8 rounded-full bg-white text-[#0b3f3a] font-bold flex items-center justify-center">{{ $i + 1 }}</span>
+                    <span class="shrink-0 w-8 h-8 rounded-full bg-white text-primary-700 font-bold flex items-center justify-center">{{ $i + 1 }}</span>
                     <div>
                         <div class="font-bold">{{ $stepTitle }}</div>
                         <div class="text-sm text-white/80">{{ $stepDesc }}</div>
@@ -40,7 +40,7 @@
                 <h2 class="mt-4 text-2xl font-bold text-slate-900 dark:text-white">{{ __('وصلنا مشروعك') }}</h2>
                 <p class="mt-2 text-slate-600 dark:text-slate-300">{{ __('سنراجعه ونتواصل معك على رقم جوالك قبل طرحه على المقاولين.') }}</p>
                 <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-                    <a href="{{ route('public.execution.marketplace') }}" class="rounded-xl bg-[#126b61] text-white font-semibold px-6 py-3">{{ __('تصفح المنافسات المفتوحة') }}</a>
+                    <a href="{{ route('public.execution.marketplace') }}" class="rounded-xl bg-primary-600 text-white font-semibold px-6 py-3">{{ __('تصفح المنافسات المفتوحة') }}</a>
                     <a href="{{ route('public.project-submissions.form') }}" class="rounded-xl border border-slate-300 dark:border-slate-700 px-6 py-3 font-semibold">{{ __('اطرح مشروعا آخر') }}</a>
                 </div>
             </div>
@@ -63,7 +63,7 @@
                     <div class="mt-4 grid sm:grid-cols-2 gap-4">
                         <div class="sm:col-span-2">
                             <label for="title" class="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">{{ __('عنوان المشروع') }} <span class="text-red-500">*</span></label>
-                            <input id="title" name="title" type="text" required maxlength="200" value="{{ old('title') }}" placeholder="{{ __('مثال: تشطيب فيلا دورين في حي النرجس') }}" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-4 py-3 focus:ring-2 focus:ring-[#126b61] focus:border-transparent">
+                            <input id="title" name="title" type="text" required maxlength="200" value="{{ old('title') }}" placeholder="{{ __('مثال: تشطيب فيلا دورين في حي النرجس') }}" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-4 py-3 focus:ring-2 focus:ring-primary-600 focus:border-transparent">
                         </div>
                         <div>
                             <label for="project_type" class="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">{{ __('نوع المشروع') }}</label>
@@ -111,12 +111,12 @@
                         </div>
                     </div>
                     <label class="mt-4 flex items-start gap-3 text-sm text-slate-700 dark:text-slate-200">
-                        <input type="checkbox" name="consent" value="1" required @checked(old('consent')) class="mt-1 rounded border-slate-300 text-[#126b61] focus:ring-[#126b61]">
-                        <span>{{ __('أوافق على أن تتواصل معي المنصة بخصوص هذا المشروع، وعلى') }} <a href="{{ route('public.privacy') }}" target="_blank" rel="noopener" class="font-semibold text-[#126b61] underline">{{ __('سياسة الخصوصية') }}</a>.</span>
+                        <input type="checkbox" name="consent" value="1" required @checked(old('consent')) class="mt-1 rounded border-slate-300 text-primary-600 focus:ring-primary-600">
+                        <span>{{ __('أوافق على أن تتواصل معي المنصة بخصوص هذا المشروع، وعلى') }} <a href="{{ route('public.privacy') }}" target="_blank" rel="noopener" class="font-semibold text-primary-600 underline">{{ __('سياسة الخصوصية') }}</a>.</span>
                     </label>
                 </div>
 
-                <button type="submit" class="w-full rounded-xl bg-[#126b61] hover:bg-[#0f574f] text-white font-bold text-lg py-3.5 transition">
+                <button type="submit" class="w-full rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-lg py-3.5 transition">
                     <i class="fas fa-paper-plane"></i> {{ __('أرسل المشروع') }}
                 </button>
             </form>

@@ -332,7 +332,7 @@
 }
 
 .badge.bg-info {
-    background-color: #17a2b8 !important;
+    background-color: var(--brand-solid, var(--brand-brown)) !important;
 }
 
 /* Translation badge styling */
@@ -457,7 +457,7 @@ $(document).ready(function() {
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
+            cancelButtonColor: 'var(--brand-brown)',
             confirmButtonText: 'نعم، احذف الفئة',
             cancelButtonText: 'إلغاء',
             reverseButtons: true

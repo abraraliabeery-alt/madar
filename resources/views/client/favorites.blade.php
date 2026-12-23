@@ -265,8 +265,8 @@ document.addEventListener('DOMContentLoaded', function() {
 @push('styles')
 <style>
 .tab-link.active {
-    border-color: #3b82f6;
-    color: #3b82f6;
+    border-color: var(--brand-brown);
+    color: var(--brand-brown);
 }
 
 .tab-link:not(.active) {

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Auth;
  */
 class EnforceDedicatedInstance
 {
-    private const REGISTRATION_ROUTES = ['register', 'facility.onboarding.*', 'admin.facilities.create', 'admin.facilities.store'];
+    private const REGISTRATION_ROUTES = ['register', 'register.type', 'register.cancel', 'facility.onboarding.*', 'admin.facilities.create', 'admin.facilities.store'];
 
     private const ALWAYS_OPEN = ['public.404', 'public.500', 'public.maintenance'];
 

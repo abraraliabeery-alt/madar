@@ -294,6 +294,8 @@ class AdminFacilityController extends Controller
      */
     public function destroy(Facility $facility)
     {
+        \App\Support\DeletionGuard::ensureDeletable($facility);   // before the images are removed
+
         // حذف الصور
         if ($facility->logo) {
             Storage::disk('public')->delete($facility->logo);

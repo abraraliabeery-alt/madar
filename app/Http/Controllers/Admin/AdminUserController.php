@@ -194,6 +194,8 @@ class AdminUserController extends Controller
      */
     public function destroy(User $user)
     {
+        \App\Support\DeletionGuard::ensureDeletable($user);   // before the photo is removed
+
         // حذف الصورة الشخصية
         if ($user->avatar) {
             Storage::disk('public')->delete($user->avatar);

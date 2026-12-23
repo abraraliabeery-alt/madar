@@ -126,10 +126,10 @@
             @endforeach
         </div>
 
-        <div class="mt-12 rounded-2xl bg-[#126b61] text-white p-6 sm:p-8 text-center">
+        <div class="mt-12 rounded-2xl bg-primary-600 text-white p-6 sm:p-8 text-center">
             <h2 class="text-xl font-bold">عندك استفسار عن الشروط؟</h2>
             <div class="mt-5 flex flex-col sm:flex-row gap-3 justify-center">
-                <a href="{{ route('public.contact') }}" class="inline-flex items-center justify-center rounded-xl bg-white text-[#0b3f3a] px-6 py-3 font-bold">{{ __('اتصل بنا') }}</a>
+                <a href="{{ route('public.contact') }}" class="inline-flex items-center justify-center rounded-xl bg-white text-primary-700 px-6 py-3 font-bold">{{ __('اتصل بنا') }}</a>
                 <a href="{{ route('public.privacy') }}" class="inline-flex items-center justify-center rounded-xl border border-white/40 text-white px-6 py-3 font-semibold hover:bg-white/10">سياسة الخصوصية</a>
             </div>
         </div>

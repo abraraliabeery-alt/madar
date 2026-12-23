@@ -316,8 +316,8 @@ class FacilityController extends Controller
                 ->with('error', __('يجب تسجيل الدخول لإضافة المنشأة للمفضلة'));
         }
 
-        if (!$user->facilities()->where('facility_id', $facility->id)->exists()) {
-            $user->facilities()->attach($facility->id);
+        if (!$user->favoriteFacilities()->where('facilities.id', $facility->id)->exists()) {
+            $user->favoriteFacilities()->attach($facility->id);
             return redirect()->back()
                 ->with('success', __('تم إضافة المنشأة للمفضلة بنجاح'));
         }
@@ -338,7 +338,7 @@ class FacilityController extends Controller
                 ->with('error', __('يجب تسجيل الدخول'));
         }
 
-        $user->facilities()->detach($facility->id);
+        $user->favoriteFacilities()->detach($facility->id);
 
         return redirect()->back()
             ->with('success', __('تم إزالة المنشأة من المفضلة بنجاح'));

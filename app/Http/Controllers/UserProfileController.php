@@ -188,6 +188,8 @@ class UserProfileController extends Controller
             return redirect()->back()->withErrors(['password' => __('كلمة المرور غير صحيحة')]);
         }
 
+        \App\Support\DeletionGuard::ensureDeletable($user);   // before the photo is removed
+
         // حذف الصورة الشخصية
         if ($user->avatar) {
             Storage::disk('public')->delete($user->avatar);

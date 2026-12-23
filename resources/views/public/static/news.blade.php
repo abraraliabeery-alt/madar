@@ -264,15 +264,15 @@
 }
 
 .text-primary {
-    color: #007bff !important;
+    color: var(--brand-brown) !important;
 }
 
 .bg-primary {
-    background-color: #007bff !important;
+    background-color: var(--brand-solid, var(--brand-brown)) !important;
 }
 
 .bg-success {
-    background-color: #28a745 !important;
+    background-color: var(--brand-solid, var(--brand-brown)) !important;
 }
 
 .h-64 {
@@ -280,8 +280,8 @@
 }
 
 .btn-outline-primary:hover {
-    background-color: #007bff;
-    border-color: #007bff;
+    background-color: var(--brand-solid, var(--brand-brown));
+    border-color: var(--brand-brown);
 }
 </style>
 @endsection

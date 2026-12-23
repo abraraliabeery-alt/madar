@@ -96,7 +96,7 @@
 }
 
 .text-primary {
-    color: #007bff !important;
+    color: var(--brand-brown) !important;
 }
 </style>
 @endsection

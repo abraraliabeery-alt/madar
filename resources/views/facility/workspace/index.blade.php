@@ -7,7 +7,7 @@
 
     {{-- رأس الصفحة --}}
     <div class="flex items-center gap-3 mb-6">
-        <div class="rounded-xl p-3" style="background: rgba(13,110,253,.12); color: #0d6efd;">
+        <div class="rounded-xl p-3" style="background: rgba(var(--brand-brown-rgb), .12); color: var(--brand-brown);">
             <i class="fas fa-users text-2xl"></i>
         </div>
         <div>

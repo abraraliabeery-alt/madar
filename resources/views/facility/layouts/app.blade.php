@@ -61,7 +61,7 @@
         [data-tr-repeater] input.form-control, [data-tr-repeater] textarea.form-control {
             border-radius: .5rem; border: 1px solid #d1d5db; font-size: .875rem; padding: .5rem .75rem; width: 100%;
         }
-        [data-tr-repeater] .form-control:focus { border-color: var(--brand-brown, #6366f1); box-shadow: 0 0 0 1px var(--brand-brown, #6366f1); }
+        [data-tr-repeater] .form-control:focus { border-color: var(--brand-brown); box-shadow: 0 0 0 1px var(--brand-brown); }
     </style>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>

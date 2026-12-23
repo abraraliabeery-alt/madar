@@ -117,6 +117,18 @@ if (($stats['unread_notifications'] ?? 0) > 0) {
     @endif
 </div>
 
+@if(\App\Support\Dedicated\DedicatedInstance::facilityId() === null && !auth()->user()->facilities()->exists())
+<div class="card shadow-sm mb-4">
+    <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <div class="fw-bold">{{ __('عندك شركة أو مؤسسة؟') }}</div>
+            <div class="text-muted small">{{ __('سجلها بنفس حسابك، وأدر مشاريعها وعقودها وفواتيرها من مكان واحد.') }}</div>
+        </div>
+        <a href="{{ route('facility.onboarding.create') }}" class="btn btn-primary">{{ __('سجل منشأتك') }}</a>
+    </div>
+</div>
+@endif
+
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <div class="d-flex align-items-center justify-content-between mb-3">

@@ -56,6 +56,14 @@ return [
         'timeout' => (int) env('UNIFONIC_TIMEOUT', 15),
     ],
 
+    'authentica' => [
+        'api_key' => env('AUTHENTICA_API_KEY'),
+        'base_url' => env('AUTHENTICA_BASE_URL', 'https://api.authentica.sa'),
+        'method' => env('AUTHENTICA_METHOD', 'sms'),               // sms or whatsapp
+        'daily_limit' => (int) env('AUTHENTICA_DAILY_LIMIT', 50),  // codes a day for the whole site, 0 = no limit
+        'timeout' => (int) env('AUTHENTICA_TIMEOUT', 15),
+    ],
+
     'openai' => [
         'key' => env('OPENAI_API_KEY'),
         'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),

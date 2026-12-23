@@ -254,11 +254,11 @@
 @push('styles')
 <style>
 .bg-primary-100 {
-    background-color: #dbeafe;
+    background-color: color-mix(in srgb, var(--brand-brown) 14%, var(--brand-bg));
 }
 
 .text-primary-600 {
-    color: #2563eb;
+    color: var(--brand-brown);
 }
 </style>
 @endpush

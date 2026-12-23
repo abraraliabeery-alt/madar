@@ -6,7 +6,7 @@
 @section('title', $pageTitle)
 
 @section('content')
-<section class="text-white" style="background: radial-gradient(900px 380px at 85% -10%, rgba(85,200,184,.35), transparent 60%), linear-gradient(160deg,#0b3f3a 0%,#126b61 60%,#0f574f 100%);">
+<section class="text-white" style="background: radial-gradient(900px 380px at 85% -10%, color-mix(in srgb, color-mix(in srgb, var(--brand-brown) 60%, #fff) 35%, transparent), transparent 60%), linear-gradient(160deg,color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 60%, #000) 0%,var(--brand-solid, var(--brand-brown)) 60%,color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 75%, #000) 100%);">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div class="flex items-center gap-3">
             <span class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center"><i class="fas {{ $isFactory ? 'fa-industry' : 'fa-truck-ramp-box' }} text-xl"></i></span>
@@ -27,7 +27,7 @@
                     <option value="{{ $city->id }}" @selected((int) request('city_id') === $city->id)>{{ $city->localized_name ?: $city->name }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="rounded-xl bg-white text-[#0b3f3a] font-bold px-6 py-3 hover:bg-emerald-50 transition">
+            <button type="submit" class="rounded-xl bg-white text-primary-700 font-bold px-6 py-3 hover:bg-emerald-50 transition">
                 <i class="fas fa-search"></i> {{ __('بحث') }}
             </button>
         </form>
@@ -61,7 +61,7 @@
                             @else
                                 <span></span>
                             @endif
-                            <span class="font-semibold text-[#126b61] dark:text-[#55c8b8]">{{ __('عرض الصفحة') }} <i class="fas fa-arrow-left text-xs"></i></span>
+                            <span class="font-semibold text-primary-600 dark:text-primary-600">{{ __('عرض الصفحة') }} <i class="fas fa-arrow-left text-xs"></i></span>
                         </div>
                     </a>
                 @endforeach
@@ -77,13 +77,13 @@
             </div>
         @endif
 
-        <div class="mt-12 rounded-2xl bg-[#126b61] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="mt-12 rounded-2xl bg-primary-600 text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
                 <h2 class="text-xl font-bold">{{ $isFactory ? __('تملك مصنعا؟') : __('أنت مورد؟') }}</h2>
                 <p class="text-white/85 mt-1">{{ __('سجل منشأتك لتظهر هنا وتستقبل الطلبات مباشرة في لوحتك.') }}</p>
             </div>
             @if(\Illuminate\Support\Facades\Route::has('facility.onboarding.create'))
-                <a href="{{ route('facility.onboarding.create') }}" class="shrink-0 rounded-xl bg-white text-[#0b3f3a] font-bold px-6 py-3">{{ __('سجل منشأتك') }}</a>
+                <a href="{{ route('facility.onboarding.create') }}" class="shrink-0 rounded-xl bg-white text-primary-700 font-bold px-6 py-3">{{ __('سجل منشأتك') }}</a>
             @endif
         </div>
     </div>

@@ -76,6 +76,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'phone_key',
     ];
 
     /**
@@ -105,6 +106,14 @@ class User extends Authenticatable
         ];
     }
 
+    /** False only between uploading the code and running the migration that adds the column. */
+    private static function hasPhoneKey(): bool
+    {
+        static $has = false;
+
+        return $has = $has || \Illuminate\Support\Facades\Schema::hasColumn('users', 'phone_key');
+    }
+
     protected static function booted()
     {
         static::creating(function ($user) {
@@ -115,6 +124,16 @@ class User extends Authenticatable
                 $user->referral_code = $code;
             }
         });
+        // One account per phone number, however it is written (05…, 9665…, +9665…)
+        static::saving(function ($user) {
+            if ($user->isDirty('phone_number') && self::hasPhoneKey()) {
+                $user->phone_key = \App\Support\Phone::key($user->phone_number);
+                if ($user->phone_key && self::where('phone_key', $user->phone_key)->whereKeyNot($user->id ?? 0)->exists()) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['phone_number' => __('رقم الجوال مستخدم في حساب آخر')]);
+                }
+            }
+        });
+        static::deleting(fn ($user) => \App\Support\DeletionGuard::ensureDeletable($user));
     }
 
     // العلاقات
@@ -126,6 +145,8 @@ class User extends Authenticatable
         // it comes first, so every "the user's company" lookup across the app follows that choice.
         if ($current = $this->currentFacilityChoice()) {
             $relation->orderByRaw('facilities.id = ? DESC', [$current])->orderBy('facilities.id');
+        } else {
+            $relation->orderBy('facility_user.id');   // the company they joined first
         }
 
         return $relation;

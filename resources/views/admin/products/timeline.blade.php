@@ -111,7 +111,7 @@
 .timeline { position: relative; }
 .timeline::before { content: ''; position: absolute; top: 0; bottom: 0; right: 11px; width: 2px; background: #e9ecef; }
 .timeline-item { position: relative; }
-.timeline-item::before { content: ''; position: absolute; right: 6px; top: 8px; width: 12px; height: 12px; background: #fff; border: 2px solid #0d6efd; border-radius: 50%; }
+.timeline-item::before { content: ''; position: absolute; right: 6px; top: 8px; width: 12px; height: 12px; background: #fff; border: 2px solid var(--brand-brown); border-radius: 50%; }
 .timeline-badge { min-width: 72px; text-align: center; }
 </style>
 @endpush

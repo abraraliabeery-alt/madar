@@ -449,6 +449,12 @@ class FacilityUserController extends Controller
         // إزالة المستخدم من المنشأة
         $facility->users()->detach($user->id);
 
+        // Work done by this person, or their membership of another company, keeps the account
+        if ($user->facilities()->exists() || \App\Support\DeletionGuard::hasRecords($user)) {
+            return redirect()->route('facility.users.index')
+                ->with('success', __('تمت إزالة المستخدم من المنشأة. بقي حسابه محفوظا لأنه مرتبط بسجلات أو منشأة أخرى.'));
+        }
+
         // حذف المستخدم نهائيا
         $user->delete();
 

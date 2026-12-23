@@ -26,8 +26,8 @@
                         <input
                             id="otp"
                             type="text"
+                            inputmode="numeric"
                             name="otp"
-                            value="{{ old('otp') }}"
                             required
                             autocomplete="one-time-code"
                             autofocus
@@ -39,6 +39,23 @@
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
+
+                @if(($isNewUser ?? false) || ($isReset ?? false))
+                    <p class="mb-4 text-sm text-gray-600">{{ ($isReset ?? false) ? __('اختر كلمة مرور جديدة لحسابك.') : __('حسابك جديد. اختر كلمة مرور لتدخل بها لاحقا.') }}</p>
+                    <div class="mb-6">
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">كلمة المرور</label>
+                        <input id="password" type="password" name="password" required minlength="8" autocomplete="new-password"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                        @error('password')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="mb-6">
+                        <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">تأكيد كلمة المرور</label>
+                        <input id="password_confirmation" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                    </div>
+                @endif
 
                 <button type="submit" class="w-full btn-primary text-white py-3 rounded-lg font-medium text-lg hover:shadow-lg transition-all duration-300">
                     <i class="fas fa-right-to-bracket ml-2"></i>

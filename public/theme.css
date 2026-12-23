@@ -19,6 +19,9 @@ html[data-theme="dark"]{
 }
 
 /* Global primitives */
+/* Solid brand fill under white text: in dark mode the brand turns light, so the fill is darkened */
+:root{--brand-solid:var(--brand-brown);}
+html[data-theme="dark"],html.dark{--brand-solid:color-mix(in srgb,var(--brand-brown) 50%,#000);}
 html,body{background:var(--brand-bg) !important;color:var(--brand-fg) !important;}
 
 /* Unified button feel: consistent radius + soft depth (no press/translate) */

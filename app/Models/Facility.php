@@ -90,6 +90,7 @@ class Facility extends Model
 
     protected static function booted()
     {
+        static::deleting(fn (Facility $facility) => \App\Support\DeletionGuard::ensureDeletable($facility));
         static::created(function (Facility $facility) {
             try {
                 $createdBy = $facility->owner_user_id

@@ -134,7 +134,7 @@ Route::prefix('v1')->group(function () {
 });
 
 // Protected API Routes (require authentication)
-Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
+Route::middleware(['auth:sanctum', \App\Http\Middleware\ApiCompanyIsolation::class])->prefix('v1')->group(function () {
 
     // User Profile Routes
     Route::get('/user', [ApiAuthController::class, 'user']);
@@ -344,7 +344,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('v1/admin')->name('api
 });
 
 // Facility API Routes (require facility role)
-Route::middleware(['auth:sanctum', 'role:facility'])->prefix('v1/facility')->name('api.facility.')->group(function () {
+Route::middleware(['auth:sanctum', 'role:facility', \App\Http\Middleware\ApiCompanyIsolation::class])->prefix('v1/facility')->name('api.facility.')->group(function () {
 
     // Facility Dashboard Routes
     Route::get('/dashboard', [ApiFacilityDashboardController::class, 'dashboard']);

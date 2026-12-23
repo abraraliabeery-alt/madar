@@ -111,15 +111,15 @@
 }
 
 .text-primary {
-    color: #007bff !important;
+    color: var(--brand-brown) !important;
 }
 
 .text-success {
-    color: #28a745 !important;
+    color: var(--brand-brown) !important;
 }
 
 .bg-success {
-    background-color: #28a745 !important;
+    background-color: var(--brand-solid, var(--brand-brown)) !important;
 }
 </style>
 @endsection

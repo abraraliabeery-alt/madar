@@ -195,7 +195,7 @@ $(document).ready(function() {
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
+            cancelButtonColor: 'var(--brand-brown)',
             confirmButtonText: 'نعم، احذف المميزة',
             cancelButtonText: 'إلغاء'
         }).then((result) => {

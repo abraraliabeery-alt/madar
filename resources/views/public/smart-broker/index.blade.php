@@ -7,26 +7,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    body{font-family:'Tajawal','Cairo','Segoe UI',Tahoma,Arial,sans-serif;background:#0f172a;color:#e5e7eb;margin:0;padding:18px}
+  <link href="{{ asset('theme.css') }}?v={{ @filemtime(public_path('theme.css')) }}" rel="stylesheet">
+    <style>
+    body{font-family:'Tajawal','Cairo','Segoe UI',Tahoma,Arial,sans-serif;;margin:0;padding:18px}
     .wrap{max-width:1100px;margin:0 auto}
     h1{margin:0 0 6px;text-align:center}
     .sub{opacity:.85;text-align:center;line-height:1.7;margin:0 0 14px}
-    .card{background:#020617;border:1px solid #243043;border-radius:14px;padding:14px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
-    .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(0,0,0,.25);font-size:12px;opacity:.9}
-    .hr{height:1px;background:rgba(255,255,255,.12);margin:12px 0}
+    .card{background:var(--brand-bg);border:1px solid var(--brand-border);border-radius:14px;padding:14px;box-shadow:0 10px 24px rgba(var(--brand-brown-rgb), .12)}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid rgba(var(--brand-brown-rgb),.14);border-radius:999px;background:rgba(var(--brand-brown-rgb), .08);font-size:12px;opacity:.9}
+    .hr{height:1px;background:rgba(var(--brand-brown-rgb),.12);margin:12px 0}
     .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-    button{padding:10px 12px;border-radius:12px;border:none;cursor:pointer;font-weight:800;background:#2563eb;color:#fff}
-    button:hover{background:#1d4ed8}
-    button.secondary{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18)}
-    button.secondary:hover{background:rgba(255,255,255,.14)}
+    button{padding:10px 12px;border-radius:12px;border:none;cursor:pointer;font-weight:800;background:var(--brand-solid, var(--brand-brown));color:#fff}
+    button:hover{background:color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 75%, #000)}
+    button.secondary{color:var(--brand-fg);background:rgba(var(--brand-brown-rgb),.10);border:1px solid rgba(var(--brand-brown-rgb),.18)}
+    button.secondary:hover{background:rgba(var(--brand-brown-rgb),.14)}
     table{width:100%;border-collapse:collapse;margin-top:10px}
-    th,td{border:1px solid #334155;padding:8px;text-align:center}
-    th{background:#0b1220}
+    th,td{border:1px solid var(--brand-border);padding:8px;text-align:center}
+    th{background:color-mix(in srgb, var(--brand-brown) 7%, var(--brand-bg))}
     tr.good{background:rgba(16,185,129,.18)}
-    a{color:#93c5fd;text-decoration:none}
+    a{color:var(--brand-brown);text-decoration:none}
     a:hover{text-decoration:underline}
-    .log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;background:#0b1220;border:1px solid #243043;border-radius:12px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap}
+    .log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;background:color-mix(in srgb, var(--brand-brown) 7%, var(--brand-bg));border:1px solid var(--brand-border);border-radius:12px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap}
     .muted{opacity:.8}
   </style>
 </head>

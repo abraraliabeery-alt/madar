@@ -35,7 +35,7 @@
                         ['QR', __('فاتورة ضريبية متوافقة')],
                     ] as [$factValue, $factLabel])
                         <div class="rounded-xl border border-gray-200 bg-white p-4 text-center">
-                            <div class="text-3xl font-extrabold text-[#126b61] mb-1">{{ $factValue }}</div>
+                            <div class="text-3xl font-extrabold text-primary-600 mb-1">{{ $factValue }}</div>
                             <div class="text-sm text-gray-600">{{ $factLabel }}</div>
                         </div>
                     @endforeach
@@ -115,12 +115,12 @@
         </div>
     </div>
     <!-- CTA -->
-    <div class="bg-[#126b61] text-white py-14">
+    <div class="bg-primary-600 text-white py-14">
         <div class="max-w-4xl mx-auto px-4 text-center">
             <h2 class="text-2xl sm:text-3xl font-bold">{{ __('شاهد كيف تعمل المنصة مع شركتك') }}</h2>
             <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
                 @if(\Illuminate\Support\Facades\Route::has('public.platform'))
-                    <a href="{{ route('public.platform') }}" class="inline-flex items-center justify-center rounded-xl bg-white text-[#0b3f3a] px-6 py-3 font-bold">{{ __('مدار للشركات') }}</a>
+                    <a href="{{ route('public.platform') }}" class="inline-flex items-center justify-center rounded-xl bg-white text-primary-700 px-6 py-3 font-bold">{{ __('مدار للشركات') }}</a>
                 @endif
                 <a href="{{ route('public.contact') }}" class="inline-flex items-center justify-center rounded-xl border border-white/40 text-white px-6 py-3 font-semibold hover:bg-white/10">{{ __('تواصل معنا') }}</a>
             </div>

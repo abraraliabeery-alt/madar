@@ -124,8 +124,8 @@ class RoleAccessAcceptanceTest extends TestCase
             'is_active' => true, 'created_by' => $this->owner->id,
         ]);
 
-        $this->actingAs($this->owner)->get(route('facility.accounting.chart-of-accounts.show', $account))->assertForbidden();
-        $this->actingAs($this->owner)->get(route('facility.accounting.chart-of-accounts.edit', $account))->assertForbidden();
+        $this->actingAs($this->owner)->get(route('facility.accounting.chart-of-accounts.show', $account))->assertNotFound();
+        $this->actingAs($this->owner)->get(route('facility.accounting.chart-of-accounts.edit', $account))->assertNotFound();
     }
 
     public function test_member_limited_to_assigned_projects_cannot_reach_other_projects(): void

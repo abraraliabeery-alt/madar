@@ -10,12 +10,12 @@
 @php($registerUrl = \Illuminate\Support\Facades\Route::has('facility.onboarding.create') ? route('facility.onboarding.create') : route('register'))
 @php($quoteUrl = \Illuminate\Support\Facades\Route::has('public.contact.quote') ? route('public.contact.quote') : route('public.contact'))
 
-<section class="text-white" style="background: radial-gradient(1000px 420px at 85% -10%, rgba(85,200,184,.35), transparent 60%), linear-gradient(160deg,#0b3f3a 0%,#126b61 60%,#0f574f 100%);">
+<section class="text-white" style="background: radial-gradient(1000px 420px at 85% -10%, color-mix(in srgb, color-mix(in srgb, var(--brand-brown) 60%, #fff) 35%, transparent), transparent 60%), linear-gradient(160deg,color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 60%, #000) 0%,var(--brand-solid, var(--brand-brown)) 60%,color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 75%, #000) 100%);">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
         <h1 class="text-3xl sm:text-4xl font-extrabold">{{ __('ادفع مقابل ما تحتاجه شركتك فقط') }}</h1>
         <p class="mt-4 text-lg text-white/85">{{ __('السعر يبنى على نشاط شركتك وعدد مستخدميها، وليس على باقة جاهزة فيها أقسام لن تستخدمها.') }}</p>
         <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="{{ $quoteUrl }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-[#0b3f3a] px-7 py-3.5 font-bold hover:bg-emerald-50 transition">
+            <a href="{{ $quoteUrl }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-primary-700 px-7 py-3.5 font-bold hover:bg-emerald-50 transition">
                 <i class="fas fa-file-signature"></i>{{ __('اطلب عرض سعر') }}
             </a>
             <a href="{{ $registerUrl }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 text-white px-7 py-3.5 font-semibold hover:bg-white/10 transition">
@@ -35,7 +35,7 @@
                 ['fa-sitemap', __('عدد الشركات'), __('شركة واحدة أو مجموعة شركات تحت حساب واحد بتقارير موحدة.')],
             ] as [$icon, $title, $desc])
                 <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6 text-center">
-                    <span class="mx-auto w-12 h-12 rounded-xl bg-[#126b61] text-white flex items-center justify-center text-lg"><i class="fas {{ $icon }}"></i></span>
+                    <span class="mx-auto w-12 h-12 rounded-xl bg-primary-600 text-white flex items-center justify-center text-lg"><i class="fas {{ $icon }}"></i></span>
                     <h3 class="mt-4 font-bold text-lg text-slate-900 dark:text-white">{{ $title }}</h3>
                     <p class="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed">{{ $desc }}</p>
                 </div>
@@ -61,7 +61,7 @@
                 __('أربع لغات: العربية والإنجليزية والأردية والصينية'),
             ] as $feature)
                 <li class="flex items-start gap-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
-                    <i class="fas fa-circle-check text-[#126b61] dark:text-[#55c8b8] mt-1"></i>
+                    <i class="fas fa-circle-check text-primary-600 dark:text-primary-600 mt-1"></i>
                     <span class="text-slate-800 dark:text-slate-200">{{ $feature }}</span>
                 </li>
             @endforeach
@@ -74,7 +74,7 @@
         <h2 class="text-2xl font-bold text-slate-900 dark:text-white">{{ __('أخبرنا عن شركتك، ونرسل لك عرضا واضحا') }}</h2>
         <p class="mt-3 text-slate-600 dark:text-slate-300">{{ __('نشاطك، وعدد موظفيك، وما تستخدمه اليوم. ونقترح عليك ما يناسبك فقط.') }}</p>
         <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="{{ $quoteUrl }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#126b61] text-white px-7 py-3.5 font-bold hover:bg-[#0f574f] transition">
+            <a href="{{ $quoteUrl }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 text-white px-7 py-3.5 font-bold hover:bg-primary-700 transition">
                 <i class="fas fa-file-signature"></i>{{ __('اطلب عرض سعر') }}
             </a>
             @if(\Illuminate\Support\Facades\Route::has('public.platform'))

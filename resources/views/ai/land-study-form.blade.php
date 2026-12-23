@@ -12,6 +12,7 @@
     <!-- Configure Tailwind to use Arabic font and custom colors -->
     <!-- Load platform identity from the public site theme -->
     <link rel="stylesheet" href="{{ asset('site.css') }}?v={{ filemtime(public_path('site.css')) }}">
+    <link href="{{ asset('theme.css') }}?v={{ @filemtime(public_path('theme.css')) }}" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -35,26 +36,12 @@
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Tajawal:wght@400;500;700&display=swap');
 
         :root {
-            --brand-brown: #126b61;
-            --brand-brown-rgb: 18,107,97;
-            --brand-bg: #f6f8f8;
-            --brand-fg: #172524;
-            --brand-border: rgba(18,107,97,.18);
-            --brand-muted: #647472;
-            --brand-shadow: 0 .25rem 1rem rgba(18,107,97,.09);
-            --ai-user-bg: #dbfcf5;
-            --ai-bot-bg: #eef7f6;
+            --ai-user-bg: rgba(var(--brand-brown-rgb),.14);
+            --ai-bot-bg: rgba(var(--brand-brown-rgb),.07);
         }
         html[data-theme="dark"], .dark {
-            --brand-brown: #55c8b8;
-            --brand-brown-rgb: 85,200,184;
-            --brand-bg: #0d1717;
-            --brand-fg: #edf7f5;
-            --brand-border: rgba(85,200,184,.22);
-            --brand-muted: #9bb0ad;
-            --brand-shadow: 0 .25rem 1rem rgba(0,0,0,.35);
-            --ai-user-bg: rgba(85,200,184,.12);
-            --ai-bot-bg: rgba(85,200,184,.06);
+            --ai-user-bg: rgba(var(--brand-brown-rgb),.12);
+            --ai-bot-bg: rgba(var(--brand-brown-rgb),.06);
         }
 
         html { font-size: clamp(14px, 2.2vw, 16px); }

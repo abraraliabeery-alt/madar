@@ -332,6 +332,8 @@ class UserSettingsController extends Controller
             'confirmation' => 'required|in:DELETE',
         ]);
         
+        \App\Support\DeletionGuard::ensureDeletable($user);
+
         // Log activity
         ActivityLog::create([
             'user_id' => $user->id,

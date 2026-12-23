@@ -11,7 +11,7 @@
 @if($aiAssistantVisible)
 @push('scripts')
 <style>
-    #aiAssistFab{position:fixed;bottom:22px;left:22px;z-index:1070;width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:22px;cursor:pointer}
+    #aiAssistFab{position:fixed;bottom:22px;left:22px;z-index:1070;width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--brand-solid, var(--brand-brown)),var(--brand-solid, var(--brand-brown)));color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:22px;cursor:pointer}
     #aiAssistFab:hover{transform:scale(1.05)}
     /* On phones the button is smaller, sits in the corner, and the page gets bottom room so it covers no field */
     @media (max-width: 767.98px){
@@ -20,18 +20,18 @@
     }
     #aiAssistPanel{position:fixed;bottom:88px;left:22px;z-index:1071;width:380px;max-width:calc(100vw - 32px);height:540px;max-height:calc(100vh - 120px);background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden;direction:rtl}
     #aiAssistPanel.d-none{display:none}
-    #aiAssistPanel .ai-head{background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px}
+    #aiAssistPanel .ai-head{background:linear-gradient(135deg,var(--brand-solid, var(--brand-brown)),var(--brand-solid, var(--brand-brown)));color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px}
     #aiAssistPanel .ai-head small{opacity:.85;display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
     #aiAssistPanel .ai-body{flex:1;overflow-y:auto;padding:12px;background:#f8fafc}
     #aiAssistPanel .ai-msg{max-width:88%;padding:8px 12px;border-radius:12px;margin-bottom:8px;white-space:pre-wrap;word-wrap:break-word;font-size:14px;line-height:1.6}
-    #aiAssistPanel .ai-msg.user{background:#4f46e5;color:#fff;margin-right:auto;margin-left:0;border-bottom-left-radius:4px}
+    #aiAssistPanel .ai-msg.user{background:var(--brand-solid, var(--brand-brown));color:#fff;margin-right:auto;margin-left:0;border-bottom-left-radius:4px}
     #aiAssistPanel .ai-msg.assistant{background:#fff;border:1px solid #e2e8f0;margin-left:auto;border-bottom-right-radius:4px}
     #aiAssistPanel .ai-msg.error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}
     #aiAssistPanel .ai-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
-    #aiAssistPanel .ai-chips button{font-size:12px;border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:999px;padding:3px 10px}
+    #aiAssistPanel .ai-chips button{font-size:12px;border:1px solid color-mix(in srgb, var(--brand-brown) 14%, var(--brand-bg));background:color-mix(in srgb, var(--brand-brown) 14%, var(--brand-bg));color:var(--brand-brown);border-radius:999px;padding:3px 10px}
     #aiAssistPanel .ai-foot{display:flex;gap:6px;padding:10px;border-top:1px solid #e2e8f0}
     #aiAssistPanel .ai-foot textarea{flex:1;resize:none;height:42px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-size:14px}
-    #aiAssistPanel .ai-foot button{border:0;background:#4f46e5;color:#fff;border-radius:10px;padding:0 14px}
+    #aiAssistPanel .ai-foot button{border:0;background:var(--brand-solid, var(--brand-brown));color:#fff;border-radius:10px;padding:0 14px}
     #aiAssistPanel .ai-foot button:disabled{opacity:.5}
     @media print{#aiAssistFab,#aiAssistPanel{display:none!important}}
 </style>

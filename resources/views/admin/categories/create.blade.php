@@ -169,12 +169,12 @@
 @push('styles')
 <style>
 .alert-info {
-    border-left: 4px solid #17a2b8;
+    border-left: 4px solid var(--brand-brown);
     background-color: #f8f9fa;
 }
 
 .alert-info .fas {
-    color: #17a2b8;
+    color: var(--brand-brown);
 }
 
 .alert-info h6 {
@@ -226,7 +226,7 @@
 
 #parent_id option.main-category-option {
     font-weight: 600;
-    color: #28a745;
+    color: var(--brand-brown);
     background-color: #f8fff9;
 }
 
@@ -252,12 +252,12 @@
 
 /* Valid state styling */
 .form-select.is-valid {
-    border-color: #28a745;
+    border-color: var(--brand-brown);
     box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
 }
 
 .form-select.is-valid:focus {
-    border-color: #28a745;
+    border-color: var(--brand-brown);
     box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
 }
 
@@ -271,7 +271,7 @@ small.text-muted strong {
 }
 
 small.text-muted .text-success {
-    color: #28a745 !important;
+    color: var(--brand-brown) !important;
 }
 
 /* Tab content styling */

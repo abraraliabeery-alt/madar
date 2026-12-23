@@ -13,13 +13,13 @@
 
 @push('styles')
 <style>
-    .mk-brand { color: #126b61; }
-    .dark .mk-brand { color: #55c8b8; }
-    .mk-bg-brand { background-color: #126b61; }
-    .mk-hero { background: radial-gradient(1200px 500px at 85% -10%, rgba(85,200,184,.35), transparent 60%), linear-gradient(160deg, #0b3f3a 0%, #126b61 55%, #0f574f 100%); }
+    .mk-brand { color: var(--brand-brown); }
+    .dark .mk-brand { color: var(--brand-brown); }
+    .mk-bg-brand { background-color: var(--brand-solid, var(--brand-brown)); }
+    .mk-hero { background: radial-gradient(1200px 500px at 85% -10%, color-mix(in srgb, color-mix(in srgb, var(--brand-brown) 60%, #fff) 35%, transparent), transparent 60%), linear-gradient(160deg, color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 60%, #000) 0%, var(--brand-solid, var(--brand-brown)) 55%, color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 75%, #000) 100%); }
     .mk-shot { box-shadow: 0 30px 60px -20px rgba(7,40,36,.55), 0 0 0 1px rgba(255,255,255,.08); }
     .mk-card { transition: transform .2s ease, box-shadow .2s ease; }
-    .mk-card:hover { transform: translateY(-3px); box-shadow: 0 18px 30px -18px rgba(18,107,97,.45); }
+    .mk-card:hover { transform: translateY(-3px); box-shadow: 0 18px 30px -18px rgba(var(--brand-brown-rgb), .45); }
 </style>
 @endpush
 
@@ -42,7 +42,7 @@
                 {{ __('عروض الأسعار والعقود والمشاريع والمشتريات والفواتير والتحصيل والمحاسبة مربوطة ببعضها. تدخل العملية مرة واحدة، والمنصة تكمل الباقي.') }}
             </p>
             <div class="mt-8 flex flex-col sm:flex-row gap-3">
-                <a href="{{ $registerUrl }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-[#0b3f3a] px-7 py-3.5 font-bold shadow-lg hover:bg-emerald-50 transition">
+                <a href="{{ $registerUrl }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-primary-700 px-7 py-3.5 font-bold shadow-lg hover:bg-emerald-50 transition">
                     <i class="fas fa-building"></i>
                     {{ __('سجل منشأتك الآن') }}
                 </a>
@@ -214,7 +214,7 @@
         <h2 class="text-2xl sm:text-3xl font-bold">{{ __('جاهز ترى شركتك كلها في شاشة واحدة؟') }}</h2>
         <p class="mt-3 text-white/85">{{ __('سجل منشأتك وابدأ بأول مشروع اليوم، أو احجز عرضا نشرح فيه المنصة على بيانات تشبه عملك.') }}</p>
         <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="{{ $registerUrl }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-[#0b3f3a] px-7 py-3.5 font-bold hover:bg-emerald-50 transition">
+            <a href="{{ $registerUrl }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-primary-700 px-7 py-3.5 font-bold hover:bg-emerald-50 transition">
                 <i class="fas fa-building"></i>{{ __('سجل منشأتك الآن') }}
             </a>
             <a href="{{ $demoUrl }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 text-white px-7 py-3.5 font-semibold hover:bg-white/10 transition">

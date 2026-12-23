@@ -390,7 +390,7 @@
         };
     ?>
     <section class="home-container mb-12 sm:mb-16">
-        <div class="relative overflow-hidden rounded-3xl text-white p-6 sm:p-10 lg:p-12" style="background: radial-gradient(800px 400px at 90% -20%, rgba(85,200,184,.35), transparent 60%), linear-gradient(150deg,#0b3f3a 0%,#126b61 60%,#0f574f 100%);">
+        <div class="relative overflow-hidden rounded-3xl text-white p-6 sm:p-10 lg:p-12" style="background: radial-gradient(800px 400px at 90% -20%, color-mix(in srgb, color-mix(in srgb, var(--brand-brown) 60%, #fff) 35%, transparent), transparent 60%), linear-gradient(150deg,color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 60%, #000) 0%,var(--brand-solid, var(--brand-brown)) 60%,color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 75%, #000) 100%);">
             <div class="grid lg:grid-cols-5 gap-8 items-center">
                 <div class="lg:col-span-3">
                     <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs sm:text-sm">
@@ -399,7 +399,7 @@
                     <h2 class="mt-4 text-2xl sm:text-3xl font-extrabold leading-snug">{{ $bizCopy[1] }}</h2>
                     <p class="mt-3 text-white/85 leading-relaxed">{{ $bizCopy[2] }}</p>
                     <div class="mt-6 flex flex-col sm:flex-row gap-3">
-                        <a href="{{ route('public.platform') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-[#0b3f3a] px-6 py-3 font-bold hover:bg-emerald-50 transition">
+                        <a href="{{ route('public.platform') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-primary-700 px-6 py-3 font-bold hover:bg-emerald-50 transition">
                             {{ __('اكتشف مدار للشركات') }}<i class="fas fa-arrow-left rtl:rotate-0 ltr:rotate-180"></i>
                         </a>
                         @if(\Illuminate\Support\Facades\Route::has('facility.onboarding.create'))
@@ -1201,9 +1201,9 @@ html[data-theme="dark"] .hero-scrim {
     .fab-label { display: inline; color: #fff !important; }
 }
 
-.fab-primary { background: linear-gradient(135deg, #334155, #1e293b); }
-.fab-purple  { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
-.fab-green   { background: linear-gradient(135deg, #059669, #10b981); }
+.fab-primary { background: color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 75%, #000); }
+.fab-purple  { background: linear-gradient(135deg, var(--brand-solid, var(--brand-brown)), var(--brand-solid, var(--brand-brown))); }
+.fab-green   { background: linear-gradient(135deg, var(--brand-solid, var(--brand-brown)), var(--brand-solid, var(--brand-brown))); }
 
 /* Keep the dock clear of the page bottom edge on phones */
 @media (max-width: 1023.98px) {

@@ -366,19 +366,19 @@
 }
 
 .text-primary {
-    color: #007bff !important;
+    color: var(--brand-brown) !important;
 }
 
 .bg-primary {
-    background-color: #007bff !important;
+    background-color: var(--brand-solid, var(--brand-brown)) !important;
 }
 
 .bg-info {
-    background-color: #17a2b8 !important;
+    background-color: var(--brand-solid, var(--brand-brown)) !important;
 }
 
 .bg-success {
-    background-color: #28a745 !important;
+    background-color: var(--brand-solid, var(--brand-brown)) !important;
 }
 
 .bg-warning {
@@ -386,7 +386,7 @@
 }
 
 .border-primary {
-    border-color: #007bff !important;
+    border-color: var(--brand-brown) !important;
 }
 </style>
 @endsection

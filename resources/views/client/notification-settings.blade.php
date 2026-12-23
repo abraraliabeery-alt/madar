@@ -172,7 +172,7 @@ input[type="radio"]:checked + div::after {
 
 /* Custom toggle switch styles */
 input[type="checkbox"]:checked + div {
-    background-color: #3b82f6;
+    background-color: var(--brand-solid, var(--brand-brown));
 }
 
 input[type="checkbox"]:checked + div::after {

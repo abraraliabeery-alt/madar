@@ -228,15 +228,15 @@
 }
 
 .border-primary {
-    border-color: #007bff !important;
+    border-color: var(--brand-brown) !important;
 }
 
 .text-primary {
-    color: #007bff !important;
+    color: var(--brand-brown) !important;
 }
 
 .bg-primary {
-    background-color: #007bff !important;
+    background-color: var(--brand-solid, var(--brand-brown)) !important;
 }
 
 .avatar {

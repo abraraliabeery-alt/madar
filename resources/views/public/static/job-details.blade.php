@@ -282,19 +282,19 @@
 }
 
 .text-primary {
-    color: #007bff !important;
+    color: var(--brand-brown) !important;
 }
 
 .bg-primary {
-    background-color: #007bff !important;
+    background-color: var(--brand-solid, var(--brand-brown)) !important;
 }
 
 .bg-success {
-    background-color: #28a745 !important;
+    background-color: var(--brand-solid, var(--brand-brown)) !important;
 }
 
 .bg-info {
-    background-color: #17a2b8 !important;
+    background-color: var(--brand-solid, var(--brand-brown)) !important;
 }
 
 .bg-warning {
@@ -302,13 +302,13 @@
 }
 
 .form-control:focus {
-    border-color: #007bff;
-    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    border-color: var(--brand-brown);
+    box-shadow: 0 0 0 0.2rem rgba(var(--brand-brown-rgb), 0.25);
 }
 
 .btn-success:hover {
     background-color: #218838;
-    border-color: #1e7e34;
+    border-color: var(--brand-brown);
 }
 </style>
 @endsection

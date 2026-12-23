@@ -259,11 +259,11 @@
 }
 
 .text-success {
-    color: #28a745 !important;
+    color: var(--brand-brown) !important;
 }
 
 .bg-success {
-    background-color: #28a745 !important;
+    background-color: var(--brand-solid, var(--brand-brown)) !important;
 }
 
 .bg-light {
@@ -283,7 +283,7 @@
 }
 
 .blockquote {
-    border-left: 4px solid #28a745;
+    border-left: 4px solid var(--brand-brown);
 }
 </style>
 @endsection

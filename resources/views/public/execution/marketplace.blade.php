@@ -40,7 +40,7 @@
                     </div>
                     @if(\Illuminate\Support\Facades\Route::has('public.project-submissions.form'))
                         <div class="flex flex-wrap items-center gap-3 pt-2">
-                            <a href="{{ route('public.project-submissions.form') }}" class="text-white inline-flex items-center gap-2 rounded-xl bg-[#126b61] hover:bg-[#0f574f] px-5 py-3 text-sm font-bold shadow">
+                            <a href="{{ route('public.project-submissions.form') }}" class="text-white inline-flex items-center gap-2 rounded-xl bg-primary-600 hover:bg-primary-700 px-5 py-3 text-sm font-bold shadow">
                                 <i class="fas fa-plus"></i> {{ __('اطرح مشروعك واستقبل العروض') }}
                             </a>
                             <span class="text-xs text-gray-500 dark:text-gray-400">{{ __('مجانا ودون حساب. نراجعه ونطرحه على المقاولين.') }}</span>

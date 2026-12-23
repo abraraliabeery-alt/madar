@@ -32,7 +32,14 @@ class FacilityGate
         // Members limited to their assigned projects can't open another project or its documents
         $projectOk = !$allowed || !empty($assignee) || $this->projectAllowed($request, $user);
 
+        // No page opens a record of a company the user doesn't belong to, even if its own check is missing
         if ($allowed && $projectOk) {
+            foreach ($request->route()?->parameters() ?? [] as $record) {
+                if ($record instanceof \Illuminate\Database\Eloquent\Model && !\App\Support\CompanyIsolation::allows($user, $record)) {
+                    abort(404);   // same answer as a record that doesn't exist
+                }
+            }
+
             return $next($request);
         }
 

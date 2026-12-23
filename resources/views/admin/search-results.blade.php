@@ -449,7 +449,7 @@ body.dark-mode .nav-tabs .nav-link {
 }
 
 body.dark-mode .nav-tabs .nav-link.active {
-    color: #007bff;
+    color: var(--brand-brown);
 }
 </style>
 @endsection

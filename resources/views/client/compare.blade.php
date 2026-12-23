@@ -348,15 +348,15 @@
 @push('styles')
 <style>
 .bg-primary-600 {
-    background-color: #2563eb;
+    background-color: var(--brand-solid, var(--brand-brown));
 }
 
 .hover\:bg-primary-700:hover {
-    background-color: #1d4ed8;
+    background-color: color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 75%, #000);
 }
 
 .text-primary-600 {
-    color: #3b82f6;
+    color: var(--brand-brown);
 }
 </style>
 @endpush

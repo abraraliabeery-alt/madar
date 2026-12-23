@@ -259,11 +259,11 @@
 @push('styles')
 <style>
 .bg-primary-600 {
-    background-color: #2563eb;
+    background-color: var(--brand-solid, var(--brand-brown));
 }
 
 .hover\:bg-primary-700:hover {
-    background-color: #1d4ed8;
+    background-color: color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 75%, #000);
 }
 </style>
 @endpush

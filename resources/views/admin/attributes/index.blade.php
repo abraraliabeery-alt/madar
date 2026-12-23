@@ -199,7 +199,7 @@
 
 /* Avatar placeholder styling */
 .avatar-placeholder {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--brand-solid, var(--brand-brown)) 0%, var(--brand-solid, var(--brand-brown)) 100%);
     color: white;
     display: flex;
     align-items: center;
@@ -235,7 +235,7 @@ $(document).ready(function() {
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
+            cancelButtonColor: 'var(--brand-brown)',
             confirmButtonText: 'نعم، احذف الخاصية',
             cancelButtonText: 'إلغاء',
             reverseButtons: true

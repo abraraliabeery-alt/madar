@@ -200,27 +200,27 @@
 @push('styles')
 <style>
 .bg-primary-100 {
-    background-color: #dbeafe;
+    background-color: color-mix(in srgb, var(--brand-brown) 14%, var(--brand-bg));
 }
 
 .text-primary-600 {
-    color: #2563eb;
+    color: var(--brand-brown);
 }
 
 .bg-primary-600 {
-    background-color: #2563eb;
+    background-color: var(--brand-solid, var(--brand-brown));
 }
 
 .hover\:bg-primary-700:hover {
-    background-color: #1d4ed8;
+    background-color: color-mix(in srgb, var(--brand-solid, var(--brand-brown)) 75%, #000);
 }
 
 .focus\:ring-primary-500:focus {
-    --tw-ring-color: #3b82f6;
+    --tw-ring-color: var(--brand-brown);
 }
 
 .border-primary-500 {
-    border-color: #3b82f6;
+    border-color: var(--brand-brown);
 }
 </style>
 @endpush

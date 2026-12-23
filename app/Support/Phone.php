@@ -41,6 +41,12 @@ class Phone
         return '';
     }
 
+    /** The value that identifies a number whatever its spelling; null when it isn't a valid number. */
+    public static function key(?string $input): ?string
+    {
+        return self::normalize((string) $input) ?: null;
+    }
+
     /** Is this number already used by another account (in any of its stored spellings)? */
     public static function takenBy(string $input, ?int $exceptUserId = null): bool
     {

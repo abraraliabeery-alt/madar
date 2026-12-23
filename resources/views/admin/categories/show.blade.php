@@ -312,7 +312,7 @@
 .subcategory-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-    border-color: #17a2b8;
+    border-color: var(--brand-brown);
 }
 
 .subcategory-card .card-body {
@@ -337,7 +337,7 @@
 .translation-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    border-color: #17a2b8;
+    border-color: var(--brand-brown);
 }
 
 .translation-card .card-header {

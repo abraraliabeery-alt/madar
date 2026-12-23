@@ -30,6 +30,18 @@
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     <script>
+        // Every color comes from the theme the admin manages (/admin/theme-settings writes :root in theme.css).
+        // Red and amber keep their own hue so errors and warnings stay recognizable.
+        const mix = (name, percent, base) => ({ opacityValue = 1 } = {}) =>
+            `color-mix(in srgb, color-mix(in srgb, var(${name}) ${percent}%, ${base}) calc(${opacityValue} * 100%), transparent)`;
+        const scale = (name, percents) => Object.fromEntries(
+            [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((step, i) =>
+                [step, mix(name, Math.abs(percents[i]), percents[i] < 0 ? 'var(--brand-fg)' : 'var(--brand-bg)')]));
+        const brand = scale('--brand-brown', [6, 12, 25, 40, 60, 85, 100, -80, -65, -50]);
+        const gray = scale('--brand-fg', [3, 7, 15, 30, 45, 60, 75, 88, 95, 100]);
+        const brandHues = Object.fromEntries(
+            ['primary', 'blue', 'indigo', 'purple', 'violet', 'fuchsia', 'pink', 'sky', 'cyan', 'teal', 'emerald', 'green', 'lime']
+                .map((hue) => [hue, brand]));
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -46,30 +58,7 @@
                         'ibm-plex-arabic': ['IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
                     },
                     colors: {
-                        primary: {
-                            50: '#f8fafc',
-                            100: '#f1f5f9',
-                            200: '#e2e8f0',
-                            300: '#cbd5e1',
-                            400: '#94a3b8',
-                            500: '#64748b',
-                            600: '#475569',
-                            700: '#334155',
-                            800: '#000000',
-                            900: '#000000',
-                        },
-                        secondary: {
-                            50: '#f7f7f8',
-                            100: '#ededf0',
-                            200: '#d7dbe1',
-                            300: '#b4bac6',
-                            400: '#8d96a7',
-                            500: '#6b7280',
-                            600: '#4b5563',
-                            700: '#374151',
-                            800: '#000000',
-                            900: '#111827',
-                        }
+                        ...brandHues, secondary: gray
                     }
                 }
             }
@@ -103,10 +92,10 @@
         .dropdown-menu { display: none; }
         .dropdown-menu.show { display: block; }
 
-        .gradient-bg { background: linear-gradient(135deg, #000000 0%, #000000 100%); }
+        .gradient-bg { background: var(--brand-solid); }
         .card-hover { transition: all 0.3s ease; }
         .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 10px 10px -5px rgba(0,0,0,.04); }
-        .btn-primary { background: linear-gradient(135deg, #000000 0%, #000000 100%); transition: all .3s ease; }
+        .btn-primary { background: var(--brand-solid); transition: all .3s ease; }
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0, 0, 0, .22); }
     </style>
 
@@ -180,7 +169,7 @@
                 @endif
 
                 @if(\Illuminate\Support\Facades\Route::has('public.platform'))
-                    <a href="{{ route('public.platform') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold border border-[#126b61]/30 text-[#126b61] bg-white/90 dark:bg-black/40 hover:bg-emerald-50 transition-colors dark:text-[#55c8b8] dark:border-[#55c8b8]/40">
+                    <a href="{{ route('public.platform') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold border border-primary-600/30 text-primary-600 bg-white/90 dark:bg-black/40 hover:bg-emerald-50 transition-colors dark:text-primary-600 dark:border-primary-600/40">
                         <i class="fas fa-briefcase text-xs"></i>
                         {{ __('للشركات') }}
                     </a>
@@ -476,7 +465,7 @@
                 @endif
 
                 @if(\Illuminate\Support\Facades\Route::has('public.platform'))
-                    <a href="{{ route('public.platform') }}" class="block mx-3 my-2 px-3 py-2 rounded-lg text-base font-semibold text-white bg-[#126b61] text-center">
+                    <a href="{{ route('public.platform') }}" class="block mx-3 my-2 px-3 py-2 rounded-lg text-base font-semibold text-white bg-primary-600 text-center">
                         <i class="fas fa-briefcase text-sm"></i>
                         {{ __('مدار للشركات') }}
                     </a>
