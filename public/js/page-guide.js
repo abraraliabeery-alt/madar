@@ -11,7 +11,7 @@
         var loaded = null;
         var running = false, paused = false, silent = false;
         var clock = 0, lastFrame = 0;          // silent mode keeps its own time
-        var target = null, pointKey = null, movedAt = 0;
+        var target = null, pointKey = null, movedAt = 0, settled = false;
 
         // Fixed marks must not live inside a transformed or clipped parent
         [ring, cursor, bar].forEach(function (el) {
@@ -45,7 +45,7 @@
         function jump(time) { if (silent) clock = time; else audio.currentTime = time; }
 
         function start(withSound) {
-            running = true; paused = false; silent = false; target = null; pointKey = null;
+            running = true; paused = false; silent = false; target = null; pointKey = null; settled = false;
             openBtn.disabled = true;
             pauseBtn.textContent = pauseBtn.dataset.pause;
             load().then(function () {
@@ -91,6 +91,9 @@
             if (!next) return;   // not shown on this screen size: stay on the previous element
             target = next;
             movedAt = performance.now();
+            reveal();
+        }
+        function reveal() {
             var r = target.getBoundingClientRect();
             var limit = window.innerHeight - bar.offsetHeight - 30;
             if (r.top < 80 || r.bottom > limit) {
@@ -100,6 +103,8 @@
         }
         function place() {
             if (!target || !target.isConnected) { ring.hidden = cursor.hidden = true; return; }
+            // Some pages scroll by themselves right after opening: bring the first element back once
+            if (!settled && performance.now() - movedAt > 700) { settled = true; reveal(); }
             var r = target.getBoundingClientRect();
             var stuck = performance.now() - movedAt > 600;
             var pad = 6;
